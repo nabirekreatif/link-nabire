@@ -1,0 +1,232 @@
+# Panduan Instalasi Link Nabire
+
+Ikuti berurutan. Setiap bagian kecil dan bisa dicek hasilnya sebelum lanjut.
+Butuh: 1 akun Gmail (akun ini otomatis menjadi **superadmin**), 1 akun GitHub, laptop/PC dengan Git.
+
+| Bagian | Hasil | Perkiraan waktu |
+|---|---|---|
+| A. Coba mode contoh (opsional) | Aplikasi tampil dengan data contoh | 10 menit |
+| B. Backend Apps Script | Google Sheets "Link Nabire DB" terisi otomatis | 10 menit |
+| C. Client ID Google | Tombol "Masuk dengan Google" bisa dipakai | 15 menit |
+| D. Deploy backend | URL `/exec` untuk `config.js` | 5 menit |
+| E. Unggah ke GitHub Pages | Alamat `https://USERNAME.github.io/link-nabire/` | 15 menit |
+| F. Masuk pertama sebagai superadmin | Dasbor admin terbuka | 5 menit |
+
+---
+
+## A. Coba dulu dengan mode contoh (tanpa backend)
+
+Bila `GAS_URL` di `js/config.js` masih kosong, aplikasi berjalan **penuh di browser** memakai data contoh.
+Semua fitur bisa dicoba (lapak, keranjang WA, forum, dasbor admin), tetapi datanya hanya tersimpan di HP/browser itu.
+
+- Pengecekan lokasi (GPS) hanya berjalan di alamat **https** (GitHub Pages sudah https). Jika dibuka langsung dari
+  file di laptop, pengecekan lokasi akan gagal — itu normal.
+- Login di mode contoh memakai **akun contoh** (Warga, Kontributor, Admin, Superadmin), bukan Google.
+
+Anda bisa langsung melompat ke **Bagian E** untuk melihat aplikasinya tayang, lalu kembali ke B–D.
+
+---
+
+## B. Pasang backend di Google Apps Script
+
+1. Buka **script.google.com** dengan Gmail yang akan menjadi superadmin → **Proyek baru**.
+   Ganti nama proyek (kiri atas) menjadi `Link Nabire`.
+2. Hapus isi `Kode.gs`, lalu **tempel seluruh isi berkas `Kode.gs`** yang Anda terima.
+3. Klik **+** di samping "File" → **Skrip** → beri nama `DataContoh` → tempel isi `DataContoh.gs`.
+4. Klik ⚙️ **Setelan proyek** → centang **Tampilkan file manifes "appsscript.json"** di editor.
+   Kembali ke Editor, buka `appsscript.json`, ganti seluruh isinya dengan berkas `appsscript.json` yang Anda terima.
+5. Tekan **Simpan** (ikon disket).
+6. Di bilah atas, pilih fungsi **`setupAppEnvironment`** → klik **Jalankan**.
+   - Muncul "Otorisasi diperlukan" → **Tinjau izin** → pilih akun Anda.
+   - Muncul "Google belum memverifikasi aplikasi ini" → **Lanjutan** → **Buka Link Nabire (tidak aman)** → **Izinkan**.
+     Ini normal untuk skrip buatan sendiri.
+7. Buka **Eksekusi → Log**. Berhasil bila terlihat:
+   `Superadmin: emailanda@gmail.com` dan `Setup selesai. Spreadsheet: https://docs.google.com/...`
+
+Hasilnya: folder **Link Nabire** di Google Drive berisi spreadsheet **Link Nabire DB** (18 sheet) dan folder foto.
+Setup juga memasang dua pemicu otomatis: simpan statistik (tiap jam) dan ambil berita RSS (tiap 30 menit).
+Menjalankan `setupAppEnvironment` lagi **aman** — tidak menggandakan data.
+
+---
+
+## C. Buat Client ID untuk "Masuk dengan Google"
+
+1. Buka **console.cloud.google.com** → pilih proyek di kiri atas → **Proyek baru** → nama `Link Nabire` → **Buat**.
+2. Menu ☰ → **Google Auth Platform** (atau "APIs & Services → OAuth consent screen") → **Mulai**:
+   - Nama aplikasi: `Link Nabire`, email dukungan: email Anda.
+   - Audiens: **Eksternal**. Kontak: email Anda. Setujui kebijakan → **Buat**.
+3. Masuk ke **Audiens** → klik **Publikasikan aplikasi** → konfirmasi.
+   (Tanpa langkah ini hanya "pengguna uji" yang bisa login. Aplikasi ini hanya meminta nama, email, dan foto —
+   izin dasar ini umumnya tidak perlu peninjauan Google.)
+4. Masuk ke **Klien** → **Buat klien** → Jenis: **Aplikasi web** → nama `Link Nabire Web`.
+   Di **Asal JavaScript yang diizinkan** tambahkan (tanpa garis miring di akhir, tanpa nama folder):
+   - `https://USERNAME.github.io` (ganti USERNAME dengan nama akun GitHub Anda)
+   - nanti, domain Blogger Anda, misalnya `https://www.domainanda.com`
+   Kolom "URI pengalihan" **dikosongkan**. Klik **Buat**.
+5. Salin **Client ID** (berakhiran `.apps.googleusercontent.com`). Client ID boleh terlihat publik.
+6. Kembali ke Apps Script → ⚙️ **Setelan proyek** → **Properti skrip** → **Tambahkan properti skrip**:
+   `GOOGLE_CLIENT_ID` = Client ID tadi → **Simpan**.
+
+Perubahan "asal JavaScript" kadang butuh beberapa menit sampai beberapa jam untuk berlaku.
+
+---
+
+## D. Deploy backend sebagai Web App
+
+1. Apps Script → **Terapkan → Deployment baru** → ikon ⚙️ → pilih **Aplikasi web**.
+2. Jalankan sebagai: **Saya**. Siapa yang memiliki akses: **Siapa saja**. → **Terapkan**.
+3. Salin **URL aplikasi web** (berakhiran `/exec`).
+4. Uji di browser: tempel URL itu lalu tambahkan `?aksi=ping` di belakangnya. Berhasil bila tampil
+   `{"ok":true,"pesan":"Link Nabire siap.",...}`.
+5. Buka `js/config.js` di folder aplikasi dan isi:
+   ```js
+   GAS_URL: 'https://script.google.com/macros/s/xxxxx/exec',
+   GOOGLE_CLIENT_ID: '1234567890-xxxx.apps.googleusercontent.com',
+   ```
+
+"Siapa saja" **bukan** berarti data terbuka: semua aksi tulis dicek di server (token login + peran).
+
+---
+
+## E. Unggah ke GitHub Pages
+
+> **Folder yang benar:** folder hasil ekstrak ZIP bernama `link-nabire`, yang **langsung** berisi `index.html`,
+> `admin.html`, `css/`, `js/`, `assets/`. Jalankan perintah di folder ini — bukan di folder induknya.
+
+1. Buat repository baru di github.com: nama `link-nabire`, **Public**, tanpa README → **Create repository**.
+2. Buka terminal di folder `link-nabire`, lalu cek dulu: perintah `dir` (Windows) atau `ls` (Mac/Linux)
+   harus menampilkan `index.html`. Jika belum, masuk dulu ke folder yang benar dengan `cd`.
+3. Jalankan (ganti USERNAME):
+   ```bash
+   git init
+   git add .
+   git commit -m "Link Nabire v1.0"
+   git branch -M main
+   git remote add origin https://github.com/USERNAME/link-nabire.git
+   git push -u origin main
+   ```
+   Saat diminta password, tempel **Personal Access Token** GitHub (bukan password akun). Saat mengetik/menempel
+   token, layar terlihat kosong — itu normal.
+4. Di GitHub: **Settings → Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/(root)** → **Save**.
+5. Tunggu 1–2 menit. Aplikasi tayang di `https://USERNAME.github.io/link-nabire/`
+   dan dasbor di `https://USERNAME.github.io/link-nabire/admin.html`.
+
+---
+
+## F. Masuk pertama sebagai superadmin
+
+1. Buka `.../admin.html` → **Masuk** → pilih Gmail yang sama dengan pemilik Apps Script.
+2. Periksa **Pengaturan → Wilayah & lokasi**: batas bawaan adalah **perkiraan** wilayah Kabupaten Nabire.
+   Tekan **"Uji: apakah lokasi saya di dalam batas?"** dari HP Anda di Nabire.
+3. Periksa **Kelola isi → Nomor darurat** (tambahkan nomor RSUD, PLN, PDAM lokal) dan link yang bertanda **cek**
+   (3 nomor dari data lama perlu dipastikan).
+4. Angkat admin/kontributor di menu **Warga** (orangnya harus sudah pernah masuk sekali).
+5. Sebelum diumumkan ke warga: **Pengaturan → Data contoh → Hapus semua data contoh** (ketik `HAPUS`).
+   Data asli dan 46 link awal tidak ikut terhapus.
+
+---
+
+## G. Cara warga masuk & daftar (versi 1.1)
+
+| Langkah | Yang terjadi |
+|---|---|
+| **Daftar** (wajib Google) | Tab **Daftar baru** → tombol Google. Nama, email, foto terisi otomatis. |
+| **Lengkapi akun** (wajib) | Halaman "Lengkapi akun" muncul otomatis dan tidak bisa dilewati: nomor HP/WA, distrik, kelurahan, dan **kata sandi**. |
+| **Masuk berikutnya** | Tab **Masuk** → email **atau** nomor HP + kata sandi. Masuk dengan Google tetap bisa. |
+| **Lupa kata sandi** | Masuk dengan Google → Akun Saya → **Ganti kata sandi** dalam 30 menit (tanpa sandi lama). Tidak perlu admin. |
+
+Keamanan: kata sandi tidak disimpan apa adanya. Yang tersimpan di sheet **Sandi** hanya hash berulang (HMAC-SHA256 + garam acak +
+kunci rahasia di Script Properties). Setelah 5 kali salah, akun dikunci 15 menit. Satu nomor HP hanya untuk satu akun.
+Sheet **Sandi** jangan dibagikan ke siapa pun.
+
+## H. Menu beranda, navigasi bawah, dan halaman web
+
+- **Dasbor → Tampilan → Menu beranda**: ubin 2 baris × 5. Tambah/ubah/hapus menu, ganti **nama, ikon (pilih dari daftar atau
+  unggah gambar sendiri), warna**, dan urutan. Jenis tujuan:
+  - *Halaman aplikasi* (Berita, UMKM, Forum, dll.)
+  - *Kategori direktori* (Grup WA, Kurir, dll.)
+  - *Link luar / telepon* (dibuka di tab baru)
+  - *Halaman web di dalam aplikasi* — situs ditampilkan di dalam aplikasi (iframe), misalnya peta atau situs Pemda.
+  Lebih dari 10 menu otomatis menjadi halaman kedua yang bisa digeser.
+- **Dasbor → Tampilan → Navigasi bawah**: pilih 1–5 menu untuk bilah bawah HP (dan menu samping di desktop),
+  termasuk menu buatan sendiri.
+- Catatan halaman web: sebagian situs (mis. Facebook, banyak situs berita) **menolak ditampilkan di dalam aplikasi lain**.
+  Bila halamannya kosong, warga tetap punya tombol "Buka di browser". Google Maps (mode embed) berfungsi.
+
+## I. Agregator berita (RSS)
+
+1. **Dasbor → Kelola isi → Sumber berita → Tambah sumber**.
+2. Tempel alamat situs, misalnya `www.nabire.net`, lalu tekan **Cek**. Sistem mencari alamat RSS-nya sendiri dan menampilkan
+   5 judul terbaru sebagai bukti.
+3. Beri nama & kategori → **Simpan**. Berita langsung diambil.
+
+Setelah itu sistem otomatis: mengambil berita tiap 30 menit, membuang berita dobel (link atau judul sama), menyimpan 400 berita
+terbaru (maks. 90 hari), dan menampilkannya di **Info → Berita** sebagai timeline per hari, lengkap dengan pencarian judul,
+filter kategori & sumber, dan penanda **BARU**. Pengunjung yang mengeklik judul dibawa ke artikel asli di situs sumber.
+Saklar di tiap sumber untuk menonaktifkan (berita dari sumber itu langsung disembunyikan).
+
+Tiga sumber sudah terdaftar: **Nabire.Net** (WordPress, RSS `https://www.nabire.net/feed/`), **Info Nabire**, dan **Nabire News**.
+Dua yang terakhir belum bisa diperiksa saat aplikasi dibuat; bila statusnya "Feed tidak ditemukan", berarti situs itu tidak
+menyediakan RSS — nonaktifkan atau ganti dengan alamat RSS yang benar.
+
+## Memperbarui dari versi 1.0
+
+1. Ganti isi `Kode.gs` dan `DataContoh.gs` dengan berkas versi baru, simpan.
+2. Jalankan **`setupAppEnvironment`** sekali (menambah sheet Sandi, SumberBerita, BeritaRSS, kolom baru, dan pemicu berita).
+3. **Terapkan → Kelola deployment → Edit → Versi baru**.
+4. Ganti berkas frontend di folder GitHub lalu `git add .`, `git commit -m "v1.1"`, `git push`.
+5. Warga lama akan diminta melengkapi akun (buat kata sandi) saat membuka aplikasi.
+
+## Memperbarui aplikasi
+
+**Frontend** (setelah mengubah berkas di folder `link-nabire`; naikkan juga `VERSI` di `sw.js`):
+```bash
+git add .
+git commit -m "Pembaruan"
+git push
+```
+**Backend** (setelah mengubah `Kode.gs`): **Terapkan → Kelola deployment → ✏️ Edit → Versi: Versi baru → Terapkan**.
+Jangan membuat "Deployment baru", supaya URL `/exec` tidak berubah.
+
+## Fungsi darurat di editor Apps Script (tidak bisa dipanggil dari internet)
+
+| Situasi | Yang dilakukan |
+|---|---|
+| Akun Gmail superadmin hilang / ingin ganti superadmin | ⚙️ Properti skrip → tambah `SUPERADMIN_BARU` = email baru → jalankan **`resetSuperadmin`**. Semua sesi lama otomatis keluar. |
+| Hapus semua data contoh | Jalankan **`kosongkanDataContoh`** |
+| Muat ulang data contoh (untuk demo) | Jalankan **`resetDataContoh`** |
+| Statistik klik belum masuk | Jalankan **`simpanStatistik`** (otomatis tiap jam) |
+
+Lupa kata sandi aplikasi bisa dipulihkan sendiri lewat login Google (lihat Bagian G). Lupa password Gmail dipulihkan lewat Google.
+
+## Notifikasi
+
+- **Email (gratis)** aktif bawaan: admin menerima email saat ada kiriman/laporan baru; pengirim menerima email saat
+  kiriman disetujui/ditolak. Batas Gmail ±100 penerima per hari.
+- **WA otomatis (Fonnte, berbayar)**: daftar di fonnte.com, lalu di dasbor **Pengaturan → Notifikasi** tempel token,
+  isi nomor WA admin, dan nyalakan saklar WA.
+
+## Batasan yang perlu diketahui
+
+- Pengecekan GPS adalah **penyaring**, bukan kunci mutlak: aplikasi "fake GPS" bisa memalsukan lokasi. Pengaman utamanya
+  akun Google, persetujuan admin, laporan warga, dan blokir.
+- Google memblokir login dari browser bawaan WhatsApp/Facebook/Instagram. Aplikasi otomatis menampilkan tombol
+  "Buka di Chrome".
+- Foto disimpan di Google Drive (folder "Link Nabire Foto") dan ditampilkan lewat tautan `lh3.googleusercontent.com`.
+- Kode sudah diuji dengan simulasi (99 pemeriksaan backend, 143 pemeriksaan tampilan & alur di HP 390 px, 360 px,
+  dan desktop 1280 px). Pengambilan RSS diuji dengan feed tiruan; feed asli baru terbukti setelah backend terpasang. Login Google sungguhan, GPS di HP nyata, dan kuota Google baru terbukti setelah dipasang di akun Anda.
+
+## Bila ada masalah
+
+| Gejala | Penyebab / solusi |
+|---|---|
+| Situs GitHub 404 | `git init` dijalankan di folder yang salah; `index.html` harus di akar repository |
+| "origin_mismatch" / tombol Google error | Alamat situs belum ada di "Asal JavaScript yang diizinkan" (Bagian C.4), atau belum berlaku — tunggu |
+| "GOOGLE_CLIENT_ID belum diisi" | Isi Properti skrip (Bagian C.6), lalu buat **Versi baru** deployment |
+| Data tidak muncul, splash "Coba lagi" | `GAS_URL` salah, atau deployment belum "Siapa saja" |
+| "Lokasi hanya bisa dicek di alamat https" | Buka lewat alamat GitHub Pages, bukan file lokal |
+| Perubahan tidak tampil di HP | Naikkan `VERSI` di `sw.js`, push ulang, lalu buka ulang aplikasi |
+| Sumber berita "Feed tidak ditemukan" | Situs tidak punya RSS; coba alamat `/feed`, `/rss`, atau nonaktifkan sumbernya |
+| Berita tidak bertambah | Pastikan pemicu `ambilBeritaOtomatis` ada (Apps Script → Pemicu); atau tekan "Ambil berita sekarang" |
+| Menu "halaman web" kosong | Situs tujuan menolak iframe; pakai jenis "Link luar" untuk situs itu |
+| Lupa kata sandi | Masuk dengan Google → Akun Saya → Ganti kata sandi (dalam 30 menit) |

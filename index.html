@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Link Nabire — info, kontak penting, grup WA, berita, loker, dan lapak UMKM khusus warga Kabupaten Nabire.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Link Nabire">
+  <title>Link Nabire</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script src="js/config.js"></script>
+  <script>
+    // Tangkap prompt "Install" sedini mungkin (sering muncul sebelum skrip aplikasi selesai dimuat).
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
+    (function () {
+      var d = document.documentElement, P = 'ln:v1:';
+      try {
+        var t = JSON.parse(localStorage.getItem(P + 'tema') || '"auto"');
+        if (t === 'gelap' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) d.setAttribute('data-theme', 'dark');
+        var b = JSON.parse(localStorage.getItem(P + 'boot') || 'null');
+        if (b && /^#[0-9a-f]{6}$/i.test(b.primer || '')) d.style.setProperty('--primary', b.primer);
+        if (b && /^#[0-9a-f]{6}$/i.test(b.aksen || '')) d.style.setProperty('--primary-2', b.aksen);
+        var c = JSON.parse(localStorage.getItem(P + 'pub') || 'null');
+        var det = c && c.d && c.d.cfg ? Number(c.d.cfg.cache_segar_detik) : 120; if (!isFinite(det)) det = 120;
+        if (c && det > 0 && Date.now() - c.t < det * 1000) d.classList.add('warm');
+        if (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || navigator.standalone)) d.classList.add('standalone');
+      } catch (e) { }
+      // Mulai ambil data publik sebelum skrip lain dimuat.
+      if (window.CONFIG && CONFIG.GAS_URL && !d.classList.contains('warm')) {
+        window.__lnPub = fetch(CONFIG.GAS_URL + '?aksi=public').then(function (r) { return r.json(); }).catch(function () { return null; });
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    /* CSS kritis splash agar tampil di frame pertama */
+    #splash{position:fixed;inset:0;z-index:1000;background:#F4F8FA;display:grid;place-items:center}
+    [data-theme="dark"] #splash{background:#08151D}
+    html.warm #splash{display:none}
+  </style>
+</head>
+<body>
+  <div id="splash" role="status" aria-live="polite">
+    <div class="splash-isi">
+      <div class="splash-logo"><img src="assets/logo.png" alt="" width="64" height="64"></div>
+      <div class="splash-nama">Link Nabire</div>
+      <div class="splash-bar"><i></i></div>
+      <div class="splash-pesan">Memuat data…</div>
+      <button class="btn btn-primary" data-coba hidden>Coba lagi</button>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <div id="demoBanner"></div>
+    <header class="topbar">
+      <div class="topbar-isi">
+        <a class="merek" href="#/" aria-label="Beranda">
+          <img id="logoTop" src="assets/logo.png" alt="" width="36" height="36">
+          <span style="min-width:0"><span class="merek-nama potong" id="namaApp" style="display:block">Link Nabire</span><span class="merek-sub potong" id="taglineApp" style="display:block"></span></span>
+        </a>
+        <a class="btn-ikon" href="#/cari" aria-label="Cari"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <button class="btn-ikon" id="btnPasang" hidden aria-label="Pasang aplikasi"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>
+        <a class="btn-ikon" id="btnAkunTop" href="#/akun" aria-label="Akun"></a>
+      </div>
+    </header>
+    <div class="tata">
+      <nav class="snav" id="snav" aria-label="Menu utama"></nav>
+      <main class="isi" id="view" tabindex="-1"></main>
+    </div>
+    <nav class="bnav" aria-label="Navigasi bawah"><div class="bnav-isi" id="bnav"></div></nav>
+    <button class="fab" id="fab" hidden aria-label="Buka keranjang"></button>
+  </div>
+  <div id="gerbang" class="gerbang" hidden></div>
+
+  <script src="js/ikon.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

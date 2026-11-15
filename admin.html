@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <title>Dasbor Admin — Link Nabire</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <script src="js/config.js"></script>
+  <script>
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
+    (function () {
+      var d = document.documentElement, P = 'ln:v1:';
+      try {
+        var t = JSON.parse(localStorage.getItem(P + 'tema') || '"auto"');
+        if (t === 'gelap' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) d.setAttribute('data-theme', 'dark');
+        var b = JSON.parse(localStorage.getItem(P + 'boot') || 'null');
+        if (b && /^#[0-9a-f]{6}$/i.test(b.primer || '')) d.style.setProperty('--primary', b.primer);
+        if (b && /^#[0-9a-f]{6}$/i.test(b.aksen || '')) d.style.setProperty('--primary-2', b.aksen);
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <style>#masuk{z-index:250}#splash{position:fixed;inset:0;z-index:1000;background:#F4F8FA;display:grid;place-items:center}[data-theme="dark"] #splash{background:#08151D}</style>
+</head>
+<body>
+  <div id="splash" role="status" aria-live="polite">
+    <div class="splash-isi">
+      <div class="splash-logo"><img src="assets/logo.png" alt="" width="64" height="64"></div>
+      <div class="splash-nama">Dasbor Admin</div>
+      <div class="splash-bar"><i></i></div>
+      <div class="splash-pesan">Memeriksa sesi…</div>
+      <button class="btn btn-primary" data-coba hidden>Coba lagi</button>
+    </div>
+  </div>
+
+  <div id="masuk" class="gerbang" hidden></div>
+
+  <div class="app" id="kerangka" hidden>
+    <header class="topbar">
+      <div class="topbar-isi">
+        <button class="btn-ikon kembali" id="btnKembali" hidden aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="merek"><img src="assets/logo.png" alt="" width="36" height="36"><span style="min-width:0"><span class="merek-nama potong" id="judulAtas" style="display:block">Ringkasan</span><span class="merek-sub" style="display:block">Dasbor admin</span></span></div>
+        <a class="btn-ikon" href="./" aria-label="Lihat situs"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a>
+      </div>
+    </header>
+    <div class="tata">
+      <nav class="snav" id="snav" aria-label="Menu dasbor"></nav>
+      <main class="isi" id="view" tabindex="-1"></main>
+    </div>
+    <nav class="bnav" aria-label="Navigasi dasbor"><div class="bnav-isi" id="bnav"></div></nav>
+  </div>
+
+  <script src="js/ikon.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
