@@ -169,6 +169,29 @@ Tiga sumber sudah terdaftar: **Nabire.Net** (WordPress, RSS `https://www.nabire.
 Dua yang terakhir belum bisa diperiksa saat aplikasi dibuat; bila statusnya "Feed tidak ditemukan", berarti situs itu tidak
 menyediakan RSS — nonaktifkan atau ganti dengan alamat RSS yang benar.
 
+## J. Tampil di domain Blogger
+
+Aplikasi tetap tersimpan di GitHub Pages; Blogger hanya menjadi alamat yang dibuka warga.
+
+1. **Blogger → Tema → ⋮ → Cadangkan** (simpan tema lama).
+2. **Tema → ⋮ → Edit HTML** → hapus semua → tempel isi `tema-link-nabire.xml` → **Simpan**.
+3. **Tata Letak** (muat ulang halaman) → gadget **PENGATURAN TEMA** (ikon pensil) → isi satu per baris:
+   ```
+   GAS_URL = https://script.google.com/macros/s/xxxxx/exec
+   GOOGLE_CLIENT_ID = xxxxx.apps.googleusercontent.com
+   ASET = https://nabirekreatif.github.io/link-nabire/
+   VERSI = 1.1.1
+   ```
+   → **Simpan**. Ikon mata gadget harus tetap **terbuka** (kalau dicoret, pengaturannya tidak terbaca).
+   Bila gadget tidak muncul: **+ Tambahkan Gadget → HTML/JavaScript** di bagian SETTING / KONFIGURASI, judul `PENGATURAN TEMA`, isi sama.
+4. **Halaman → Halaman baru** → judul `admin` → isi kosong → **Publikasikan**. Pastikan alamatnya `/p/admin.html`.
+   Dasbor admin terbuka di `https://domainanda.com/p/admin.html`.
+5. **Google Cloud → Klien → Link Nabire Web → Asal JavaScript yang diizinkan**: tambahkan alamat blog Anda,
+   misalnya `https://www.domainanda.com` (dan `https://namablog.blogspot.com` bila dipakai), tanpa garis miring di akhir.
+6. Buka blog di jendela Incognito. Setiap kali berkas di GitHub diperbarui, naikkan **VERSI** di gadget agar HP warga mengambil berkas terbaru.
+
+Halaman `/p/...` lain dan postingan Blogger tetap tampil sebagai artikel biasa, dengan tautan "Buka aplikasi".
+
 ## Memperbarui dari versi 1.0
 
 1. Ganti isi `Kode.gs` dan `DataContoh.gs` dengan berkas versi baru, simpan.
@@ -223,7 +246,8 @@ Lupa kata sandi aplikasi bisa dipulihkan sendiri lewat login Google (lihat Bagia
 | Situs GitHub 404 | `git init` dijalankan di folder yang salah; `index.html` harus di akar repository |
 | "origin_mismatch" / tombol Google error | Alamat situs belum ada di "Asal JavaScript yang diizinkan" (Bagian C.4), atau belum berlaku — tunggu |
 | "GOOGLE_CLIENT_ID belum diisi" | Isi Properti skrip (Bagian C.6), lalu buat **Versi baru** deployment |
-| Data tidak muncul, splash "Coba lagi" | `GAS_URL` salah, atau deployment belum "Siapa saja" |
+| Splash "Gagal terhubung ke server" | `GAS_URL` salah (harus berakhiran **/exec**), atau deployment belum "Siapa saja" |
+| Splash "Terjadi masalah di server: …" | Teks setelah titik dua adalah penyebabnya. Paling sering: sheet belum dibuat → jalankan `setupAppEnvironment` di editor, lalu **Versi baru** deployment (v1.1.1 juga menyiapkan diri otomatis) |
 | "Lokasi hanya bisa dicek di alamat https" | Buka lewat alamat GitHub Pages, bukan file lokal |
 | Perubahan tidak tampil di HP | Naikkan `VERSI` di `sw.js`, push ulang, lalu buka ulang aplikasi |
 | Sumber berita "Feed tidak ditemukan" | Situs tidak punya RSS; coba alamat `/feed`, `/rss`, atau nonaktifkan sumbernya |

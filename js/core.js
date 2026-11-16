@@ -5,6 +5,10 @@
   const CONFIG = window.CONFIG || {};
   LN.base = window.LN_BASE ? String(window.LN_BASE).replace(/\/?$/, '/') : '';
   LN.demo = !CONFIG.GAS_URL;
+  // Alamat halaman: di Blogger (LN_BASE terisi) aplikasi ada di '/', dasbor di '/p/admin.html'
+  LN.urlSitus = window.LN_BASE ? '/' : './';
+  LN.urlAdmin = window.LN_BASE ? '/p/admin.html' : 'admin.html';
+  LN.hakCipta = () => '<div class="hak-cipta">© ' + new Date().getFullYear() + ' ' + LN.esc((LN.cfg && LN.cfg.nama_app) || 'Link Nabire') + ' · Dibuat oleh <a href="https://www.nabirekreatif.com" target="_blank" rel="noopener" data-nk-copy>Nabire Kreatif</a> · <a href="https://www.nabirekreatif.com" target="_blank" rel="noopener">www.nabirekreatif.com</a></div>';
 
   // ---------- penyimpanan lokal (aman bila diblokir) ----------
   const PRE = 'ln:v1:';
@@ -333,7 +337,7 @@
     terpasang: () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true,
     manifest(cfg) {
       cfg = cfg || {};
-      const dir = location.origin + location.pathname.replace(/[^/]*$/, '');
+      const dir = window.LN_BASE ? location.origin + '/' : location.origin + location.pathname.replace(/[^/]*$/, '');
       const aset = new URL(LN.base + 'assets/', location.href).href;
       const nama = cfg.nama_app || 'Link Nabire';
       const m = {

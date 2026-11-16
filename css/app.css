@@ -555,3 +555,8 @@ body.mode-lengkapi .bnav, body.mode-lengkapi .snav, body.mode-lengkapi #fab { di
 .pratinjau-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); min-width: 0; padding: 0 4px; }
 .pratinjau-nav a.aktif { color: var(--primary); }
 .pratinjau-nav .ik, .pratinjau-nav img { width: 22px; height: 22px; }
+
+/* hak cipta */
+.hak-cipta { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.hak-cipta a { color: var(--accent-text); font-weight: 700; text-decoration: none; }
+.hak-cipta a:hover { text-decoration: underline; }

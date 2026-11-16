@@ -49,7 +49,8 @@
     const w = document.getElementById('masuk'); w.hidden = false;
     w.innerHTML = '<div class="gerbang-isi"><div class="gerbang-logo"><img src="' + esc(LN.logo(LN.cfg)) + '" alt=""></div><h1>Dasbor Admin</h1><p>Masuk dengan akun Google yang terdaftar sebagai admin.</p>' +
       (pesan ? '<div class="banner bad" style="margin-top:14px;text-align:left">' + ik('alert') + '<span>' + esc(pesan) + '</span></div>' : '') +
-      '<div class="langkah-gerbang"><button class="btn btn-primary btn-blok" data-masuk>' + ik('lock') + ' Masuk</button><a class="btn btn-garis btn-blok" href="./">' + ik('home') + ' Kembali ke aplikasi</a></div></div>';
+      '<div class="langkah-gerbang"><button class="btn btn-primary btn-blok" data-masuk>' + ik('lock') + ' Masuk</button><a class="btn btn-garis btn-blok" href="' + LN.urlSitus + '">' + ik('home') + ' Kembali ke aplikasi</a></div></div>';
+    w.querySelector('.gerbang-isi').insertAdjacentHTML('beforeend', '<div class="footer">' + LN.hakCipta() + '</div>');
     w.querySelector('[data-masuk]').onclick = () => Auth.buka({ judul: 'Masuk dasbor admin', alasan: 'Hanya akun dengan peran admin atau superadmin.', lalu: '#/' });
   }
   let sudahMulai = false;
@@ -75,7 +76,7 @@
   function gambarNav() {
     document.getElementById('bnav').innerHTML = NAV_BAWAH.map(n => '<a href="' + n[0] + '" data-nav="' + n[0] + '">' + ik(n[1]) + '<span>' + n[2] + '</span>' + (n[0] === '#/antrean' ? lencanaAntrean() : '') + '</a>').join('');
     document.getElementById('snav').innerHTML = NAV_SAMPING.filter(n => n[0] !== '#/pengaturan' || superadmin()).map(n => '<a href="' + n[0] + '" data-nav="' + n[0] + '">' + ik(n[1]) + '<span>' + n[2] + '</span>' + (n[0] === '#/antrean' ? lencanaAntrean() : n[0] === '#/laporan' && RING && RING.laporan_baru ? '<span class="titik">' + RING.laporan_baru + '</span>' : '') + '</a>').join('') +
-      '<div class="pemisah"></div><a href="./">' + ik('eye') + '<span>Lihat situs</span></a><a href="#/keluar" data-keluar>' + ik('logout') + '<span>Keluar</span></a>';
+      '<div class="pemisah"></div><a href="' + LN.urlSitus + '">' + ik('eye') + '<span>Lihat situs</span></a><a href="#/keluar" data-keluar>' + ik('logout') + '<span>Keluar</span></a>';
   }
   const JUDUL = { '': 'Ringkasan', antrean: 'Antrean', laporan: 'Laporan warga', isi: 'Kelola isi', warga: 'Warga', tampilan: 'Tampilan', pengaturan: 'Pengaturan', menu: 'Menu' };
   function render() {
@@ -95,7 +96,7 @@
     const v = view();
     v.onclick = null; v.onchange = null;
     const HAL = { '': halRingkas, antrean: halAntrean, laporan: halLaporan, isi: halIsi, warga: halWarga, tampilan: halTampilan, pengaturan: halPengaturan, menu: halMenu };
-    (HAL[p[0]] || halRingkas)(v, p);
+    Promise.resolve((HAL[p[0]] || halRingkas)(v, p)).then(() => { if (!v.querySelector('.footer')) v.insertAdjacentHTML('beforeend', '<div class="footer">' + LN.hakCipta() + '</div>'); });
     window.scrollTo(0, 0);
   }
   /** Segarkan halaman saat ini; bila ada lembar terbuka, tunggu sampai semua tertutup. */
@@ -403,7 +404,7 @@
     const u = Api.user;
     const item = [['#/laporan', 'flag', 'Laporan warga', (RING && RING.laporan_baru ? RING.laporan_baru + ' baru' : 'Tindak lanjut laporan')], ['#/warga', 'users', 'Warga', 'Verifikasi, peran, blokir'], ['#/antrean', 'inbox', 'Antrean', 'Setujui kiriman'], ['#/isi', 'database', 'Kelola isi', 'Darurat, link, berita, dll.'], ['#/tampilan', 'palette', 'Tampilan', 'Nama, logo, warna, beranda']]
       .concat(superadmin() ? [['#/pengaturan', 'settings', 'Pengaturan', 'Wilayah, notifikasi, data contoh']] : [])
-      .concat([['./', 'eye', 'Lihat situs', 'Buka aplikasi warga'], ['#/keluar', 'logout', 'Keluar', u ? u.email : '']]);
+      .concat([[LN.urlSitus, 'eye', 'Lihat situs', 'Buka aplikasi warga'], ['#/keluar', 'logout', 'Keluar', u ? u.email : '']]);
     v.innerHTML = '<div class="kartu pad profil" style="margin-bottom:14px"><span class="avatar besar">' + esc(LN.inisial(u.nama)) + '</span><div style="min-width:0"><b style="color:var(--ink);font-size:17px">' + esc(u.nama) + '</b><p class="muted kecil potong">' + esc(u.email) + '</p><span class="lencana">' + esc(u.peran) + '</span></div></div>' +
       '<div class="ubin">' + item.map(x => '<a href="' + x[0] + '"' + (x[0] === '#/keluar' ? ' data-keluar' : '') + '><span class="bulat">' + ik(x[1]) + '</span><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></a>').join('') + '</div>' +
       '<div class="kartu menu-daftar" style="margin-top:14px"><button data-tema>' + ik('moon') + 'Mode gelap<span class="kanan">' + (document.documentElement.dataset.theme === 'dark' ? 'Aktif' : 'Mati') + '</span></button>' + (!LN.pwa.terpasang() ? '<button data-pasang>' + ik('download') + 'Pasang dasbor di HP</button>' : '') + '</div>';
@@ -625,5 +626,6 @@
   });
   document.getElementById('btnKembali').addEventListener('click', e => LN.ke(e.currentTarget.dataset.ke || '#/'));
 
+  { const ls = document.getElementById('lihatSitus'); if (ls) ls.href = LN.urlSitus; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

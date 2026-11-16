@@ -111,6 +111,8 @@ const SETELAN_SUPERADMIN = ['wilayah', 'toleransi_km', 'lolos_hari', 'distrik', 
 /** GET hanya untuk data publik. Tidak pernah menerima token. */
 function doGet(e) {
   try {
+    const siap = siapkanOtomatis_();
+    if (siap) return json_(siap);
     const p = (e && e.parameter) || {};
     const aksi = p.aksi || p.action || 'ping';
     if (aksi === 'ping') return json_({ ok: true, pesan: APP_NAME + ' siap.', versi: '1.1.0' });
@@ -119,19 +121,38 @@ function doGet(e) {
     return json_({ ok: false, pesan: 'Aksi tidak dikenal.' });
   } catch (err) {
     Logger.log('doGet: ' + (err && err.stack || err));
-    return json_({ ok: false, pesan: 'Terjadi masalah di server. Coba lagi.' });
+    return json_({ ok: false, pesan: 'Terjadi masalah di server: ' + pesanGalat_(err) });
   }
 }
 
 /** POST untuk semua yang butuh login. Body JSON dikirim sebagai text/plain (tanpa preflight CORS). */
 function doPost(e) {
   try {
+    const siap = siapkanOtomatis_();
+    if (siap) return json_(siap);
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     return json_(proses_(b));
   } catch (err) {
     Logger.log('doPost: ' + (err && err.stack || err));
-    return json_({ ok: false, pesan: 'Terjadi masalah di server. Coba lagi.' });
+    return json_({ ok: false, pesan: 'Terjadi masalah di server: ' + pesanGalat_(err) });
   }
+}
+
+const VERSI_SKEMA = '1.1';
+/** Pesan galat singkat untuk layar (membantu menemukan penyebab tanpa membuka log). */
+function pesanGalat_(err) { return String(err && err.message || err || 'tidak diketahui').replace(/\s+/g, ' ').slice(0, 220); }
+/**
+ * Menyiapkan / memperbarui sheet otomatis bila setupAppEnvironment belum dijalankan untuk versi ini
+ * (misalnya baru menempel kode lalu langsung Deploy). Aman diulang.
+ */
+function siapkanOtomatis_() {
+  const p = PropertiesService.getScriptProperties();
+  if (p.getProperty('SETUP_VERSI') === VERSI_SKEMA) return null;
+  const c = CacheService.getScriptCache();
+  if (c.get('setup_jalan')) return { ok: false, pesan: 'Server sedang menyiapkan database pertama kali. Tunggu 30 detik lalu tekan Coba lagi.' };
+  c.put('setup_jalan', '1', 120);
+  try { setupAppEnvironment(); } finally { c.remove('setup_jalan'); }
+  return null;
 }
 
 function json_(o) {
@@ -1211,6 +1232,7 @@ function setupAppEnvironment() {
   rahasiaSandi_();
   isiSumberAwal_();
   bump_();
+  p.setProperty('SETUP_VERSI', VERSI_SKEMA);
   Logger.log('Setup selesai. Spreadsheet: ' + ss.getUrl());
   if (!prop_('GOOGLE_CLIENT_ID')) Logger.log('Langkah berikut: isi Script Property GOOGLE_CLIENT_ID, lalu Deploy sebagai Web app.');
 }

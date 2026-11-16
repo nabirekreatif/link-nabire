@@ -153,7 +153,7 @@
     info: () => { if (st.infoTab === 'berita') setTimeout(() => S.set('beritaLihat', Date.now()), 1500); }
   };
   function footer() {
-    return '<div class="footer">' + esc(LN.cfg.nama_app || 'Link Nabire') + ' © ' + new Date().getFullYear() + ' · v' + esc(window.CONFIG.VERSI || '1.0') + '</div>';
+    return '<div class="footer">' + LN.hakCipta() + '<div class="kecil" style="margin-top:4px">Versi ' + esc(window.CONFIG.VERSI || '1.0') + '</div></div>';
   }
 
   // ───────────────────── KOMPONEN ─────────────────────
@@ -597,7 +597,7 @@
     return '<h1 class="judul-hal">Akun Saya</h1><section class="kartu pad"><div class="profil">' + avatar(u, 'besar') + '<div style="min-width:0"><h2 style="font-size:19px" class="potong">' + esc(u.nama) + '</h2><p class="muted kecil potong">' + esc(u.email) + '</p>' +
       '<span class="lencana">' + esc(PERAN[u.peran] || u.peran) + '</span> ' + (u.status === 'aktif' ? '<span class="lencana ok">Terverifikasi</span>' : '') + '</div></div>' + status + lengkapi +
       '<div class="aksi-baris"><button class="btn btn-soft btn-kecil" data-act="profil">' + ik('edit') + ' Ubah profil</button><button class="btn btn-soft btn-kecil" data-act="gantiSandi">' + ik('lock') + ' Ganti kata sandi</button></div>' +
-      (peringkat() >= 3 ? '<a class="btn btn-primary btn-blok" style="margin-top:10px" href="admin.html">' + ik('settings') + ' Buka dasbor admin</a>' : '') + '</section>' +
+      (peringkat() >= 3 ? '<a class="btn btn-primary btn-blok" style="margin-top:10px" href="' + LN.urlAdmin + '">' + ik('settings') + ' Buka dasbor admin</a>' : '') + '</section>' +
       '<div id="sayaIsi">' + (s ? isiSaya(s) : '<div class="skeleton" style="height:120px;margin-top:16px"></div><div class="skeleton" style="height:120px;margin-top:12px"></div>') + '</div>' + pengaturan;
   }
   async function muatSaya() {
@@ -939,7 +939,7 @@
         '<p>' + (keadaan === 'luar' ? 'Lokasi Anda terbaca di luar wilayah Kabupaten Nabire. Aplikasi ini khusus warga Nabire.' : esc(info && info.pesan || 'Lokasi tidak bisa dibaca.') + ' Aktifkan GPS lalu coba lagi.') + '</p>' +
         '<div class="langkah-gerbang"><button class="btn btn-primary btn-blok" data-g="cek">' + ik('refresh') + ' Coba cek lagi</button><button class="btn btn-garis btn-blok" data-g="verifikasi">' + ik('user') + ' Saya warga Nabire, ajukan verifikasi</button></div>' + darurat;
       const g = this.el();
-      g.innerHTML = '<div class="gerbang-isi" role="dialog" aria-modal="true" aria-label="Pengecekan lokasi">' + isi + '</div>';
+      g.innerHTML = '<div class="gerbang-isi" role="dialog" aria-modal="true" aria-label="Pengecekan lokasi">' + isi + '<div class="footer">' + LN.hakCipta() + '</div></div>';
       const f = g.querySelector('[data-g]'); if (f) f.focus({ preventScroll: true });
       g.onclick = async e => {
         const b = e.target.closest('[data-g]'); if (!b) return;
