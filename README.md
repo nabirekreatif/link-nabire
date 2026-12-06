@@ -1,7 +1,8 @@
 # Link Nabire
 
 Aplikasi web (bisa di-install di HP) khusus warga Kabupaten Nabire: nomor darurat, direktori kontak & grup WA,
-Pasar UMKM (pesan langsung via WhatsApp), berita, loker, pengumuman, dan forum warga.
+Pasar UMKM (pesan langsung via WhatsApp), berita, loker, pengumuman, forum warga, chat warga + asisten,
+serta halaman Disclaimer, Syarat & Ketentuan, dan Kebijakan Privasi.
 
 - `index.html` — aplikasi warga · `admin.html` — dasbor admin
 - `js/config.js` — isi `GAS_URL` dan `GOOGLE_CLIENT_ID`. Bila `GAS_URL` kosong, aplikasi berjalan dalam **mode contoh**

@@ -8,7 +8,11 @@
   // Alamat halaman: di Blogger (LN_BASE terisi) aplikasi ada di '/', dasbor di '/p/admin.html'
   LN.urlSitus = window.LN_BASE ? '/' : './';
   LN.urlAdmin = window.LN_BASE ? '/p/admin.html' : 'admin.html';
-  LN.hakCipta = () => '<div class="hak-cipta">© ' + new Date().getFullYear() + ' ' + LN.esc((LN.cfg && LN.cfg.nama_app) || 'Link Nabire') + ' · Dibuat oleh <a href="https://www.nabirekreatif.com" target="_blank" rel="noopener" data-nk-copy>Nabire Kreatif</a> · <a href="https://www.nabirekreatif.com" target="_blank" rel="noopener">www.nabirekreatif.com</a></div>';
+  LN.hakCipta = () => {
+    const ke = h => (LN.halAdmin ? LN.urlSitus : '') + '#/legal/' + h;
+    return '<nav class="tautan-legal" aria-label="Informasi hukum"><a href="' + ke('disclaimer') + '"' + (LN.halAdmin ? ' data-legal="disclaimer"' : '') + '>Disclaimer</a><a href="' + ke('syarat') + '"' + (LN.halAdmin ? ' data-legal="syarat"' : '') + '>Syarat & Ketentuan</a><a href="' + ke('privasi') + '"' + (LN.halAdmin ? ' data-legal="privasi"' : '') + '>Privasi</a></nav>' +
+      '<div class="hak-cipta">© ' + new Date().getFullYear() + ' ' + LN.esc((LN.cfg && LN.cfg.nama_app) || 'Link Nabire') + ' · Dibuat oleh <a href="https://www.nabirekreatif.com" target="_blank" rel="noopener" data-nk-copy>Nabire Kreatif</a> · <a href="https://www.nabirekreatif.com" target="_blank" rel="noopener">www.nabirekreatif.com</a></div>';
+  };
 
   // ---------- penyimpanan lokal (aman bila diblokir) ----------
   const PRE = 'ln:v1:';
@@ -39,7 +43,7 @@
     const lokal = s.indexOf('62') === 0 ? '0' + s.slice(2) : s;
     return lokal.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3');
   };
-  LN.inisial = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x.charAt(0)).join('').toUpperCase() || '?';
+  LN.inisial = n => { const k = String(n || '').replace(/\(.*?\)/g, ' ').replace(/[^A-Za-zÀ-ÿ0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean); return ((k[0] || '?').charAt(0) + (k[1] ? k[1].charAt(0) : '')).toUpperCase(); };
   LN.debounce = (fn, ms) => { let t; return function () { clearTimeout(t); const a = arguments; t = setTimeout(() => fn.apply(this, a), ms); }; };
   const jeda = ms => new Promise(r => setTimeout(r, ms));
   LN.jeda = jeda;
@@ -75,9 +79,136 @@
     if (/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u)) return u + '=w' + (w || 600);
     return /^https:\/\//.test(u) ? u : '';
   };
-  LN.imgTag = (url, alt, w, kelas) => {
-    const src = LN.img(url, w);
-    return src ? '<img src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"' + (kelas ? ' class="' + kelas + '"' : '') + ' onerror="this.onerror=null;this.src=\'' + LN.base + 'assets/logo.png\';this.style.objectFit=\'contain\';this.style.padding=\'18%\'">' : '';
+  /** asli = alamat cadangan (mis. gambar kecil dari RSS) bila versi besar gagal dimuat. */
+  LN.imgTag = (url, alt, w, kelas, asli) => {
+    const src = LN.img(url, w), cad = asli ? LN.img(asli, w) : '';
+    return src ? '<img src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"' + (kelas ? ' class="' + kelas + '"' : '') + (cad && cad !== src ? ' data-asli="' + esc(cad) + '"' : '') + ' onerror="LN.gagalGambar(this)">' : '';
+  };
+  LN.gagalGambar = img => {
+    const a = img.getAttribute('data-asli');
+    if (a) { img.removeAttribute('data-asli'); img.src = a; return; }
+    img.onerror = null; img.src = LN.base + 'assets/logo.png'; img.classList.add('gambar-gagal');
+  };
+  /** "PROPAM POLRES NABIRE" → "Propam Polres Nabire" (singkatan umum tetap kapital). */
+  const SINGKATAN = ['PLN', 'RSUD', 'BPBD', 'SAR', 'TNI', 'POLRI', 'PDAM', 'KPU', 'DPRD', 'BPJS', 'IGD', 'UGD', 'RS', 'PMI', 'KUA', 'BNN', 'BMKG', 'ATM', 'WA', 'UMKM', 'II', 'III', 'IV', 'RT', 'RW', 'SMA', 'SMP', 'SD', 'SMK', 'PT', 'CV', 'BRI', 'BNI', 'BCA', 'BPN', 'KB', 'KM', 'PKK'];
+  LN.rapiNama = t => {
+    t = String(t || '').trim();
+    const huruf = t.replace(/[^A-Za-z]/g, '');
+    if (huruf.length < 6 || huruf !== huruf.toUpperCase()) return t;
+    return t.toLowerCase().replace(/[a-z]+/g, (w) => SINGKATAN.indexOf(w.toUpperCase()) >= 0 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1));
+  };
+
+  // ---------- teks kaya: sanitasi HTML (izin terbatas) ----------
+  const TAG_OK = { P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', UL: 'ul', OL: 'ol', LI: 'li', H3: 'h3', H4: 'h4', BLOCKQUOTE: 'blockquote', A: 'a', HR: 'hr', DIV: 'p', H1: 'h3', H2: 'h3', H5: 'h4', H6: 'h4' };
+  /** Kembalikan HTML aman: hanya tag format dasar; tautan https/tel/mailto dibuka di tab baru. */
+  LN.htmlAman = (html) => {
+    const s = String(html || '');
+    if (!/<[a-z!\/]/i.test(s)) return s.trim() ? s.trim().split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('') : '';
+    let doc;
+    try { doc = new DOMParser().parseFromString('<body>' + s + '</body>', 'text/html'); } catch (e) { return '<p>' + esc(s.replace(/<[^>]+>/g, ' ')) + '</p>'; }
+    const jalan = (node) => {
+      let out = '';
+      node.childNodes.forEach(n => {
+        if (n.nodeType === 3) { out += esc(n.nodeValue); return; }
+        if (n.nodeType !== 1) return;
+        const tag = TAG_OK[n.tagName];
+        if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE|NOSCRIPT|TEXTAREA|SELECT|BUTTON|FORM|IMG|VIDEO|AUDIO)$/.test(n.tagName)) return;
+        if (!tag) { out += jalan(n); return; }
+        if (tag === 'br' || tag === 'hr') { out += '<' + tag + '>'; return; }
+        if (tag === 'a') {
+          const h = String(n.getAttribute('href') || '').trim();
+          const ok = /^(https:\/\/[^\s"<>]+|tel:\+?[\d\s-]{3,20}|mailto:[^\s"<>]+)$/i.test(h);
+          out += ok ? '<a href="' + esc(h) + '"' + (/^https:/i.test(h) ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + '>' + jalan(n) + '</a>' : jalan(n);
+          return;
+        }
+        out += '<' + tag + '>' + jalan(n) + '</' + tag + '>';
+      });
+      return out;
+    };
+    // tingkat atas: teks/inline lepas dibungkus <p> agar jarak paragraf konsisten
+    const BLOK = /^(P|UL|OL|H[1-6]|BLOCKQUOTE|HR|DIV)$/;
+    let out = '', ikat = '';
+    const lepasIkat = () => { if (ikat.replace(/<br>/g, '').trim()) out += '<p>' + ikat.replace(/^(<br>)+|(<br>)+$/g, '') + '</p>'; ikat = ''; };
+    doc.body.childNodes.forEach(n => {
+      const tmp = document.createElement('div'); tmp.appendChild(n.cloneNode(true));
+      const h = jalan(tmp);
+      if (n.nodeType === 1 && BLOK.test(n.tagName)) { lepasIkat(); out += h; } else ikat += h;
+    });
+    lepasIkat();
+    return out.replace(/<(p|h3|h4|li)>(\s|&nbsp;|<br>)*<\/\1>/g, '');
+  };
+  /** Teks polos dari HTML (untuk ringkasan di kartu). */
+  LN.teksPolos = (html) => {
+    const s = String(html || '');
+    if (!/<[a-z]/i.test(s)) return s;
+    const d = document.createElement('div');
+    d.innerHTML = LN.htmlAman(s).replace(/<li>/g, '<li>• ').replace(/<\/(p|li|h3|h4|blockquote)>/g, '$& ').replace(/<br>/g, ' ');
+    return (d.textContent || '').replace(/\s+/g, ' ').trim();
+  };
+
+  // ---------- editor teks kaya (pengumuman, loker, halaman legal) ----------
+  // Pemakaian: html = LN.Editor.html(nama, nilai, placeholder); setelah disisipkan: LN.Editor.pasang(akar);
+  // Nilai disalin ke <input type=hidden name=nama> setiap kali berubah, jadi formulir biasa tetap bekerja.
+  LN.Editor = {
+    html(nama, nilai, ph, tinggi) {
+      const tb = [['bold', 'bold', 'Tebal'], ['italic', 'italic', 'Miring'], ['underline', 'underline', 'Garis bawah'], ['h', 'heading', 'Judul kecil'], ['ul', 'listul', 'Daftar berpoin'], ['ol', 'listol', 'Daftar bernomor'], ['quote', 'quote', 'Kutipan'], ['link', 'link', 'Tautan'], ['bersih', 'eraser', 'Hapus format']];
+      return '<div class="editor" data-editor="' + esc(nama) + '"><div class="editor-alat" role="toolbar" aria-label="Format teks">' +
+        tb.map(b => '<button type="button" data-cmd="' + b[0] + '" title="' + b[2] + '" aria-label="' + b[2] + '">' + window.ik(b[1]) + '</button>').join('') + '</div>' +
+        '<div class="editor-isi artikel" contenteditable="true" role="textbox" aria-multiline="true" data-ph="' + esc(ph || 'Tulis di sini…') + '"' + (tinggi ? ' style="min-height:' + tinggi + 'px"' : '') + '>' + LN.htmlAman(nilai) + '</div>' +
+        '<input type="hidden" name="' + esc(nama) + '" value="' + esc(LN.htmlAman(nilai)) + '"></div>';
+    },
+    pasang(akar) {
+      LN.$$('[data-editor]', akar).forEach(ed => {
+        if (ed.dataset.siap) return; ed.dataset.siap = '1';
+        const isi = ed.querySelector('.editor-isi'), simpan = ed.querySelector('input[type=hidden]');
+        try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { }
+        const sinkron = () => { simpan.value = LN.htmlAman(isi.innerHTML); ed.classList.toggle('kosong', !isi.textContent.trim() && !isi.querySelector('li')); };
+        const status = () => {
+          LN.$$('[data-cmd]', ed).forEach(b => {
+            const c = b.dataset.cmd; let on = false;
+            try {
+              if (['bold', 'italic', 'underline'].indexOf(c) >= 0) on = document.queryCommandState(c);
+              else if (c === 'ul') on = document.queryCommandState('insertUnorderedList');
+              else if (c === 'ol') on = document.queryCommandState('insertOrderedList');
+              else if (c === 'h' || c === 'quote') { const bl = String(document.queryCommandValue('formatBlock') || '').toLowerCase(); on = c === 'h' ? /h3|h4/.test(bl) : /blockquote/.test(bl); }
+            } catch (e) { }
+            b.classList.toggle('aktif', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        };
+        const blok = (tag) => { const bl = String(document.queryCommandValue('formatBlock') || '').toLowerCase(); document.execCommand('formatBlock', false, bl.indexOf(tag) >= 0 ? '<p>' : '<' + tag + '>'); };
+        ed.querySelector('.editor-alat').addEventListener('mousedown', e => { if (e.target.closest('[data-cmd]')) e.preventDefault(); });
+        ed.querySelector('.editor-alat').addEventListener('click', async e => {
+          const b = e.target.closest('[data-cmd]'); if (!b) return;
+          const c = b.dataset.cmd;
+          isi.focus();
+          if (c === 'bold' || c === 'italic' || c === 'underline') document.execCommand(c);
+          else if (c === 'ul') document.execCommand('insertUnorderedList');
+          else if (c === 'ol') document.execCommand('insertOrderedList');
+          else if (c === 'h') blok('h3');
+          else if (c === 'quote') blok('blockquote');
+          else if (c === 'bersih') { document.execCommand('removeFormat'); document.execCommand('formatBlock', false, '<p>'); document.execCommand('unlink'); }
+          else if (c === 'link') {
+            const sel = window.getSelection(), rentang = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+            const t = await UI.tanya({ judul: 'Sisipkan tautan', label: 'Alamat (https://…, atau nomor telepon)', placeholder: 'https://', ya: 'Sisipkan', maks: 400 });
+            if (!t) return;
+            let u = t.trim(); if (/^0\d{6,}|^\+?62\d{6,}/.test(u.replace(/[\s-]/g, ''))) u = 'tel:' + u.replace(/[\s-]/g, ''); else if (!/^(https:|mailto:|tel:)/i.test(u)) u = 'https://' + u.replace(/^http:\/\//i, '');
+            isi.focus(); if (rentang) { sel.removeAllRanges(); sel.addRange(rentang); }
+            if (rentang && !rentang.collapsed) document.execCommand('createLink', false, u); else document.execCommand('insertHTML', false, '<a href="' + esc(u) + '">' + esc(t.trim()) + '</a>&nbsp;');
+          }
+          sinkron(); status();
+        });
+        isi.addEventListener('paste', e => {
+          // tempel sebagai teks biasa (format dari WA/Word sering berantakan), baris baru dipertahankan
+          const teks = (e.clipboardData || window.clipboardData).getData('text/plain'); if (teks == null) return;
+          e.preventDefault();
+          document.execCommand('insertHTML', false, teks.split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join(''));
+          sinkron();
+        });
+        isi.addEventListener('input', sinkron);
+        isi.addEventListener('keyup', status); isi.addEventListener('mouseup', status); isi.addEventListener('focus', status);
+        sinkron();
+      });
+    }
   };
   LN.salin = async teks => {
     try { await navigator.clipboard.writeText(teks); UI.toast('Disalin.'); }
@@ -409,6 +540,89 @@
     }
   };
 
+  // ---------- halaman legal: Disclaimer, Syarat & Ketentuan, Kebijakan Privasi ----------
+  // Teks bawaan memakai {app}, {pengelola}, {kontak}. Admin bisa mengganti isi lewat dasbor (Tampilan > Halaman legal).
+  const LEGAL = {
+    disclaimer: ['Disclaimer (Penafian)', 'shield', `
+<p><b>{app}</b> adalah aplikasi direktori dan informasi komunitas untuk warga Kabupaten Nabire. Isi aplikasi dikirim oleh warga, dikelola admin, dan sebagian dikumpulkan otomatis dari sumber publik seperti situs berita lokal.</p>
+<h3>1. Informasi bersifat publik</h3>
+<p>Semua nomor telepon, tautan grup WhatsApp, akun media sosial, situs web, lapak, produk, lowongan kerja, pengumuman, dan isi lain yang tampil di {app} bersifat <b>publik</b> dan disajikan <b>"sebagaimana adanya"</b>. Pengelola tidak menjamin kebenaran, kelengkapan, keaslian, ketepatan waktu, maupun keamanan informasi tersebut.</p>
+<h3>2. {app} bukan pihak dalam transaksi</h3>
+<p>{app} tidak menjual barang atau jasa, tidak menerima pembayaran, dan <b>bukan perantara maupun penjamin</b> transaksi. Pemesanan produk, lamaran kerja, dan komunikasi lain dilakukan langsung antara Anda dan pihak lain melalui WhatsApp, telepon, atau kanal lain, dan sepenuhnya menjadi tanggung jawab masing-masing pihak.</p>
+<h3>3. Penipuan dan kerugian</h3>
+<p>Pengelola {app} <b>tidak bertanggung jawab</b> atas penipuan, kerugian uang atau barang, kerugian materiil maupun immateriil, atau akibat lain yang timbul dari penggunaan informasi, nomor, tautan, produk, loker, chat, atau interaksi dengan pengguna lain, baik di dalam maupun di luar aplikasi.</p>
+<h3>4. Nomor darurat</h3>
+<p>Nomor darurat ditampilkan untuk memudahkan warga. Ketersediaan layanan ada pada instansi masing-masing. Bila nomor lokal tidak tersambung, gunakan nomor nasional: <b>110</b> (Polisi), <b>112</b> (Panggilan darurat), <b>113</b> (Pemadam), <b>119</b> (Ambulans).</p>
+<h3>5. Konten dan situs pihak ketiga</h3>
+<p>Berita dari situs lain tetap milik penerbitnya. {app} hanya menampilkan judul, ringkasan singkat, gambar pratinjau, dan tautan ke artikel asli. Halaman web yang dibuka di dalam aplikasi serta tautan luar dikelola pihak lain dan tunduk pada kebijakan mereka. Pemilik konten dapat meminta penghapusan melalui admin.</p>
+<h3>6. Asisten dan chat</h3>
+<p>Jawaban asisten (termasuk yang memakai AI) bisa keliru atau tidak lengkap; periksa kembali informasi penting. Isi chat dan forum adalah pendapat masing-masing pengirim, bukan pendapat pengelola.</p>
+<h3>7. Tips agar tetap aman</h3>
+<ul><li>Jangan mentransfer uang sebelum yakin penjual atau pemberi kerja dapat dipercaya. Utamakan bertemu langsung atau bayar di tempat.</li><li>Lowongan kerja resmi <b>tidak memungut biaya</b> pendaftaran, pelatihan, atau seragam.</li><li>Jangan membagikan kode OTP, PIN, kata sandi, foto KTP, atau data rekening kepada siapa pun.</li><li>Waspadai harga yang terlalu murah, desakan untuk cepat membayar, dan tautan mencurigakan.</li><li>Laporkan isi mencurigakan lewat tombol <b>Laporkan</b>, dan laporkan penipuan ke polisi.</li></ul>
+<p>Dengan memakai {app}, Anda memahami dan menerima Disclaimer ini. Hubungi admin: {kontak}.</p>`],
+    syarat: ['Syarat & Ketentuan', 'doc', `
+<p>Syarat & Ketentuan ini mengatur penggunaan aplikasi <b>{app}</b> yang dikelola oleh <b>{pengelola}</b>. Dengan membuat akun, mengirim isi, atau memakai aplikasi, Anda menyatakan telah membaca, memahami, dan <b>menyetujui</b> Syarat & Ketentuan, Disclaimer, dan Kebijakan Privasi. Bila tidak setuju, mohon tidak menggunakan aplikasi ini.</p>
+<h3>1. Akun</h3>
+<ul><li>Pendaftaran memakai akun Google; data yang Anda isi (nama, nomor HP, distrik) harus benar.</li><li>Satu orang satu akun. Dilarang meniru identitas orang atau instansi lain.</li><li>Anda bertanggung jawab menjaga kerahasiaan kata sandi dan atas semua aktivitas di akun Anda.</li><li>Pengguna di bawah 17 tahun sebaiknya memakai aplikasi dengan pendampingan orang tua atau wali.</li></ul>
+<h3>2. Isi yang Anda kirim</h3>
+<p>Isi meliputi link dan kontak, lapak, produk, berita, loker, topik, komentar, chat, foto, dan laporan. Dengan mengirim isi, Anda menyatakan bahwa:</p>
+<ul><li>isi tersebut <b>benar</b>, tidak menyesatkan, dan Anda berhak membagikannya;</li><li>isi tersebut <b>menjadi tanggung jawab Anda sepenuhnya</b>, termasuk secara hukum;</li><li>Anda mengizinkan isi itu ditampilkan secara publik di {app}. Nomor WA pada lapak dan loker akan terlihat publik.</li></ul>
+<h3>3. Yang dilarang</h3>
+<ul><li>Penipuan, investasi bodong, arisan/pinjaman ilegal, judi, dan skema berantai.</li><li>Narkoba, minuman keras ilegal, senjata, satwa dilindungi, barang curian, dan barang/jasa terlarang lainnya.</li><li>Pornografi, kekerasan, SARA, ujaran kebencian, perundungan, ancaman, dan hoaks.</li><li>Menyebarkan data pribadi orang lain tanpa izin.</li><li>Lowongan kerja yang memungut biaya dari pelamar.</li><li>Spam, iklan berulang, dan pelanggaran hak cipta atau merek.</li></ul>
+<h3>4. Moderasi</h3>
+<p>Admin berhak menyetujui, menolak, menyembunyikan, atau menghapus isi, serta membisukan atau memblokir akun yang melanggar, dengan atau tanpa pemberitahuan. Isi yang dilaporkan beberapa warga dapat disembunyikan otomatis sampai diperiksa.</p>
+<h3>5. Batasan tanggung jawab</h3>
+<p>Sejauh diizinkan hukum, pengelola, admin, dan pembuat aplikasi tidak bertanggung jawab atas kerugian apa pun yang timbul dari penggunaan aplikasi, isi yang dikirim pengguna, atau transaksi antara pengguna dan pihak lain. Anda setuju <b>membebaskan pengelola dari tuntutan</b> pihak mana pun yang timbul akibat isi atau perbuatan Anda.</p>
+<h3>6. Layanan</h3>
+<p>{app} disediakan gratis tanpa jaminan selalu tersedia. Fitur dapat diubah, dihentikan sementara, atau dihentikan sewaktu-waktu.</p>
+<h3>7. Perubahan syarat</h3>
+<p>Syarat ini dapat diperbarui. Bila ada perubahan penting, Anda akan diminta menyetujui versi terbaru sebelum mengirim isi lagi.</p>
+<h3>8. Hukum yang berlaku</h3>
+<p>Syarat ini tunduk pada hukum Republik Indonesia. Perselisihan diupayakan selesai secara musyawarah terlebih dahulu.</p>
+<p>Kontak pengelola: {kontak}.</p>`],
+    privasi: ['Kebijakan Privasi', 'lock', `
+<p>Kebijakan ini menjelaskan data apa yang dikumpulkan <b>{app}</b>, untuk apa, dan pilihan Anda. Kami berupaya mengikuti prinsip Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
+<h3>1. Data yang dikumpulkan</h3>
+<ul><li><b>Dari akun Google:</b> nama, alamat email, dan foto profil.</li><li><b>Yang Anda isi:</b> nomor HP/WhatsApp, distrik, kelurahan, serta isi yang Anda kirim (lapak, produk, link, komentar, chat, foto).</li><li><b>Lokasi:</b> titik GPS saat pengecekan wilayah, untuk memastikan Anda warga Kabupaten Nabire.</li><li><b>Data teknis:</b> jumlah kunjungan dan klik (tanpa identitas), serta pengaturan yang disimpan di HP Anda.</li></ul>
+<h3>2. Yang tampil ke publik</h3>
+<p>Nama tampil, foto profil, dan distrik muncul bersama isi, komentar, dan chat Anda. Nomor WA tampil hanya pada lapak dan loker yang Anda buat. <b>Email dan nomor HP akun tidak ditampilkan</b> ke publik.</p>
+<h3>3. Untuk apa data dipakai</h3>
+<ul><li>Memverifikasi warga dan menjaga keamanan aplikasi.</li><li>Menampilkan isi yang Anda kirim dan menghubungi Anda bila perlu (misalnya hasil persetujuan kiriman).</li><li>Menindaklanjuti laporan penyalahgunaan.</li></ul>
+<h3>4. Penyimpanan dan keamanan</h3>
+<p>Data disimpan di Google Sheets dan Google Drive milik pengelola. Kata sandi tidak disimpan apa adanya, melainkan dalam bentuk acak (hash). Hanya admin yang dapat melihat data akun.</p>
+<h3>5. Layanan pihak ketiga</h3>
+<p>Aplikasi memakai Google (login, penyimpanan), WhatsApp (saat Anda menekan tombol WA), situs berita (saat membuka artikel), dan bila diaktifkan admin, Google Gemini untuk menjawab pertanyaan di asisten (pertanyaan Anda dikirim ke layanan tersebut tanpa email/nomor HP).</p>
+<h3>6. Hak Anda</h3>
+<p>Anda dapat melihat dan mengubah profil di menu Akun, menghapus kiriman sendiri, serta meminta penghapusan akun dan data kepada admin.</p>
+<p>Kontak pengelola: {kontak}.</p>`]
+  };
+  LN.Legal = {
+    JENIS: LEGAL,
+    judul: j => (LEGAL[j] || [])[0] || '',
+    ikon: j => (LEGAL[j] || [])[1] || 'doc',
+    html(j, cfg) {
+      cfg = cfg || LN.cfg || {};
+      const app = esc(cfg.nama_app || 'Link Nabire'), pengelola = esc(cfg.pengelola || 'pengelola aplikasi');
+      const wa = cfg.wa_admin ? '<a href="https://wa.me/' + esc(cfg.wa_admin) + '">WhatsApp admin</a>' : 'menu Akun › Hubungi admin';
+      const kontak = wa + (cfg.email_pengelola ? ' atau email <a href="mailto:' + esc(cfg.email_pengelola) + '">' + esc(cfg.email_pengelola) + '</a>' : '');
+      const sumber = String(cfg['legal_' + j] || '').trim() || (LEGAL[j] || [])[2] || '';
+      return LN.htmlAman(sumber.replace(/\{app\}/g, app).replace(/\{pengelola\}/g, pengelola).replace(/\{kontak\}/g, kontak));
+    },
+    /** Kotak centang persetujuan (dipakai saat daftar & lengkapi akun). */
+    centang(nama, teks) {
+      return '<label class="setuju"><input type="checkbox" name="' + esc(nama || 'setuju') + '" value="1"><span>' + (teks || 'Saya telah membaca dan menyetujui <a href="#/legal/syarat" data-legal="syarat">Syarat & Ketentuan</a>, <a href="#/legal/disclaimer" data-legal="disclaimer">Disclaimer</a>, dan <a href="#/legal/privasi" data-legal="privasi">Kebijakan Privasi</a>.') + '</span></label>';
+    },
+    /** Pernyataan tanggung jawab sebelum mengirim data (link, lapak, loker, berita). */
+    pernyataan() { return this.centang('setuju', 'Saya menyatakan data ini <b>benar</b> dan <b>menjadi tanggung jawab saya</b>. Saya memahami data ini tampil publik sesuai <a href="#/legal/syarat" data-legal="syarat">Syarat & Ketentuan</a>.'); },
+    /** Buka teks legal sebagai lembar (tanpa meninggalkan formulir yang sedang diisi). */
+    buka(j) { UI.lembar({ judul: LN.Legal.judul(j), lebar: true, isi: '<div class="artikel legal">' + LN.Legal.html(j) + '</div>' }); }
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-legal], a[href^="#/legal/"]'); if (!a) return;
+    const g = document.getElementById('gerbang');
+    if (UI.adaLembar() || (g && !g.hidden) || LN.halAdmin) { e.preventDefault(); LN.Legal.buka(a.dataset.legal || a.getAttribute('href').split('/').pop()); }
+  });
+
   // ---------- login: daftar wajib Google, masuk bisa email/nomor HP + kata sandi ----------
   const Auth = LN.Auth = {
     dalamAplikasi: () => /FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|;\s?wv\)/i.test(navigator.userAgent),
@@ -425,7 +639,7 @@
     },
     async kredensial(idToken, opsi) {
       opsi = opsi || {};
-      return Auth._hasil(await Api.post('login', null, { idToken: idToken, geo: Auth.geo(), distrik: opsi.distrik || '', kelurahan: opsi.kelurahan || '' }));
+      return Auth._hasil(await Api.post('login', null, { idToken: idToken, geo: Auth.geo(), distrik: opsi.distrik || '', kelurahan: opsi.kelurahan || '', setuju: opsi.setuju === true }));
     },
     async masukSandi(id, sandi) { return Auth._hasil(await Api.post('loginSandi', null, { id: id, sandi: sandi, geo: Auth.geo() })); },
     keluar() {
@@ -477,7 +691,7 @@
         '<div class="pemisah-teks"><span>atau masuk dengan Google</span></div>' + Auth._google('signin_with') + '</form>';
       const panelDaftar = '<div data-panel="daftar" class="auth-panel">' +
         '<ol class="langkah-daftar"><li><b>Daftar dengan akun Google (Gmail)</b><small>Nama, email, dan foto terisi otomatis.</small></li><li><b>Lengkapi akun</b><small>Nomor HP, distrik, dan kata sandi untuk masuk berikutnya.</small></li></ol>' +
-        pilihDistrik + Auth._google('signup_with') + '<p class="muted kecil tengah" style="margin-top:12px">Pendaftaran hanya lewat Google agar setiap akun terverifikasi.</p></div>';
+        pilihDistrik + LN.Legal.centang('setujuDaftar') + '<div class="kunci-setuju terkunci" data-kunci-setuju>' + Auth._google('signup_with') + '</div><p class="muted kecil tengah" style="margin-top:12px">Pendaftaran hanya lewat Google agar setiap akun terverifikasi.</p></div>';
       const L = UI.lembar({
         judul: opsi.judul || 'Akun ' + (cfg.nama_app || 'Link Nabire'),
         isi: (opsi.alasan ? '<p class="muted" style="margin-bottom:12px">' + esc(opsi.alasan) + '</p>' : '') +
@@ -490,12 +704,16 @@
       };
       atur(tab);
       LN.$$('[data-tab]', L).forEach(b => b.onclick = () => atur(b.dataset.tab));
+      const cs = L.querySelector('[name="setujuDaftar"]'), ks = L.querySelector('[data-kunci-setuju]');
+      if (cs && ks) { cs.onchange = () => ks.classList.toggle('terkunci', !cs.checked); ks.addEventListener('click', () => { if (!cs.checked) UI.toast('Centang persetujuan Syarat & Ketentuan dulu.', 'bad'); }, true); }
       const lanjut = () => LN.ke(opsi.lalu || location.hash || '#/');
       const ambilOpsi = () => {
-        if (!opsi.verifikasi || tab !== 'daftar') return {};
+        if (tab === 'daftar') { const c = L.querySelector('[name="setujuDaftar"]'); if (c && !c.checked) { UI.toast('Centang persetujuan Syarat & Ketentuan dulu.', 'bad'); return null; } }
+        const setuju = tab === 'daftar';
+        if (!opsi.verifikasi || tab !== 'daftar') return { setuju: setuju };
         const d = L.querySelector('[data-distrik]').value;
         if (!d) { UI.toast('Pilih distrik dulu.', 'bad'); return null; }
-        return { distrik: d, kelurahan: L.querySelector('[data-kelurahan]').value.trim() };
+        return { distrik: d, kelurahan: L.querySelector('[data-kelurahan]').value.trim(), setuju: setuju };
       };
       const f = L.querySelector('[data-panel="masuk"]');
       f.addEventListener('submit', async e => {

@@ -192,6 +192,50 @@ Aplikasi tetap tersimpan di GitHub Pages; Blogger hanya menjadi alamat yang dibu
 
 Halaman `/p/...` lain dan postingan Blogger tetap tampil sebagai artikel biasa, dengan tautan "Buka aplikasi".
 
+## Memperbarui ke versi 1.2 (dari 1.1.x)
+
+Yang baru: kartu nomor darurat rapi, pengumuman & loker dengan foto + teks kaya (tebal, daftar poin, judul kecil),
+berita 24 jam otomatis jadi topik di Forum (bisa dikomentari & dibalas), gambar berita resolusi penuh, Pasar UMKM baru
+(tab Produk/Lapak, filter, urutkan, tampilan kotak/daftar), tombol **Chat** di pojok kiri (ruang obrolan warga + asisten),
+serta halaman **Disclaimer, Syarat & Ketentuan, Kebijakan Privasi** dengan persetujuan wajib.
+
+1. **Apps Script:** ganti seluruh isi `Kode.gs` dan `DataContoh.gs`, lalu **Simpan**.
+2. Pilih fungsi **`setupAppEnvironment`** → **Jalankan** sekali. Ini menambah sheet **Chat** dan kolom baru
+   (`gambar`, `balas_id`, `setuju_pada`, dll.) tanpa menghapus data. (Bila lupa, server menjalankannya otomatis
+   pada permintaan pertama, tetapi lebih aman dijalankan manual.)
+3. **Terapkan → Kelola deployment → ✏️ Edit → Versi: Versi baru → Terapkan.** URL `/exec` tetap sama.
+4. **GitHub:** ganti semua berkas frontend (isi ZIP) di folder `link-nabire`, lalu:
+   ```bash
+   git add .
+   git commit -m "v1.2"
+   git push
+   ```
+5. **Blogger:** di gadget **PENGATURAN TEMA** ubah `VERSI = 1.2.0` lalu Simpan (tema XML tidak wajib diganti, tetapi
+   versi baru di ZIP sudah memuat tombol chat di kerangka halaman, jadi sebaiknya tempel ulang tema).
+6. Buka aplikasi di jendela Incognito untuk memastikan berkas baru termuat.
+
+**Setelah pembaruan:** semua warga lama diminta mencentang persetujuan Syarat & Ketentuan sekali (halaman
+"Setujui syarat terbaru") sebelum bisa mengirim isi lagi. Ini disengaja, agar persetujuan tercatat di kolom
+`setuju_pada` sheet Users.
+
+### Mengatur fitur baru dari dasbor
+- **Tampilan → Chat & asisten:** nyalakan/matikan tombol chat, ruang warga, dan asisten; ubah daftar ruang;
+  tulis tanya-jawab asisten (kata kunci dipisah koma).
+- **AI Gemini (opsional, superadmin):** buat kunci gratis di https://aistudio.google.com/apikey, tempel di kolom
+  *Kunci API Gemini*, lalu nyalakan *Aktifkan jawaban AI*. Kunci disimpan di Script Properties `GEMINI_API_KEY`
+  dan tidak pernah dikirim ke HP warga. Model bawaan `gemini-2.5-flash`; bisa diganti lewat Script Property
+  `GEMINI_MODEL`. Aplikasi membatasi 150 pertanyaan/jam dan 40 per warga per hari.
+- **Tampilan → Forum:** saklar berita otomatis di forum dan berapa jam terakhir yang ditampilkan (bawaan 24).
+- **Tampilan → Halaman legal:** isi nama pengelola & email; teks Disclaimer/Syarat/Privasi bisa diubah dengan
+  editor. Pakai `{app}`, `{pengelola}`, `{kontak}` agar terisi otomatis. Superadmin bisa menaikkan **versi syarat**
+  bila isinya berubah penting (semua warga diminta menyetujui ulang).
+- **Kelola isi → Pengumuman / Loker:** kini ada kolom foto/poster dan editor teks kaya.
+- **Kelola isi → Pesan chat:** sembunyikan atau hapus pesan yang melanggar (juga lewat menu Laporan).
+
+> Teks legal bawaan disusun untuk melindungi pengelola (info bersifat publik, aplikasi bukan pihak transaksi,
+> tidak bertanggung jawab atas penipuan, aturan isi, privasi). Ini bukan nasihat hukum; untuk kepastian,
+> mintalah ahli hukum meninjau teksnya.
+
 ## Memperbarui dari versi 1.0
 
 1. Ganti isi `Kode.gs` dan `DataContoh.gs` dengan berkas versi baru, simpan.

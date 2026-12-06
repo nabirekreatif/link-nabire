@@ -75,11 +75,29 @@
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     location: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
-    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
+    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    filter: '<path d="M3 5h18M6 12h12M10 19h4"/>',
+    sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>',
+    rows: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
+    tiles: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+    bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01M2 13v2M22 13v2"/><circle cx="12" cy="3" r="1"/>',
+    chats: '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+    reply: '<path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+    scale: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    bold: '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>',
+    italic: '<path d="M19 4h-9M14 20H5M15 4 9 20"/>',
+    underline: '<path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16"/>',
+    listul: '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    listol: '<path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 8h2M3 12.5a1.5 1.5 0 0 1 3 0c0 1-3 2-3 3.5h3M3 17h3l-1.5 2a1.5 1.5 0 1 1-1.5 2"/>',
+    heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
+    quote: '<path d="M3 21c3 0 7-1 7-8V5H3v7h4c0 4-2 6-4 6zM14 21c3 0 7-1 7-8V5h-7v7h4c0 4-2 6-4 6z"/>',
+    eraser: '<path d="m7 21-4-4 10-10 8 8-6 6zM12 21h9M5.5 13.5l5 5"/>',
+    star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'
   };
   window.ik = function (nama, kelas) {
     return '<svg class="ik ' + (kelas || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[nama] || P.link) + '</svg>';
   };
   window.ik.ada = function (n) { return !!P[n]; };
-  window.ik.daftar = Object.keys(P).filter(function (n) { return ['x', 'chevr', 'chevl', 'more', 'minus', 'plus', 'check', 'checkc', 'copy', 'trash', 'edit', 'eye', 'eyeoff', 'logout', 'refresh', 'send', 'external', 'download'].indexOf(n) < 0; });
+  window.ik.daftar = Object.keys(P).filter(function (n) { return ['x', 'chevr', 'chevl', 'more', 'minus', 'plus', 'check', 'checkc', 'copy', 'trash', 'edit', 'eye', 'eyeoff', 'logout', 'refresh', 'send', 'external', 'download', 'filter', 'sort', 'rows', 'tiles', 'reply', 'bold', 'italic', 'underline', 'listul', 'listol', 'heading', 'quote', 'eraser'].indexOf(n) < 0; });
 })();
