@@ -46,7 +46,8 @@ const SKEMA = {
   Berita: ['id', 'judul', 'ringkas', 'isi', 'gambar', 'sumber_url', 'penulis', 'status', 'alasan', 'tayang_pada'],
   Loker: ['id', 'posisi', 'perusahaan', 'tempat', 'syarat', 'gaji', 'batas_waktu', 'wa', 'penulis', 'status', 'alasan', 'gambar'],
   Pengumuman: ['id', 'judul', 'isi', 'jenis', 'mulai', 'selesai', 'aktif', 'gambar'],
-  Topik: ['id', 'judul', 'isi', 'kategori', 'penulis', 'jml_komentar', 'terakhir', 'status', 'rss_id', 'link', 'gambar', 'sumber'],
+  Topik: ['id', 'judul', 'isi', 'kategori', 'penulis', 'jml_komentar', 'terakhir', 'status', 'rss_id', 'link', 'gambar', 'sumber', 'jml_suka'],
+  Suka: ['id', 'jenis', 'ref_id', 'penulis'],
   Komentar: ['id', 'topik_id', 'isi', 'penulis', 'status', 'balas_id'],
   Chat: ['id', 'ruang', 'isi', 'penulis', 'balas_id', 'status'],
   Laporan: ['id', 'jenis', 'isi_id', 'alasan', 'catatan', 'pelapor', 'status', 'tindakan'],
@@ -54,7 +55,8 @@ const SKEMA = {
   Statistik: ['tanggal', 'kunjungan', 'warga_baru', 'klik'],
   Log: ['waktu', 'email', 'aksi', 'detail'],
   Sandi: ['id', 'garam', 'hash', 'iterasi', 'diubah'],
-  SumberBerita: ['id', 'nama', 'situs', 'rss', 'kategori', 'aktif', 'terakhir', 'status', 'jumlah'],
+  SumberBerita: ['id', 'nama', 'situs', 'rss', 'kategori', 'aktif', 'terakhir', 'status', 'jumlah', 'ikon'],
+  Pemasangan: ['id', 'perangkat', 'platform', 'cara', 'email', 'nama'],
   BeritaRSS: ['id', 'sumber_id', 'judul', 'link', 'terbit', 'gambar', 'ringkas', 'kategori', 'kunci_link', 'kunci_judul', 'dibuat']
 };
 const SHEET_TANPA_UMUM = ['Pengaturan', 'Statistik', 'Log', 'Sandi', 'BeritaRSS'];
@@ -75,7 +77,7 @@ const MENU_BAWAAN = [
   { id: 'm-peta', nama: 'Peta Nabire', ikon: 'map', warna: 'teal', jenis: 'web', tujuan: 'https://www.google.com/maps?q=Nabire,+Papua+Tengah&output=embed', on: 1 },
   { id: 'm-semua', nama: 'Direktori', ikon: 'grid', warna: 'abu', jenis: 'halaman', tujuan: '#/direktori', on: 1 }
 ];
-const HALAMAN_SISTEM = ['#/', '#/direktori', '#/direktori/darurat', '#/umkm', '#/umkm/lapak', '#/info', '#/info/loker', '#/info/pengumuman', '#/forum', '#/akun', '#/cari', '#/chat', '#/legal/disclaimer', '#/legal/syarat', '#/legal/privasi'];
+const HALAMAN_SISTEM = ['#/', '#/chat', '#/direktori', '#/direktori/darurat', '#/umkm', '#/umkm/lapak', '#/info', '#/info/loker', '#/info/pengumuman', '#/forum', '#/akun', '#/cari', '#/chat', '#/legal/disclaimer', '#/legal/syarat', '#/legal/privasi'];
 const WARNA_MENU = ['biru', 'hijau', 'merah', 'oranye', 'ungu', 'teal', 'kuning', 'abu'];
 
 // Tanya-jawab bawaan asisten (bisa diubah di dasbor > Tampilan > Chat & asisten).
@@ -102,7 +104,7 @@ const SETELAN = {
   warna_aksen: { v: '#41A1C7', publik: true, ket: 'Warna aksen (biru muda logo)' },
   sambutan: { v: 'Semua info penting Nabire dalam satu aplikasi.', publik: true, ket: 'Teks sambutan beranda' },
   bagian_beranda: { v: '[{"k":"cari","on":1},{"k":"menu","on":1},{"k":"darurat","on":1},{"k":"pengumuman","on":1},{"k":"terbaru","on":1},{"k":"kategori","on":1},{"k":"umkm","on":1},{"k":"loker","on":1},{"k":"ajakan","on":1}]', publik: true, ket: 'Urutan & saklar bagian beranda (JSON)' },
-  wilayah: { v: '[[134.55,-3.05],[134.85,-2.93],[135.15,-3.05],[135.40,-3.20],[135.62,-3.15],[135.85,-2.98],[136.10,-2.90],[136.35,-3.10],[136.40,-3.45],[136.15,-3.80],[135.70,-3.98],[135.20,-3.92],[134.80,-3.70],[134.52,-3.40]]', publik: true, ket: 'Batas wilayah Kabupaten Nabire (perkiraan) [[lng,lat],...]' },
+  wilayah: { v: '[[134.55,-2.80],[134.75,-2.62],[135.05,-2.50],[135.55,-2.46],[136.05,-2.46],[136.26,-2.58],[136.26,-3.45],[136.20,-3.80],[135.95,-3.94],[135.25,-3.94],[134.80,-3.80],[134.55,-3.50]]', publik: true, ket: 'Batas wilayah Kabupaten Nabire [[lng,lat],...]: 2°28′–3°56′ LS, 134°33′–136°15′ BT, mencakup 15 distrik' },
   toleransi_km: { v: '5', publik: true, ket: 'Toleransi jarak di luar batas (km)' },
   lolos_hari: { v: '30', publik: true, ket: 'Lama hasil cek lokasi disimpan di HP (hari)' },
   distrik: { v: '["Nabire","Nabire Barat","Teluk Kimi","Teluk Umar","Uwapa","Wanggar","Siriwo","Yaur","Napan","Makimi","Wapoga","Yaro","Kepulauan Moora","Dipa","Menou"]', publik: true, ket: 'Daftar distrik (JSON)' },
@@ -126,11 +128,21 @@ const SETELAN = {
   chat_aktif: { v: 'on', publik: true, ket: 'Tombol chat di pojok kiri (on/off)' },
   chat_warga: { v: 'on', publik: true, ket: 'Ruang chat warga (on/off)' },
   chat_bot: { v: 'on', publik: true, ket: 'Asisten tanya-jawab (on/off)' },
-  chat_ruang: { v: '[{"id":"umum","nama":"Obrolan Umum","ket":"Ngobrol santai sesama warga Nabire"},{"id":"info","nama":"Info Jalan & Cuaca","ket":"Kondisi jalan, banjir, listrik, cuaca"},{"id":"jualbeli","nama":"Jual Beli","ket":"Tawarkan & cari barang"},{"id":"hilang","nama":"Kehilangan & Temuan","ket":"Barang/dokumen hilang atau ditemukan"}]', publik: true, ket: 'Daftar ruang chat warga (JSON)' },
+  chat_ruang: { v: '[{"id":"umum","nama":"Obrolan Umum","ket":"Ngobrol santai sesama warga Nabire","ikon":"chats"},{"id":"info","nama":"Info Jalan & Cuaca","ket":"Kondisi jalan, banjir, listrik, cuaca","ikon":"megaphone"},{"id":"jualbeli","nama":"Jual Beli","ket":"Tawarkan & cari barang","ikon":"store"},{"id":"hilang","nama":"Kehilangan & Temuan","ket":"Barang/dokumen hilang atau ditemukan","ikon":"help"}]', publik: true, ket: 'Daftar ruang chat warga (JSON)' },
   bot_nama: { v: 'Asisten Nabire', publik: true, ket: 'Nama asisten tanya-jawab' },
   bot_sapa: { v: 'Halo! Saya asisten aplikasi ini. Tanyakan cara memakai aplikasi, nomor penting, atau cara membuka lapak.', publik: true, ket: 'Kalimat sapaan asisten' },
   bot_faq: { v: JSON.stringify(BOT_FAQ_BAWAAN), publik: true, ket: 'Tanya-jawab asisten (JSON [{"t":"kata kunci","j":"jawaban"}])' },
   bot_ai: { v: 'off', publik: true, ket: 'Asisten memakai AI Gemini bila tanya-jawab tidak cocok (on/off). Kunci di Script Properties GEMINI_API_KEY' },
+  // Header, chat, popup, UMKM
+  header_tombol: { v: '["pasang","akun"]', publik: true, ket: 'Tombol di header (maks. 2): akun, pasang, chat, tema, halaman sistem, atau menu:ID' },
+  chat_posisi: { v: 'kiri', publik: true, ket: 'Tombol chat melayang: kiri / kanan / tidak (chat lewat header atau navigasi bawah)' },
+  popup_items: { v: '[]', publik: true, ket: 'Popup promo/info (JSON, maks. 10)' },
+  popup_pasang: { v: 'on', publik: true, ket: 'Popup ajakan pasang aplikasi (on/off)' },
+  popup_pasang_detik: { v: '20', publik: true, ket: 'Popup pasang muncul setelah berapa detik di halaman utama' },
+  popup_pasang_frek: { v: 'minggu', publik: true, ket: 'Seberapa sering popup pasang tampil: sesi / hari / minggu / sekali' },
+  popup_pasang_judul: { v: 'Pasang aplikasinya di HP', publik: true, ket: 'Judul popup pasang aplikasi' },
+  popup_pasang_teks: { v: 'Buka lebih cepat langsung dari layar utama, hemat kuota, dan tetap bisa melihat nomor darurat walau sinyal lemah.', publik: true, ket: 'Teks popup pasang aplikasi' },
+  umkm_urut: { v: 'acak', publik: true, ket: 'Urutan bawaan produk & lapak: acak (adil) / baru' },
   // Legal
   pengelola: { v: 'Nabire Kreatif', publik: true, ket: 'Nama pengelola aplikasi (dipakai di halaman Disclaimer & Syarat)' },
   email_pengelola: { v: '', publik: true, ket: 'Email kontak pengelola (opsional)' },
@@ -150,7 +162,7 @@ function doGet(e) {
     if (siap) return json_(siap);
     const p = (e && e.parameter) || {};
     const aksi = p.aksi || p.action || 'ping';
-    if (aksi === 'ping') return json_({ ok: true, pesan: APP_NAME + ' siap.', versi: '1.2.0' });
+    if (aksi === 'ping') return json_({ ok: true, pesan: APP_NAME + ' siap.', versi: '1.4.0' });
     if (aksi === 'public') return json_({ ok: true, data: dataPublik_() });
     if (aksi === 'topik') return json_(topikDetail_(p.id));
     if (aksi === 'chat') return json_(chatDaftar_(p.ruang));
@@ -174,7 +186,8 @@ function doPost(e) {
   }
 }
 
-const VERSI_SKEMA = '1.2';
+const VERSI_SKEMA = '1.4';
+const WILAYAH_LAMA = '[[134.55,-3.05],[134.85,-2.93],[135.15,-3.05],[135.40,-3.20],[135.62,-3.15],[135.85,-2.98],[136.10,-2.90],[136.35,-3.10],[136.40,-3.45],[136.15,-3.80],[135.70,-3.98],[135.20,-3.92],[134.80,-3.70],[134.52,-3.40]]';
 /** Pesan galat singkat untuk layar (membantu menemukan penyebab tanpa membuka log). */
 function pesanGalat_(err) { return String(err && err.message || err || 'tidak diketahui').replace(/\s+/g, ' ').slice(0, 220); }
 /**
@@ -213,6 +226,9 @@ const AKSI = {
   kirimanHapus: { min: 1, fn: aksiKirimanHapus_ },
   topikBuat: { min: 1, tulis: 'penuh', fn: aksiTopikBuat_ },
   komentarBuat: { min: 1, tulis: 'penuh', fn: aksiKomentarBuat_ },
+  suka: { min: 1, tulis: 'penuh', fn: aksiSuka_ },
+  sukaSaya: { min: 1, fn: aksiSukaSaya_ },
+  admPasang: { min: 3, fn: aksiAdmPasang_ },
   chatKirim: { min: 1, tulis: 'penuh', fn: aksiChatKirim_ },
   setujuSyarat: { min: 1, fn: aksiSetujuSyarat_ },
   lapor: { min: 1, tulis: 'ringan', fn: aksiLapor_ },
@@ -236,6 +252,8 @@ function proses_(b) {
   if (aksi === 'loginSandi') return aksiLoginSandi_(b);
   if (aksi === 'klik') return aksiKlik_(b);
   if (aksi === 'botTanya') return aksiBotTanya_(b);
+  if (aksi === 'pasang') return aksiPasang_(b);
+  if (aksi === 'popupStat') return aksiPopupStat_(b);
   const def = AKSI[aksi];
   if (!def) return gagal_('Aksi tidak dikenal.');
   const tok = bacaToken_(b.token);
@@ -376,7 +394,7 @@ function dataPublik_() {
   if (hit) return hit;
   const kini = new Date(), hariIni = tgl_(kini);
   const peta = petaUser_();
-  const orang = function (email) { const u = peta[email]; return u ? { nama: u.nama, foto: u.foto, distrik: u.distrik } : { nama: 'Warga', foto: '', distrik: '' }; };
+  const orang = function (email) { const u = peta[email]; return u ? { nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3 } : { nama: 'Warga', foto: '', distrik: '' }; };
   const urut = function (a, b) { return (Number(a.urutan) || 0) - (Number(b.urutan) || 0); };
   const terbaru = function (a, b) { return String(b.dibuat).localeCompare(String(a.dibuat)); };
 
@@ -409,7 +427,7 @@ function dataPublik_() {
     loker: semua_('Loker').filter(function (r) { return r.status === 'tayang' && (!r.batas_waktu || String(r.batas_waktu).slice(0, 10) >= hariIni); }).sort(terbaru)
       .map(function (r) { return { id: r.id, posisi: r.posisi, perusahaan: r.perusahaan, tempat: r.tempat, syarat: r.syarat, gaji: r.gaji, batas_waktu: r.batas_waktu, wa: r.wa, gambar: r.gambar, dibuat: r.dibuat }; }),
     topik: topikPublik_(orang, sumberAktif),
-    sumber: sumberAktif.map(pilih_(['id', 'nama', 'situs', 'kategori'])),
+    sumber: sumberAktif.map(pilih_(['id', 'nama', 'situs', 'kategori', 'ikon'])),
     rss: semua_('BeritaRSS').filter(function (r) { return idSumber[r.sumber_id]; })
       .sort(function (a, b) { return String(b.terbit).localeCompare(String(a.terbit)); }).slice(0, 200)
       .map(function (r) { const g = gambarBesar_(r.gambar); return { id: r.id, sumber_id: r.sumber_id, judul: r.judul, link: r.link, terbit: r.terbit, gambar: g, gambar_asli: g !== r.gambar ? r.gambar : '', ringkas: r.ringkas, kategori: r.kategori }; }),
@@ -438,14 +456,14 @@ function topikDetail_(id) {
   const kom = semua_('Komentar').filter(function (r) { return r.topik_id === t.id && r.status === 'tayang'; })
     .sort(function (a, b) { return String(a.dibuat).localeCompare(String(b.dibuat)); })
     .map(function (r) { return { id: r.id, isi: r.isi, balas_id: r.balas_id || '', penulis: orang(r.penulis), dibuat: r.dibuat }; });
-  return ok_({ topik: { id: t.id, judul: t.judul, isi: t.isi, kategori: t.kategori, penulis: t.rss_id ? { nama: t.sumber || 'Berita', foto: '', distrik: '' } : orang(t.penulis), dibuat: t.dibuat, rss_id: t.rss_id || '', link: t.link || '', gambar: gambarBesar_(t.gambar), sumber: t.sumber || '' }, komentar: kom });
+  return ok_({ topik: { id: t.id, judul: t.judul, isi: t.isi, kategori: t.kategori, jml_suka: Number(t.jml_suka) || 0, jml_komentar: kom.length, penulis: t.rss_id ? { nama: t.sumber || 'Berita', foto: '', distrik: '' } : orang(t.penulis), dibuat: t.dibuat, rss_id: t.rss_id || '', link: t.link || '', gambar: gambarBesar_(t.gambar), sumber: t.sumber || '' }, komentar: kom });
 }
 
 /** Daftar topik forum: topik warga + berita 24 jam terakhir (otomatis) yang bisa langsung dikomentari. */
 function topikPublik_(orang, sumberAktif) {
   const nyata = semua_('Topik').filter(function (r) { return r.status === 'tayang'; });
   const out = nyata.map(function (r) {
-    return { id: r.id, judul: r.judul, isi: r.isi, kategori: r.rss_id ? 'berita' : r.kategori, penulis: r.rss_id ? { nama: r.sumber || 'Berita', foto: '', distrik: '' } : orang(r.penulis), jml_komentar: Number(r.jml_komentar) || 0, terakhir: r.terakhir || r.dibuat, dibuat: r.dibuat, rss_id: r.rss_id || '', link: r.link || '', gambar: gambarBesar_(r.gambar), sumber: r.sumber || '' };
+    return { id: r.id, judul: r.judul, isi: r.isi, kategori: r.rss_id ? 'berita' : r.kategori, penulis: r.rss_id ? { nama: r.sumber || 'Berita', foto: '', distrik: '' } : orang(r.penulis), jml_komentar: Number(r.jml_komentar) || 0, jml_suka: Number(r.jml_suka) || 0, terakhir: r.terakhir || r.dibuat, dibuat: r.dibuat, rss_id: r.rss_id || '', link: r.link || '', gambar: gambarBesar_(r.gambar), sumber: r.sumber || '' };
   });
   if (setelan_('forum_berita') === 'on') {
     const jam = Math.max(1, Math.min(168, Number(setelan_('forum_berita_jam')) || 24));
@@ -460,7 +478,7 @@ function topikPublik_(orang, sumberAktif) {
 }
 function topikDariRss_(b, sumber) {
   if (!sumber) sumber = semua_('SumberBerita').filter(function (x) { return x.id === b.sumber_id; })[0] || {};
-  return { id: 'rss-' + b.id, judul: b.judul, isi: b.ringkas || '', kategori: 'berita', penulis: { nama: sumber.nama || 'Berita', foto: '', distrik: '' }, jml_komentar: 0, terakhir: b.terbit, dibuat: b.terbit, rss_id: b.id, link: b.link, gambar: gambarBesar_(b.gambar), sumber: sumber.nama || '' };
+  return { id: 'rss-' + b.id, judul: b.judul, isi: b.ringkas || '', kategori: 'berita', penulis: { nama: sumber.nama || 'Berita', foto: '', distrik: '' }, jml_komentar: 0, jml_suka: 0, terakhir: b.terbit, dibuat: b.terbit, rss_id: b.id, link: b.link, gambar: gambarBesar_(b.gambar), sumber: sumber.nama || '' };
 }
 /** Ubah topik "maya" berita menjadi topik nyata saat komentar pertama masuk (dipanggil di dalam kunci). */
 function wujudkanTopikRss_(rssId) {
@@ -470,7 +488,7 @@ function wujudkanTopikRss_(rssId) {
   if (!b) return null;
   const s = semua_('SumberBerita').filter(function (x) { return x.id === b.sumber_id; })[0] || {};
   const kini = new Date();
-  const r = { id: Utilities.getUuid(), judul: teks_(b.judul, 220), isi: teks_(b.ringkas, 600), kategori: 'berita', penulis: 'sistem', jml_komentar: 0, terakhir: kini, status: 'tayang', rss_id: b.id, link: b.link, gambar: b.gambar, sumber: s.nama || '', dibuat: kini, diubah: kini, is_demo: false };
+  const r = { id: Utilities.getUuid(), judul: teks_(b.judul, 220), isi: teks_(b.ringkas, 600), kategori: 'berita', penulis: 'sistem', jml_komentar: 0, jml_suka: 0, terakhir: kini, status: 'tayang', rss_id: b.id, link: b.link, gambar: b.gambar, sumber: s.nama || '', dibuat: kini, diubah: kini, is_demo: false };
   simpanBaris_('Topik', r);
   return r;
 }
@@ -675,10 +693,13 @@ function aksiKirimanHapus_(d, u) {
 
 function aksiTopikBuat_(d, u) {
   if (!batasHarian_(u.email, 'topik', Number(setelan_('batas_topik_hari')) || 5)) return gagal_('Batas membuat topik hari ini sudah tercapai.');
-  const judul = teks_(d.judul, 120), isi = teks_(d.isi, 3000);
-  if (judul.length < 5) return gagal_('Judul topik minimal 5 huruf.');
+  const isi = teks_(d.isi, 3000);
+  // postingan gaya linimasa: judul boleh kosong → diambil dari kalimat pertama
+  let judul = teks_(d.judul, 120);
+  if (!judul) judul = isi.split(/\n/)[0].replace(/\s+/g, ' ').slice(0, 90) + (isi.split(/\n/)[0].length > 90 ? '…' : '');
+  if (isi.length < 5 && judul.length < 5) return gagal_('Tulisan minimal 5 huruf.');
   const kini = new Date();
-  const r = { id: Utilities.getUuid(), judul: judul, isi: isi, kategori: teks_(d.kategori, 40) || 'Umum', penulis: u.email, jml_komentar: 0, terakhir: kini, status: 'tayang', dibuat: kini, diubah: kini, is_demo: false };
+  const r = { id: Utilities.getUuid(), judul: judul, isi: isi, kategori: teks_(d.kategori, 40) || 'Umum', penulis: u.email, jml_komentar: 0, jml_suka: 0, terakhir: kini, status: 'tayang', gambar: url_(d.gambar), dibuat: kini, diubah: kini, is_demo: false };
   denganKunci_(function () { simpanBaris_('Topik', r); });
   bump_();
   return ok_({ id: r.id }, 'Topik dibuat.');
@@ -808,7 +829,7 @@ const ENT = {
   Topik: { kolom: { judul: 's120', isi: 's3000', kategori: 's40', status: 's15' } },
   Komentar: { kolom: { isi: 's1500', status: 's15' } },
   Chat: { kolom: { isi: 's500', status: 's15' } },
-  SumberBerita: { kolom: { nama: 's80', situs: 'urlweb', rss: 'urlweb', kategori: 's40', aktif: 'b' } }
+  SumberBerita: { kolom: { nama: 's80', situs: 'urlweb', rss: 'urlweb', kategori: 's40', aktif: 'b', ikon: 'url' } }
 };
 const ENT_BARU_DARI_ADMIN = ['Kategori', 'Darurat', 'Pengumuman', 'Links', 'Berita', 'Loker', 'SumberBerita'];
 
@@ -838,7 +859,7 @@ function admRingkas_(d, u) {
   return ok_({
     warga: users.length, warga_baru_7: users.filter(function (r) { return String(r.dibuat) >= seminggu; }).length,
     antrean: antrean, antrean_total: antrean.link + antrean.berita + antrean.loker + antrean.warga,
-    laporan_baru: laporanBaru, topik_7: topik7, komentar_7: kom7, chat_7: semua_('Chat').filter(function (r) { return String(r.dibuat) >= seminggu; }).length,
+    laporan_baru: laporanBaru, topik_7: topik7, komentar_7: kom7, pasang_total: semua_('Pemasangan').length, pasang_7: semua_('Pemasangan').filter(function (r) { return String(r.dibuat) >= seminggu; }).length, chat_7: semua_('Chat').filter(function (r) { return String(r.dibuat) >= seminggu; }).length,
     lapak: semua_('Lapak').filter(function (r) { return r.status === 'aktif'; }).length,
     produk: semua_('Produk').filter(function (r) { return r.status === 'tayang'; }).length,
     minggu: minggu, top_link: top('Links', 'judul'), top_produk: top('Produk', 'nama'),
@@ -1011,12 +1032,18 @@ function admSetel_(d, u) {
     if (!SETELAN[k]) { salah.push(k); return; }
     if (SETELAN_SUPERADMIN.indexOf(k) >= 0 && u.peran !== 'superadmin') { salah.push(k + ' (khusus superadmin)'); return; }
     let v = String(pasangan[k] == null ? '' : pasangan[k]).slice(0, 20000);
-    if (['bagian_beranda', 'wilayah', 'distrik', 'menu_items', 'nav_bawah', 'chat_ruang'].indexOf(k) >= 0 || (k === 'bot_faq' && v)) { try { JSON.parse(v); } catch (e) { salah.push(k + ' (format JSON salah)'); return; } }
+    if (['bagian_beranda', 'wilayah', 'distrik', 'menu_items', 'nav_bawah', 'chat_ruang', 'header_tombol', 'popup_items'].indexOf(k) >= 0 || (k === 'bot_faq' && v)) { try { JSON.parse(v); } catch (e) { salah.push(k + ' (format JSON salah)'); return; } }
     if (k === 'menu_items') { const m = bersihMenu_(JSON.parse(v)); if (m === null) { salah.push('menu (isian menu tidak valid)'); return; } v = JSON.stringify(m); }
     if (k === 'nav_bawah') { const n = bersihNav_(JSON.parse(v), pasangan.menu_items ? JSON.parse(pasangan.menu_items) : jsonAman_(setelan_('menu_items'), [])); if (n === null) { salah.push('navigasi bawah (1–5 tujuan)'); return; } v = JSON.stringify(n); }
     if (k === 'wilayah') { const w = JSON.parse(v); if (!Array.isArray(w) || w.length < 3) { salah.push('wilayah (minimal 3 titik)'); return; } }
     if ((k === 'warna_primer' || k === 'warna_aksen') && !/^#[0-9a-fA-F]{6}$/.test(v)) { salah.push(k); return; }
     if (k === 'logo') v = url_(v);
+    if (k === 'header_tombol') { const h = bersihHeader_(JSON.parse(v), pasangan.menu_items ? JSON.parse(pasangan.menu_items) : jsonAman_(setelan_('menu_items'), [])); if (h === null) { salah.push('tombol header (maks. 2)'); return; } v = JSON.stringify(h); }
+    if (k === 'popup_items') { const pp = bersihPopup_(JSON.parse(v)); if (pp === null) { salah.push('popup (maks. 10, judul wajib)'); return; } v = JSON.stringify(pp); }
+    if (k === 'chat_posisi' && ['kiri', 'kanan', 'tidak'].indexOf(v) < 0) { salah.push('posisi chat'); return; }
+    if (k === 'popup_pasang_frek' && ['sesi', 'hari', 'minggu', 'sekali'].indexOf(v) < 0) { salah.push('frekuensi popup'); return; }
+    if (k === 'popup_pasang_detik') v = String(Math.max(0, Math.min(600, Math.round(Number(v) || 0))));
+    if (k === 'umkm_urut' && ['acak', 'baru'].indexOf(v) < 0) { salah.push('urutan UMKM'); return; }
     if (k === 'chat_ruang') { const rr = bersihRuang_(JSON.parse(v)); if (!rr) { salah.push('ruang chat (1–10 ruang, nama wajib)'); return; } v = JSON.stringify(rr); }
     if (k === 'bot_faq' && v) { const fq = JSON.parse(v); if (!Array.isArray(fq)) { salah.push('tanya-jawab asisten'); return; } v = JSON.stringify(fq.slice(0, 80).map(function (x) { return { t: teks_(x && x.t, 200), j: teks_(x && x.j, 1200) }; }).filter(function (x) { return x.t && x.j; })); }
     if (/^legal_(disclaimer|syarat|privasi)$/.test(k)) v = htmlAman_(v, 18000);
@@ -1356,6 +1383,12 @@ function setupAppEnvironment() {
   if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'ambilBeritaOtomatis'; })) ScriptApp.newTrigger('ambilBeritaOtomatis').timeBased().everyMinutes(30).create();
   rahasiaSandi_();
   isiSumberAwal_();
+  // v1.3: batas wilayah lama terlalu sempit di utara → ganti ke batas resmi (hanya bila belum diubah admin)
+  const rW = peng.getDataRange().getValues();
+  for (let i = 0; i < rW.length; i++) {
+    if (rW[i][0] === 'wilayah' && String(rW[i][1]).replace(/\s/g, '') === WILAYAH_LAMA) { peng.getRange(i + 1, 2).setValue(SETELAN.wilayah.v); peng.getRange(i + 1, 3).setValue(SETELAN.wilayah.ket); Logger.log('Batas wilayah diperbarui.'); }
+  }
+  delete MEMO.Pengaturan; delete MEMO.__set; CacheService.getScriptCache().remove('setelan');
   bump_();
   p.setProperty('SETUP_VERSI', VERSI_SKEMA);
   Logger.log('Setup selesai. Spreadsheet: ' + ss.getUrl());
@@ -1404,6 +1437,8 @@ function hapusDataContoh_() {
       delete MEMO[n];
     });
   });
+  const pp = jsonAman_(setelan_('popup_items'), []);
+  if (pp.some(function (x) { return x && x.demo; })) setSetelan_('popup_items', JSON.stringify(pp.filter(function (x) { return !x || !x.demo; })));
   bump_(); bumpChat_();
 }
 
@@ -1714,6 +1749,10 @@ function ambilBerita_() {
   });
   // RSS tanpa gambar: ambil og:image dari halaman artikel (maks. 12 per putaran agar cepat)
   const tanpa = baris.filter(function (x) { return !x.gambar; }).slice(0, 12);
+  // ditambah berita lama (3 hari terakhir) yang belum bergambar, dicoba sekali per 12 jam
+  const cc = CacheService.getScriptCache(), batasLama = iso_(new Date(Date.now() - 3 * 864e5));
+  const lama = semua_('BeritaRSS').filter(function (r) { return !r.gambar && r.link && String(r.terbit) >= batasLama && !cc.get('og_' + r.id); }).slice(0, Math.max(0, 12 - tanpa.length));
+  lama.forEach(function (r) { cc.put('og_' + r.id, '1', 43200); tanpa.push(r); });
   if (tanpa.length) {
     try {
       const hal = UrlFetchApp.fetchAll(tanpa.map(function (x) { return { url: x.link, muteHttpExceptions: true, followRedirects: true }; }));
@@ -1721,6 +1760,7 @@ function ambilBerita_() {
     } catch (e) { Logger.log('og:image: ' + e); }
   }
   denganKunci_(function () {
+    lama.forEach(function (r) { if (r.gambar) simpanBaris_('BeritaRSS', { id: r.id, gambar: r.gambar }); });
     if (baris.length) tambahBanyak_('BeritaRSS', baris);
     rapikanBerita_();
   });
@@ -1784,6 +1824,9 @@ function gambarBesar_(u) {
   let x = String(u || '').trim();
   if (!x) return '';
   x = x.replace(/-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp|gif))(?=$|\?)/i, '$1');                // WordPress: foto-150x150.jpg
+  // Tribun: asset.tribunnews.com/<tanda>=/148x99/filters:quality(30)…/papuatengah/foto/bank/originals/x.jpg → versi 700 px
+  const tb = x.match(/^https:\/\/asset\.tribunnews\.com\/[^\/]+=\/\d+x\d+\/(?:filters:[^\/]+\/)?(.+\/foto\/bank\/)(?:originals|images|thumbnails\d?)\/(.+)$/i);
+  if (tb) return 'https://asset-2.tstatic.net/' + tb[1] + 'images/' + tb[2];
   x = x.replace(/\/foto\/bank\/thumbnails\d?\//i, '/foto/bank/images/');                      // Tribun (tstatic)
   x = x.replace(/\/s\d{2,4}(?:-[a-z0-9-]+)?\/(?=[^\/]+$)/i, '/s1280/');                       // Blogger: /s72-c/
   x = x.replace(/=(?:s|w)\d{2,4}(?:-[a-z0-9-]+)*$/i, '=s1280');                               // googleusercontent =s72-c
@@ -1811,7 +1854,7 @@ function bersihRuang_(arr) {
     if (!nama) return null;
     const id = String(r.id || nama).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20) || ('r' + i);
     if (out.some(function (x) { return x.id === id; })) return null;
-    out.push({ id: id, nama: nama, ket: teks_(r.ket, 90) });
+    out.push({ id: id, nama: nama, ket: teks_(r.ket, 90), ikon: /^[a-z]{2,20}$/.test(r.ikon || '') ? r.ikon : '' });
   }
   return out;
 }
@@ -1832,8 +1875,9 @@ function chatDaftar_(ruang) {
   let out;
   if (!ruang) {
     const ring = {};
-    daftarRuang.forEach(function (x) { ring[x.id] = { n: 0, terakhir: null }; });
-    semua.forEach(function (r) { const x = ring[r.ruang]; if (!x) return; x.n++; x.terakhir = { nama: orang(r.penulis).nama, isi: String(r.isi).slice(0, 80), dibuat: r.dibuat }; });
+    daftarRuang.forEach(function (x) { ring[x.id] = { n: 0, terakhir: null, waktu: [] }; });
+    semua.forEach(function (r) { const x = ring[r.ruang]; if (!x) return; const o = orang(r.penulis); x.n++; x.terakhir = { nama: o.nama, uid: o.id, isi: String(r.isi).slice(0, 80), dibuat: r.dibuat }; x.waktu.push([r.dibuat, o.id]); });
+    Object.keys(ring).forEach(function (k) { ring[k].waktu = ring[k].waktu.slice(-60); });   // untuk menghitung pesan belum dibaca di HP warga
     out = { ver: ver, ruang: ring };
   } else {
     if (!daftarRuang.some(function (x) { return x.id === ruang; })) return gagal_('Ruang chat tidak ditemukan.');
@@ -1956,6 +2000,130 @@ function konteksBot_(tanya) {
     loker ? 'LOKER AKTIF:\n' + loker : '',
     umum ? 'PENGUMUMAN AKTIF:\n' + umum : ''
   ].filter(String).join('\n').slice(0, 14000);
+}
+
+// ───────────────────────── v1.3: HEADER, POPUP, PEMASANGAN APLIKASI ─────────────────────────
+/** Ubah satu pengaturan langsung (dipakai fungsi internal, tanpa pemeriksaan peran). */
+function setSetelan_(k, v) {
+  const sh = sheet_('Pengaturan'), d = sh.getDataRange().getValues();
+  let ada = false;
+  for (let i = 1; i < d.length; i++) if (d[i][0] === k) { sh.getRange(i + 1, 2).setValue(aman_(v)); ada = true; break; }
+  if (!ada) sh.appendRow([k, aman_(v), (SETELAN[k] || {}).ket || '']);
+  delete MEMO.Pengaturan; delete MEMO.__set;
+  CacheService.getScriptCache().remove('setelan');
+}
+const TOMBOL_HEADER = ['akun', 'pasang', 'chat', 'tema', 'cari'];
+function bersihHeader_(arr, menu) {
+  if (!Array.isArray(arr) || arr.length > 2) return null;
+  const idMenu = (menu || []).map(function (m) { return 'menu:' + m.id; });
+  const out = arr.filter(function (x, i) { return arr.indexOf(x) === i && (TOMBOL_HEADER.indexOf(x) >= 0 || HALAMAN_SISTEM.indexOf(x) >= 0 || idMenu.indexOf(x) >= 0); });
+  return out.length === arr.length ? out : null;
+}
+/** Popup promo/info: judul, isi, gambar, tombol → halaman aplikasi (#/…) atau link https, jeda, frekuensi, periode. */
+function bersihPopup_(arr) {
+  if (!Array.isArray(arr) || arr.length > 10) return null;
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    const x = arr[i] || {};
+    const judul = teks_(x.judul, 100);
+    if (!judul) return null;
+    let tujuan = String(x.tujuan || '').trim();
+    if (tujuan && !/^#\/[\w\/%.\-]*$/.test(tujuan)) tujuan = urlWeb_(tujuan).replace(/^http:/i, 'https:');
+    out.push({
+      id: String(x.id || Utilities.getUuid()).replace(/[^\w-]/g, '').slice(0, 40) || Utilities.getUuid(),
+      aktif: !!x.aktif, judul: judul, isi: teks_(x.isi, 600), gambar: url_(x.gambar),
+      tombol: teks_(x.tombol, 40), tujuan: tujuan,
+      detik: String(Math.max(0, Math.min(600, Math.round(Number(x.detik) || 0)))),
+      frek: ['sesi', 'hari', 'minggu', 'sekali', 'selalu'].indexOf(x.frek) >= 0 ? x.frek : 'hari',
+      mulai: /^\d{4}-\d{2}-\d{2}$/.test(x.mulai || '') ? x.mulai : '', selesai: /^\d{4}-\d{2}-\d{2}$/.test(x.selesai || '') ? x.selesai : '',
+      demo: !!x.demo
+    });
+  }
+  return out;
+}
+/** Catat pemasangan aplikasi (PWA) — satu baris per perangkat. Publik, dibatasi. */
+function aksiPasang_(b) {
+  const perangkat = String(b.perangkat || '').replace(/[^\w-]/g, '').slice(0, 40);
+  if (perangkat.length < 8) return ok_();
+  const c = CacheService.getScriptCache(), kj = 'pasang_jam_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH');
+  const n = Number(c.get(kj)) || 0; if (n >= 300) return ok_();
+  c.put(kj, String(n + 1), 3700);
+  if (c.get('pasang_' + perangkat)) return ok_();
+  const tok = bacaToken_(b.token), u = tok ? cariUser_(tok.e) : null;
+  const plat = ['android', 'ios', 'desktop', 'lain'].indexOf(b.platform) >= 0 ? b.platform : 'lain';
+  const cara = ['prompt', 'standalone', 'manual'].indexOf(b.cara) >= 0 ? b.cara : 'standalone';
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(4000)) return ok_();
+  try {
+    if (!semua_('Pemasangan').some(function (r) { return r.perangkat === perangkat; })) {
+      const kini = new Date();
+      simpanBaris_('Pemasangan', { id: Utilities.getUuid(), perangkat: perangkat, platform: plat, cara: cara, email: u ? u.email : '', nama: u ? u.nama : '', dibuat: kini, diubah: kini, is_demo: false });
+    }
+  } finally { lock.releaseLock(); }
+  c.put('pasang_' + perangkat, '1', 21600);
+  return ok_();
+}
+/** Statistik popup: lihat / klik / tutup, disimpan sebagai angka di Script Properties. */
+function aksiPopupStat_(b) {
+  const id = String(b.id || '').replace(/[^\w-]/g, '').slice(0, 40), ev = b.ev;
+  if (!id || ['lihat', 'klik', 'tutup'].indexOf(ev) < 0) return ok_();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1500)) return ok_();
+  try {
+    const p = PropertiesService.getScriptProperties();
+    const st = jsonAman_(p.getProperty('STAT_POPUP'), {});
+    st[id] = st[id] || { lihat: 0, klik: 0, tutup: 0 };
+    st[id][ev]++;
+    const kunci = Object.keys(st); if (kunci.length > 40) delete st[kunci[0]];
+    p.setProperty('STAT_POPUP', JSON.stringify(st));
+  } finally { lock.releaseLock(); }
+  return ok_();
+}
+/** Dasbor: ringkasan pemasangan aplikasi + statistik popup. */
+function aksiAdmPasang_() {
+  const rows = semua_('Pemasangan').sort(function (a, b) { return String(b.dibuat).localeCompare(String(a.dibuat)); });
+  const now = Date.now(), plat = { android: 0, ios: 0, desktop: 0, lain: 0 }, cara = {};
+  const perHari = {}; for (let i = 13; i >= 0; i--) perHari[tgl_(new Date(now - i * 864e5))] = 0;
+  let h7 = 0, h30 = 0;
+  rows.forEach(function (r) {
+    const t = Date.parse(r.dibuat) || 0;
+    if (now - t < 7 * 864e5) h7++;
+    if (now - t < 30 * 864e5) h30++;
+    plat[r.platform] = (plat[r.platform] || 0) + 1;
+    cara[r.cara] = (cara[r.cara] || 0) + 1;
+    const d = String(r.dibuat).slice(0, 10); if (perHari[d] !== undefined) perHari[d]++;
+  });
+  return ok_({
+    total: rows.length, hari7: h7, hari30: h30, platform: plat, cara: cara,
+    per_hari: Object.keys(perHari).map(function (d) { return { tanggal: d, n: perHari[d] }; }),
+    terbaru: rows.slice(0, 30).map(function (r) { return { platform: r.platform, cara: r.cara, nama: r.nama || '', dibuat: r.dibuat }; }),
+    popup: jsonAman_(prop_('STAT_POPUP'), {})
+  });
+}
+
+// ───────────────────────── v1.4: SUKA (like) pada postingan forum ─────────────────────────
+/** Tekan suka / batal suka pada topik. Berita "maya" (rss-…) diwujudkan dulu menjadi topik. */
+function aksiSuka_(d, u) {
+  const idT = String(d.id || '');
+  if (!batasHarian_(u.email, 'suka', 300)) return gagal_('Batas suka hari ini sudah tercapai.');
+  let hasil = null;
+  denganKunci_(function () {
+    let t = idT.indexOf('rss-') === 0 ? wujudkanTopikRss_(idT.slice(4)) : cariId_('Topik', idT);
+    if (!t || t.status !== 'tayang') return;
+    const ada = semua_('Suka').filter(function (r) { return r.jenis === 'topik' && r.ref_id === t.id && r.penulis === u.email; })[0];
+    if (ada) hapusBaris_('Suka', ada.id);
+    else { const kini = new Date(); simpanBaris_('Suka', { id: Utilities.getUuid(), jenis: 'topik', ref_id: t.id, penulis: u.email, dibuat: kini, diubah: kini, is_demo: false }); }
+    const n = semua_('Suka').filter(function (r) { return r.jenis === 'topik' && r.ref_id === t.id; }).length;
+    simpanBaris_('Topik', { id: t.id, jml_suka: n });
+    hasil = { suka: !ada, jml: n, topik_id: t.id };
+  });
+  if (!hasil) return gagal_('Postingan tidak ditemukan.');
+  bump_();
+  return ok_(hasil);
+}
+/** Daftar topik yang disukai warga ini (untuk menyalakan ikon suka). */
+function aksiSukaSaya_(d, u) {
+  return ok_({ topik: semua_('Suka').filter(function (r) { return r.jenis === 'topik' && r.penulis === u.email; }).slice(-1000).map(function (r) { return r.ref_id; }) });
 }
 
 /**
@@ -2152,6 +2320,9 @@ function isiDataContoh_() {
       dasar({ topik_id: T.b, isi: 'Terima kasih infonya! (contoh)', penulis: W.siti, status: 'tayang' }, true, 4),
       dasar({ topik_id: T.c, isi: 'Mantap, aplikasi warga Nabire! (contoh)', penulis: W.yosefa, status: 'tayang' }, true, 19)
     ]);
+    // popup contoh (bertanda demo, terhapus saat data contoh dihapus)
+    const ppAda = jsonAman_(setelan_('popup_items'), []);
+    if (!ppAda.some(function (x) { return x && x.demo; })) setSetelan_('popup_items', JSON.stringify(ppAda.concat([{ id: 'contoh-umkm', aktif: true, judul: 'Buka lapak UMKM gratis!', isi: 'Jualan langsung ke warga Nabire lewat WhatsApp. Daftar, buka lapak, dan unggah produk dalam 2 menit. (popup contoh)', gambar: 'assets/contoh/popup-umkm.svg', tombol: 'Lihat Pasar UMKM', tujuan: '#/umkm', detik: '5', frek: 'hari', mulai: '', selesai: '', demo: true }])));
     tambahBanyak_('Chat', [
       dasar({ ruang: 'umum', isi: 'Selamat pagi warga Nabire! (pesan contoh)', penulis: W.andi, balas_id: '', status: 'tayang' }, true, 5),
       dasar({ ruang: 'umum', isi: 'Pagi juga. Ada yang tahu bengkel buka hari Minggu? (contoh)', penulis: W.siti, balas_id: '', status: 'tayang' }, true, 4),
@@ -2166,6 +2337,6 @@ function isiDataContoh_() {
   bump_();
 }
 
-  return { doGet: doGet, doPost: doPost, setupAppEnvironment: setupAppEnvironment, resetDataContoh: resetDataContoh, kosongkanDataContoh: kosongkanDataContoh, resetSuperadmin: resetSuperadmin, simpanStatistik: simpanStatistik, ambilBeritaOtomatis: ambilBeritaOtomatis };
+  return { doGet: doGet, doPost: doPost, setupAppEnvironment: setupAppEnvironment, resetDataContoh: resetDataContoh, kosongkanDataContoh: kosongkanDataContoh, resetSuperadmin: resetSuperadmin, simpanStatistik: simpanStatistik, ambilBeritaOtomatis: ambilBeritaOtomatis, _uji: { gambarBesar_: gambarBesar_, dalamWilayah_: dalamWilayah_, bersihHeader_: bersihHeader_ } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

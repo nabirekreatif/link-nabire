@@ -84,9 +84,129 @@
     const src = LN.img(url, w), cad = asli ? LN.img(asli, w) : '';
     return src ? '<img src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"' + (kelas ? ' class="' + kelas + '"' : '') + (cad && cad !== src ? ' data-asli="' + esc(cad) + '"' : '') + ' onerror="LN.gagalGambar(this)">' : '';
   };
+  /** Alamat versi terbesar untuk penampil foto (Tribun originals, Google/Drive ukuran penuh). */
+  LN.gambarPenuh = (u) => {
+    let x = LN.img(u, 2000) || '';
+    x = x.replace(/(tstatic\.net\/.+\/foto\/bank\/)images\//i, '$1originals/').replace(/=s1280$/i, '=s2000');
+    return x;
+  };
+  /** Bingkai foto: foto tampil utuh (tidak terpotong); sisa ruang diisi versi buram foto yang sama. Klik → penampil foto.
+   *  rasio: 'kartu' (16:9 tetap) atau 'bebas' (menyesuaikan foto, antara 4:5 dan 16:9). */
+  LN.fotoBingkai = (url, alt, w, rasio, asli, lihat) => {
+    const src = LN.img(url, w || 900); if (!src) return '';
+    const cad = asli ? LN.img(asli, w || 900) : '';
+    const bisa = lihat !== false;
+    return '<span class="bingkai-foto ' + (['bebas', 'kotak'].indexOf(rasio) >= 0 ? rasio : 'kartu') + '"' + (bisa ? ' data-lihat-foto="' + esc(url) + '" role="button" tabindex="0" aria-label="Lihat foto' + (alt ? ': ' + esc(alt) : '') + '"' : '') + '>' +
+      '<img class="bf-latar" src="' + esc(src) + '" alt="" aria-hidden="true" loading="lazy" decoding="async">' +
+      '<img class="bf-isi" src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"' + (cad && cad !== src ? ' data-asli="' + esc(cad) + '"' : '') + ' onload="LN.rasioBingkai(this)" onerror="LN.gagalGambar(this)">' +
+      (bisa ? '<span class="bf-perbesar" aria-hidden="true">' + window.ik('search') + '</span>' : '') + '</span>';
+  };
+  LN.rasioBingkai = (img) => {
+    const b = img.closest('.bingkai-foto'); if (!b || !img.naturalWidth) return;
+    const r = img.naturalWidth / img.naturalHeight;
+    if (b.classList.contains('bebas')) b.style.aspectRatio = String(Math.max(0.8, Math.min(1.78, r)));
+    const l = b.querySelector('.bf-latar'); if (l && l.src !== img.src) l.src = img.src;
+  };
+  /** Penampil foto layar penuh: geser/cubit untuk memperbesar, ketuk dua kali untuk zoom, tombol X untuk menutup. */
+  LN.lihatFoto = (url, alt) => {
+    const besar = LN.gambarPenuh(url), cad = LN.img(url, 1280);
+    const el = document.createElement('div');
+    el.className = 'penampil-foto'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Foto');
+    el.innerHTML = '<div class="pf-wadah"><img src="' + esc(besar) + '" alt="' + esc(alt || '') + '" data-asli="' + esc(cad) + '" onerror="LN.gagalGambar(this)"></div>' +
+      '<button class="pf-tutup" aria-label="Tutup foto">' + window.ik('x') + '</button><p class="pf-petunjuk">Ketuk dua kali untuk memperbesar</p>';
+    document.body.appendChild(el);
+    document.documentElement.classList.add('kunci-gulir');
+    requestAnimationFrame(() => el.classList.add('buka'));
+    const img = el.querySelector('img'), wadah = el.querySelector('.pf-wadah');
+    let zoom = false;
+    const tutup = () => { el.classList.remove('buka'); document.documentElement.classList.remove('kunci-gulir'); document.removeEventListener('keydown', esc_); window.removeEventListener('popstate', tutup); setTimeout(() => el.remove(), 220); };
+    const esc_ = e => { if (e.key === 'Escape') { history.back(); } };
+    el.querySelector('.pf-tutup').onclick = () => history.back();
+    img.addEventListener('dblclick', e => {
+      zoom = !zoom; el.classList.toggle('zoom', zoom);
+      if (zoom) { const r = img.getBoundingClientRect(); requestAnimationFrame(() => { wadah.scrollLeft = (e.clientX - r.left) / r.width * img.scrollWidth - wadah.clientWidth / 2; wadah.scrollTop = (e.clientY - r.top) / r.height * img.scrollHeight - wadah.clientHeight / 2; }); }
+    });
+    wadah.addEventListener('click', e => { if (e.target === wadah && !zoom) history.back(); });
+    document.addEventListener('keydown', esc_);
+    try { history.pushState({ foto: 1 }, ''); } catch (e) { }
+    window.addEventListener('popstate', tutup, { once: true });
+    el.querySelector('.pf-tutup').focus();
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-lihat-foto]'); if (b) { e.preventDefault(); e.stopPropagation(); LN.lihatFoto(b.dataset.lihatFoto, (b.querySelector('.bf-isi') || {}).alt); } }, true);
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-lihat-foto]')) { e.preventDefault(); LN.lihatFoto(e.target.dataset.lihatFoto); } });
+
+  // ---------- pemilih emoji (chat, komentar, postingan forum) ----------
+  const EMOJI = [
+    ['😀', 'Wajah', '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😎 🤗 🤭 🤔 🤫 😐 😑 😶 🙄 😏 😬 😌 😔 😪 😴 😷 🤒 🤕 🥵 🥶 😵 🤯 🥳 😕 😟 🙁 😮 😯 😲 😳 🥺 😢 😭 😱 😖 😣 😞 😓 😩 😫 😤 😡 😠 🤬'],
+    ['👍', 'Tangan', '👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐️ 👋 👏 🙌 👐 🤲 🤝 🙏 💪 ✍️ 👀 🧠 🫶'],
+    ['❤️', 'Hati', '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 ✨ 🔥 ⭐ 🌟 💫 🎉 🎊 🎁 🏆 🥇'],
+    ['🍲', 'Makanan', '🍚 🍛 🍜 🍲 🍝 🍞 🥖 🍗 🍖 🐟 🦐 🦀 🍳 🥚 🥗 🌶️ 🍌 🍍 🥭 🍉 🍊 🥥 🍓 🍰 🍩 🍪 ☕ 🍵 🥤 🧃 🍺'],
+    ['🌴', 'Alam', '🌴 🌳 🌿 🍀 🌺 🌸 🌻 🌊 🏝️ ⛰️ 🌋 🌅 🌄 🌙 ☀️ ⛅ 🌧️ ⛈️ 🌈 ⚡ 🐦 🦜 🐕 🐈 🐖 🐓 🐠 🐢'],
+    ['⚽', 'Aktivitas', '⚽ 🏀 🏐 🏸 🥊 🎣 🏊 🚴 🎵 🎶 🎤 🎸 🥁 🎮 📚 ✏️ 💼 🛒 🛍️ 💰 💵 📱 💻 📷 🚗 🏍️ 🚤 🚢 ✈️ 🏠 🏫 🏥 ⛪ 🕌'],
+    ['✅', 'Simbol', '✅ ☑️ ❌ ⚠️ ❗ ❓ 🆗 🆕 🆘 📍 📌 📢 📣 🔔 ⏰ 📅 📞 ☎️ 📩 🔗 💡 🇮🇩']
+  ].map(k => [k[0], k[1], k[2].split(' ')]);
+  LN.Emoji = {
+    sisip(ta, e) {
+      const a = ta.selectionStart != null ? ta.selectionStart : ta.value.length, b = ta.selectionEnd != null ? ta.selectionEnd : a;
+      ta.value = ta.value.slice(0, a) + e + ta.value.slice(b);
+      const pos = a + e.length; try { ta.setSelectionRange(pos, pos); } catch (x) { }
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      const baru = [e].concat(S.get('emojiBaru', []).filter(x => x !== e)).slice(0, 16); S.set('emojiBaru', baru);
+    },
+    panel(tab) {
+      const baru = S.get('emojiBaru', []);
+      const kat = (baru.length ? [['🕘', 'Terakhir', baru]] : []).concat(EMOJI);
+      const t = Math.min(tab || 0, kat.length - 1);
+      return '<div class="emoji-tab" role="tablist">' + kat.map((k, i) => '<button type="button" role="tab" aria-selected="' + (i === t) + '" class="' + (i === t ? 'aktif' : '') + '" data-emoji-tab="' + i + '" aria-label="' + esc(k[1]) + '">' + k[0] + '</button>').join('') + '</div>' +
+        '<div class="emoji-grid">' + kat[t][2].map(e => '<button type="button" data-emoji="' + esc(e) + '" aria-label="' + esc(e) + '">' + e + '</button>').join('') + '</div>';
+    },
+    /** Pasang pada akar yang berisi [data-emoji-tombol], textarea, dan .emoji-panel. */
+    pasang(akar) {
+      LN.$$('[data-emoji-tombol]', akar).forEach(btn => {
+        if (btn.dataset.siap) return; btn.dataset.siap = '1';
+        const wadah = btn.closest('form') || akar, ta = wadah.querySelector('textarea'), pn = wadah.querySelector('.emoji-panel');
+        if (!ta || !pn) return;
+        let tab = 0;
+        const tampil = (buka) => {
+          pn.hidden = !buka; btn.innerHTML = window.ik(buka ? 'keyboard' : 'smile'); btn.setAttribute('aria-label', buka ? 'Tutup emoji' : 'Emoji');
+          wadah.classList.toggle('emoji-buka', buka);
+          if (buka) { pn.innerHTML = LN.Emoji.panel(tab); ta.blur(); } else ta.focus();
+        };
+        btn.addEventListener('mousedown', e => e.preventDefault());
+        btn.addEventListener('click', e => { e.preventDefault(); tampil(pn.hidden); });
+        pn.addEventListener('mousedown', e => e.preventDefault());
+        pn.addEventListener('click', e => {
+          const t = e.target.closest('[data-emoji-tab]'); if (t) { tab = Number(t.dataset.emojiTab); pn.innerHTML = LN.Emoji.panel(tab); return; }
+          const em = e.target.closest('[data-emoji]'); if (em) LN.Emoji.sisip(ta, em.dataset.emoji);
+        });
+        ta.addEventListener('focus', () => { if (!pn.hidden) { pn.hidden = true; btn.innerHTML = window.ik('smile'); wadah.classList.remove('emoji-buka'); } });
+      });
+    }
+  };
+  /** Pesan berisi 1–3 emoji saja → tampil besar (seperti WhatsApp). */
+  LN.emojiSaja = t => { const s = String(t || '').trim(); if (!s || s.length > 24) return false; try { return /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s|[\u{1F1E6}-\u{1F1FF}])+$/u.test(s) && (s.match(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}/gu) || []).length <= 3; } catch (e) { return false; } };
+
+  /** Ikon asli situs berita: ikon dari admin, atau favicon situs lewat layanan Google; cadangan = huruf awal. */
+  LN.ikonSumber = (s, nama) => {
+    const n = (s && s.nama) || nama || '';
+    let u = s && s.ikon ? LN.img(s.ikon, 64) : '';
+    if (!u && s && s.situs) { try { u = 'https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(new URL(s.situs).hostname); } catch (e) { } }
+    const huruf = esc(LN.inisial(n).charAt(0) || '?');
+    return u ? '<i class="ikon-sumber"><img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + huruf + '\'"></i>' : '<i>' + huruf + '</i>';
+  };
+
+  /** Acak adil: urutan acak yang tetap selama satu sesi (tidak melompat saat halaman digambar ulang). */
+  LN.acak = (arr, kunci) => {
+    let benih = Number(sessionStorage.getItem('ln:benih'));
+    if (!benih) { benih = Math.floor(Math.random() * 2147483646) + 1; try { sessionStorage.setItem('ln:benih', String(benih)); } catch (e) { } }
+    const skor = id => { let h = benih ^ 0x9e3779b9; String(id).split('').forEach(c => { h = Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0; }); return h; };
+    return arr.slice().sort((a, b) => skor(kunci(a)) - skor(kunci(b)));
+  };
   LN.gagalGambar = img => {
     const a = img.getAttribute('data-asli');
     if (a) { img.removeAttribute('data-asli'); img.src = a; return; }
+    const hero = img.parentNode && img.parentNode.classList && img.parentNode.classList.contains('berita-utama') ? img.parentNode : null;
+    if (hero) { hero.classList.add('tanpa-foto'); img.remove(); return; }   // berita utama: tanpa foto, bukan logo besar
     img.onerror = null; img.src = LN.base + 'assets/logo.png'; img.classList.add('gambar-gagal');
   };
   /** "PROPAM POLRES NABIRE" → "Propam Polres Nabire" (singkatan umum tetap kapital). */
@@ -366,6 +486,7 @@
     history.go(-n);
   };
   window.addEventListener('popstate', () => {
+    if (document.querySelector('.penampil-foto.buka')) return;   // penampil foto menangani tombol kembali sendiri
     if (abaikanPop > 0) {
       abaikanPop--;
       if (!abaikanPop && hashTunda) { const h = hashTunda; hashTunda = null; setTimeout(() => { location.hash = h; }, 0); }
@@ -373,7 +494,7 @@
     }
     if (tumpukan.length) lepas(tumpukan.pop());
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tumpukan.length) UI.tutup(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tumpukan.length && !document.querySelector('.penampil-foto.buka')) UI.tutup(); });
 
   UI.konfirmasi = (o) => new Promise(selesai => {
     let jawab = false;
@@ -458,13 +579,23 @@
     prompt: window.__bip || null,
     init(cfg) {
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.prompt = e; LN.emit('pwa'); });
-      window.addEventListener('appinstalled', () => { this.prompt = null; UI.toast('Aplikasi terpasang. Buka dari layar utama HP.', 'ok'); LN.emit('pwa'); });
-      if (this.terpasang()) document.documentElement.classList.add('standalone');
+      window.addEventListener('appinstalled', () => { this.prompt = null; UI.toast('Aplikasi terpasang. Buka dari layar utama HP.', 'ok'); LN.emit('pwa'); this.catat('prompt'); });
+      if (this.terpasang()) { document.documentElement.classList.add('standalone'); setTimeout(() => this.catat('standalone'), 4000); }
       this.manifest(cfg);
       if ('serviceWorker' in navigator && !window.LN_BASE && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('sw.js').catch(() => { });
       }
     },
+    platform() { const u = navigator.userAgent; return /iphone|ipad|ipod/i.test(u) ? 'ios' : /android/i.test(u) ? 'android' : /windows|macintosh|linux|cros/i.test(u) ? 'desktop' : 'lain'; },
+    perangkat() { let id = S.get('perangkat'); if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); S.set('perangkat', id); } return id; },
+    /** Catat pemasangan satu kali per perangkat (untuk statistik di dasbor). */
+    catat(cara) {
+      if (LN.halAdmin) return;
+      if (S.get('pasangDicatat')) return;
+      S.set('pasangDicatat', Date.now());
+      Api.post('pasang', null, { perangkat: this.perangkat(), platform: this.platform(), cara: cara, token: Api.token || '' }).catch(() => { });
+    },
+    bisaPasang() { return !this.terpasang() && (!!this.prompt || this.platform() === 'ios'); },
     terpasang: () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true,
     manifest(cfg) {
       cfg = cfg || {};
@@ -750,7 +881,7 @@
 
   // ---------- registri menu (menu ubin beranda & navigasi bawah) ----------
   LN.Menu = {
-    SISTEM: [['#/', 'Beranda', 'home'], ['#/direktori', 'Direktori', 'grid'], ['#/direktori/darurat', 'Darurat', 'phone'], ['#/umkm', 'UMKM', 'store'], ['#/info', 'Berita', 'news'], ['#/info/loker', 'Loker', 'briefcase'], ['#/info/pengumuman', 'Pengumuman', 'megaphone'], ['#/forum', 'Forum', 'chat'], ['#/akun', 'Akun', 'user'], ['#/cari', 'Cari', 'search']],
+    SISTEM: [['#/', 'Beranda', 'home'], ['#/chat', 'Chat', 'chats'], ['#/direktori', 'Direktori', 'grid'], ['#/direktori/darurat', 'Darurat', 'phone'], ['#/umkm', 'UMKM', 'store'], ['#/info', 'Berita', 'news'], ['#/info/loker', 'Loker', 'briefcase'], ['#/info/pengumuman', 'Pengumuman', 'megaphone'], ['#/forum', 'Forum', 'chat'], ['#/akun', 'Akun', 'user'], ['#/cari', 'Cari', 'search']],
     WARNA: ['biru', 'hijau', 'merah', 'oranye', 'ungu', 'teal', 'kuning', 'abu'],
     daftar(cfg) { try { const m = JSON.parse((cfg || LN.cfg || {}).menu_items || '[]'); return Array.isArray(m) ? m : []; } catch (e) { return []; } },
     href(m) {

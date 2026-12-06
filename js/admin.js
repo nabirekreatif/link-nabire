@@ -28,7 +28,7 @@
     Topik: { judul: 'Topik forum', f: [['judul', 'Judul', 'text'], ['isi', 'Isi', 'area'], ['kategori', 'Kategori', 'text'], ['status', 'Status', 'select', ['tayang', 'disembunyikan']]] },
     Komentar: { judul: 'Komentar forum', f: [['isi', 'Isi', 'area'], ['status', 'Status', 'select', ['tayang', 'disembunyikan']]] },
     Chat: { judul: 'Pesan chat', f: [['isi', 'Isi pesan', 'area'], ['status', 'Status', 'select', ['tayang', 'disembunyikan', 'dihapus']]] },
-    SumberBerita: { judul: 'Sumber berita', baru: true, f: [['nama', 'Nama sumber', 'text'], ['situs', 'Alamat situs', 'text'], ['rss', 'Alamat RSS (kosong = dicari otomatis)', 'text'], ['kategori', 'Kategori bawaan', 'text'], ['aktif', 'Aktif (tampilkan beritanya)', 'bool']] },
+    SumberBerita: { judul: 'Sumber berita', baru: true, f: [['nama', 'Nama sumber', 'text'], ['situs', 'Alamat situs', 'text'], ['rss', 'Alamat RSS (kosong = dicari otomatis)', 'text'], ['kategori', 'Kategori bawaan', 'text'], ['aktif', 'Aktif (tampilkan beritanya)', 'bool'], ['ikon', 'Ikon sumber (kosong = ikon asli situs otomatis)', 'img']] },
     Kategori: { judul: 'Kategori', baru: true, f: [['nama', 'Nama', 'text'], ['kode', 'Kode (unik, huruf kecil)', 'text'], ['jenis', 'Untuk', 'select', ['link', 'produk', 'forum']], ['ikon', 'Ikon', 'ikon'], ['urutan', 'Urutan', 'number'], ['aktif', 'Aktif', 'bool']] }
   };
   const UBIN_ISI = [['SumberBerita', 'news', 'Agregator berita RSS lokal'], ['Darurat', 'phone', 'Nomor darurat di beranda'], ['Pengumuman', 'megaphone', 'Listrik, air, kapal, cuaca'], ['Links', 'link', 'Direktori kontak & grup'], ['Lapak', 'store', 'Lapak UMKM warga'], ['Produk', 'bag', 'Produk di Pasar UMKM'], ['Berita', 'news', 'Berita Nabire'], ['Loker', 'briefcase', 'Lowongan kerja'], ['Topik', 'chat', 'Topik forum warga'], ['Komentar', 'chat', 'Komentar forum'], ['Chat', 'chats', 'Pesan ruang chat warga'], ['Kategori', 'grid', 'Kategori link, produk, forum']];
@@ -80,13 +80,13 @@
     document.getElementById('snav').innerHTML = NAV_SAMPING.filter(n => n[0] !== '#/pengaturan' || superadmin()).map(n => '<a href="' + n[0] + '" data-nav="' + n[0] + '">' + ik(n[1]) + '<span>' + n[2] + '</span>' + (n[0] === '#/antrean' ? lencanaAntrean() : n[0] === '#/laporan' && RING && RING.laporan_baru ? '<span class="titik">' + RING.laporan_baru + '</span>' : '') + '</a>').join('') +
       '<div class="pemisah"></div><a href="' + LN.urlSitus + '">' + ik('eye') + '<span>Lihat situs</span></a><a href="#/keluar" data-keluar>' + ik('logout') + '<span>Keluar</span></a>';
   }
-  const JUDUL = { '': 'Ringkasan', antrean: 'Antrean', laporan: 'Laporan warga', isi: 'Kelola isi', warga: 'Warga', tampilan: 'Tampilan', pengaturan: 'Pengaturan', menu: 'Menu' };
+  const JUDUL = { pemasangan: 'Pemasangan aplikasi', '': 'Ringkasan', antrean: 'Antrean', laporan: 'Laporan warga', isi: 'Kelola isi', warga: 'Warga', tampilan: 'Tampilan', pengaturan: 'Pengaturan', menu: 'Menu' };
   function render() {
     const h = location.hash || '#/';
     const p = h.slice(2).split('/').map(decodeURIComponent);
     if (p[0] === 'keluar') { keluar(); return; }
     const akar = '#/' + p[0];
-    const petaBawah = { '#/laporan': '#/menu', '#/warga': '#/menu', '#/pengaturan': '#/menu' };
+    const petaBawah = { '#/pemasangan': '#/menu', '#/laporan': '#/menu', '#/warga': '#/menu', '#/pengaturan': '#/menu' };
     LN.$$('#bnav [data-nav]').forEach(a => a.classList.toggle('aktif', a.dataset.nav === (petaBawah[akar] || akar)));
     LN.$$('#snav [data-nav]').forEach(a => a.classList.toggle('aktif', a.dataset.nav === akar));
     // bilah atas: tombol kembali di sub-halaman
@@ -97,7 +97,7 @@
     document.getElementById('btnKembali').dataset.ke = sub ? '#/' + p[0] : '#/menu';
     const v = view();
     v.onclick = null; v.onchange = null;
-    const HAL = { '': halRingkas, antrean: halAntrean, laporan: halLaporan, isi: halIsi, warga: halWarga, tampilan: halTampilan, pengaturan: halPengaturan, menu: halMenu };
+    const HAL = { pemasangan: halPemasangan, '': halRingkas, antrean: halAntrean, laporan: halLaporan, isi: halIsi, warga: halWarga, tampilan: halTampilan, pengaturan: halPengaturan, menu: halMenu };
     Promise.resolve((HAL[p[0]] || halRingkas)(v, p)).then(() => { if (!v.querySelector('.footer')) v.insertAdjacentHTML('beforeend', '<div class="footer">' + LN.hakCipta() + '</div>'); });
     window.scrollTo(0, 0);
   }
@@ -133,7 +133,8 @@
       '<div class="kpis"><a class="kpi' + (r.antrean_total ? ' penting' : '') + '" href="#/antrean"><span class="lbl">' + ik('inbox') + 'Perlu persetujuan</span><div class="angka">' + r.antrean_total + '</div></a>' +
       '<a class="kpi' + (r.laporan_baru ? ' penting' : '') + '" href="#/laporan"><span class="lbl">' + ik('flag') + 'Laporan baru</span><div class="angka">' + r.laporan_baru + '</div></a>' +
       '<a class="kpi" href="#/warga"><span class="lbl">' + ik('users') + 'Warga terdaftar</span><div class="angka">' + r.warga + '</div><span class="muted kecil">+' + r.warga_baru_7 + ' minggu ini</span></a>' +
-      '<a class="kpi" href="#/isi/Topik"><span class="lbl">' + ik('chat') + 'Forum 7 hari</span><div class="angka">' + r.topik_7 + '</div><span class="muted kecil">topik · ' + r.komentar_7 + ' komentar</span></a></div>' +
+      '<a class="kpi" href="#/isi/Topik"><span class="lbl">' + ik('chat') + 'Forum 7 hari</span><div class="angka">' + r.topik_7 + '</div><span class="muted kecil">topik · ' + r.komentar_7 + ' komentar</span></a>' +
+      '<a class="kpi" href="#/pemasangan"><span class="lbl">' + ik('download') + 'Aplikasi terpasang</span><div class="angka">' + (r.pasang_total || 0) + '</div><span class="muted kecil">+' + (r.pasang_7 || 0) + ' minggu ini</span></a></div>' +
       '<section class="bagian kartu pad"><h2 class="bagian-judul" style="margin-bottom:8px">' + ik('check') + 'Perlu tindakan</h2>' +
       (tindakan.length ? '<div class="menu-daftar">' + tindakan.slice(0, 4).map(t => '<a href="' + t[0] + '">' + ik(t[2]) + esc(t[1]) + '<span class="kanan">' + ik('chevr') + '</span></a>').join('') + '</div>' : '<p class="muted">Semua beres. Tidak ada yang menunggu.</p>') + '</section>' +
       '<section class="bagian kartu pad"><div class="baris antara"><h2 class="bagian-judul">' + ik('chart') + 'Kunjungan per minggu</h2><span class="muted kecil">8 minggu</span></div><div class="grafik" role="img" aria-label="Grafik kunjungan 8 minggu terakhir">' +
@@ -301,7 +302,7 @@
   }
 
   // ───────────────────── TAMPILAN & PENGATURAN ─────────────────────
-  const SUB_TAMPILAN = { menu: ['Menu beranda', 'grid', 'Ubin menu 2 baris: tambah, ubah, ikon, urutan'], navigasi: ['Navigasi bawah', 'home', 'Pilih maks. 5 menu di bawah layar'], identitas: ['Identitas', 'id', 'Nama, tagline, logo, sambutan'], warna: ['Warna', 'palette', 'Warna utama & aksen'], beranda: ['Susunan beranda', 'grid', 'Urutan & saklar tiap bagian'], pesan: ['Pesan WA', 'whatsapp', 'Kalimat pembuka pesanan'], chat: ['Chat & asisten', 'chats', 'Tombol chat, ruang warga, tanya-jawab, AI'], forum: ['Forum', 'chat', 'Berita 24 jam jadi topik diskusi'], legal: ['Halaman legal', 'scale', 'Disclaimer, syarat & ketentuan, privasi'] };
+  const SUB_TAMPILAN = { menu: ['Menu beranda', 'grid', 'Ubin menu 2 baris: tambah, ubah, ikon, urutan'], navigasi: ['Navigasi bawah', 'home', 'Pilih maks. 5 menu di bawah layar'], identitas: ['Identitas', 'id', 'Nama, tagline, logo, sambutan'], warna: ['Warna', 'palette', 'Warna utama & aksen'], beranda: ['Susunan beranda', 'grid', 'Urutan & saklar tiap bagian'], pesan: ['Pesan WA', 'whatsapp', 'Kalimat pembuka pesanan'], chat: ['Chat & asisten', 'chats', 'Tombol chat, ruang warga, tanya-jawab, AI'], forum: ['Forum', 'chat', 'Berita 24 jam jadi topik diskusi'], legal: ['Halaman legal', 'scale', 'Disclaimer, syarat & ketentuan, privasi'], header: ['Header & tombol chat', 'chats', 'Maks. 2 tombol di header, posisi tombol chat'], popup: ['Popup', 'megaphone', 'Popup promo/info & ajakan pasang aplikasi'] };
   const SUB_ATUR = { wilayah: ['Wilayah & lokasi', 'map', 'Batas Kabupaten Nabire, toleransi, distrik'], aturan: ['Batas & laporan', 'shield', 'Batas kiriman per hari, batas laporan'], notifikasi: ['Notifikasi', 'megaphone', 'Email, WA Fonnte, nomor admin'], cache: ['Kecepatan', 'bolt', 'Cache tampilan cepat'], demo: ['Data contoh', 'database', 'Hapus atau muat ulang data contoh'] };
   async function ambilSetelan(paksa) { if (!SETELAN || paksa) { const r = await Api.post('admSetelan'); if (r.ok) SETELAN = r.data; } return SETELAN || {}; }
   async function simpanSetelan(pasangan, btn) {
@@ -315,6 +316,8 @@
   async function halTampilan(v, p) {
     if (p[1] === 'menu') return halMenuEditor(v);
     if (p[1] === 'navigasi') return halNavEditor(v);
+    if (p[1] === 'header') return halHeaderEditor(v);
+    if (p[1] === 'popup') return halPopupEditor(v);
     if (!p[1] || !SUB_TAMPILAN[p[1]]) { v.innerHTML = '<p class="muted" style="margin-bottom:12px">Semua yang tampil di aplikasi warga bisa diubah dari sini.</p>' + ubin(SUB_TAMPILAN, 'tampilan'); return; }
     muat(v);
     const s = await ambilSetelan();
@@ -366,7 +369,11 @@
     let ruang = []; try { ruang = JSON.parse(n('chat_ruang') || '[]'); } catch (e) { }
     let faq = []; try { faq = JSON.parse(n('bot_faq') || '[]'); } catch (e) { }
     const sa = superadmin();
-    const baris = (r) => '<div class="baris-edit" data-ruang><input class="input" data-k="nama" maxlength="40" placeholder="Nama ruang" value="' + esc(r.nama || '') + '"><input class="input" data-k="ket" maxlength="90" placeholder="Keterangan singkat" value="' + esc(r.ket || '') + '"><input type="hidden" data-k="id" value="' + esc(r.id || '') + '"><button type="button" class="btn-ikon" data-hapus-baris aria-label="Hapus ruang">' + ik('trash') + '</button></div>';
+    const IKON_RUANG = [['chats', 'Obrolan umum'], ['megaphone', 'Info & pengumuman'], ['store', 'Jual beli'], ['briefcase', 'Loker'], ['bike', 'Ojek & kurir'], ['heart', 'Kesehatan'], ['ship', 'Transportasi'], ['users', 'Komunitas'], ['help', 'Tanya jawab'], ['food', 'Kuliner'], ['leaf', 'Pertanian & alam'], ['alert', 'Darurat']];
+    const baris = (r) => '<div class="baris-edit ruang" data-ruang><span class="ruang-ikon" aria-hidden="true">' + ik(r.ikon || 'chats') + '</span>' +
+      '<input class="input" data-k="nama" maxlength="40" placeholder="Nama ruang" value="' + esc(r.nama || '') + '"><input class="input" data-k="ket" maxlength="90" placeholder="Keterangan singkat" value="' + esc(r.ket || '') + '">' +
+      '<select class="input" data-k="ikon" aria-label="Ikon ruang">' + IKON_RUANG.map(x => '<option value="' + x[0] + '"' + ((r.ikon || 'chats') === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>' +
+      '<input type="hidden" data-k="id" value="' + esc(r.id || '') + '"><button type="button" class="btn-ikon" data-hapus-baris aria-label="Hapus ruang">' + ik('trash') + '</button></div>';
     const barisFaq = (x) => '<div class="baris-edit faq" data-faq><input class="input" data-k="t" maxlength="200" placeholder="Kata kunci, pisahkan koma (mis: buka lapak, jualan)" value="' + esc(x.t || '') + '"><textarea class="input" data-k="j" maxlength="1200" rows="3" placeholder="Jawaban">' + esc(x.j || '') + '</textarea><button type="button" class="btn-ikon" data-hapus-baris aria-label="Hapus tanya-jawab">' + ik('trash') + '</button></div>';
     v.innerHTML = '<form class="tumpuk" data-form novalidate>' +
       '<section class="kartu pad"><h2 class="bagian-judul" style="margin-bottom:10px">' + ik('chats') + 'Tombol chat</h2>' +
@@ -386,13 +393,14 @@
         : '<div class="banner">' + ik('lock') + '<span>Status AI: <b>' + (n('bot_ai') === 'on' ? 'aktif' : 'mati') + '</b>. Hanya superadmin yang bisa mengubah AI & kunci API.</span></div>') + '</section>' +
       '<button type="submit" class="btn btn-primary btn-blok">' + ik('check') + ' Simpan</button></form>';
     const f = v.querySelector('form');
+    v.addEventListener('change', e => { const sel = e.target.closest('[data-ruang] select[data-k="ikon"]'); if (sel) sel.closest('[data-ruang]').querySelector('.ruang-ikon').innerHTML = ik(sel.value); });
     v.querySelector('[data-tambah-ruang]').onclick = () => { const w = v.querySelector('[data-daftar-ruang]'); if (w.children.length >= 10) return UI.toast('Maksimal 10 ruang.', 'bad'); w.insertAdjacentHTML('beforeend', baris({})); w.lastElementChild.querySelector('input').focus(); };
     v.querySelector('[data-tambah-faq]').onclick = () => { const w = v.querySelector('[data-daftar-faq]'); w.insertAdjacentHTML('beforeend', barisFaq({})); w.lastElementChild.querySelector('input').focus(); };
     v.addEventListener('click', e => { const h = e.target.closest('[data-hapus-baris]'); if (h) h.parentNode.remove(); });
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const ambil = (sel, keys) => LN.$$(sel, f).map(el => { const o = {}; keys.forEach(k => { o[k] = el.querySelector('[data-k="' + k + '"]').value.trim(); }); return o; });
-      const r = ambil('[data-ruang]', ['id', 'nama', 'ket']).filter(x => x.nama);
+      const r = ambil('[data-ruang]', ['id', 'nama', 'ket', 'ikon']).filter(x => x.nama);
       if (!r.length) return UI.toast('Isi minimal 1 ruang chat.', 'bad');
       const q = ambil('[data-faq]', ['t', 'j']).filter(x => x.t && x.j);
       const pasangan = { chat_aktif: f.chat_aktif.checked ? 'on' : 'off', chat_warga: f.chat_warga.checked ? 'on' : 'off', chat_bot: f.chat_bot.checked ? 'on' : 'off', chat_ruang: JSON.stringify(r), bot_nama: f.bot_nama.value, bot_sapa: f.bot_sapa.value, bot_faq: JSON.stringify(q) };
@@ -428,6 +436,132 @@
       if (pasangan.legal_versi && Number(pasangan.legal_versi) !== Number(n('legal_versi') || 1) && !(await UI.konfirmasi({ judul: 'Naikkan versi syarat?', isi: 'Semua warga akan diminta menyetujui ulang Syarat & Ketentuan sebelum bisa mengirim isi lagi.', ya: 'Ya, naikkan' }))) return;
       if (await simpanSetelan(pasangan, f.querySelector('[type=submit]'))) halAturLegal(v, SETELAN, k => (SETELAN[k] ? SETELAN[k].nilai : ''));
     });
+  }
+  // ---- Header & posisi tombol chat ----
+  async function halHeaderEditor(v) {
+    muat(v);
+    const s = await ambilSetelan();
+    let menu = []; try { menu = JSON.parse(s.menu_items.nilai); } catch (e) { }
+    let pilih = []; try { pilih = JSON.parse(s.header_tombol.nilai); } catch (e) { pilih = ['pasang', 'akun']; }
+    let posisi = (s.chat_posisi && s.chat_posisi.nilai) || 'kiri';
+    const opsi = [{ k: 'akun', nama: 'Profil / akun', ikon: ik('user') }, { k: 'pasang', nama: 'Pasang aplikasi (unduh)', ikon: ik('download') }, { k: 'chat', nama: 'Chat', ikon: ik('chats') }, { k: 'tema', nama: 'Mode gelap/terang', ikon: ik('moon') }]
+      .concat(LN.Menu.SISTEM.filter(x => ['#/', '#/akun', '#/cari', '#/chat'].indexOf(x[0]) < 0).map(x => ({ k: x[0], nama: x[1], ikon: ik(x[2]) })))
+      .concat(menu.map(m => ({ k: 'menu:' + m.id, nama: m.nama + ' (menu)', ikon: LN.Menu.ikon(m) })));
+    const gambar = () => {
+      const urut = pilih.map(k => opsi.find(o => o.k === k)).filter(Boolean).concat(opsi.filter(o => pilih.indexOf(o.k) < 0));
+      v.innerHTML = '<section class="kartu pad" style="margin-bottom:12px"><h2 class="bagian-judul" style="margin-bottom:6px">' + ik('home') + 'Tombol di header</h2>' +
+        '<p class="muted kecil" style="margin-bottom:10px">Pilih maksimal <b>2</b> tombol di samping ikon cari. Terpilih: <b>' + pilih.length + '/2</b>. Tombol "Pasang aplikasi" otomatis tersembunyi bila aplikasi sudah terpasang.</p>' +
+        '<div class="pratinjau-header"><span class="ph-merek"><img src="' + esc(LN.logo(LN.cfg)) + '" alt=""><b>' + esc(LN.cfg.nama_app || 'Link Nabire') + '</b></span><span class="btn-ikon">' + ik('search') + '</span>' + pilih.map(k => opsi.find(o => o.k === k)).filter(Boolean).map(o => '<span class="btn-ikon">' + o.ikon + '</span>').join('') + '</div></section>' +
+        '<div class="kartu">' + urut.map(o => { const i = pilih.indexOf(o.k); return '<div class="baris baris-menu" data-k="' + esc(o.k) + '"><span class="ubin-ikon kecil" data-warna="abu">' + o.ikon + '</span><span class="isi-baris"><b>' + esc(o.nama) + '</b></span>' +
+          (i >= 0 && pilih.length > 1 ? '<button type="button" class="btn-ikon" data-nav-geser="' + (i ? -1 : 1) + '" aria-label="Tukar urutan">' + panah(i ? 'naik' : 'turun') + '</button>' : '') +
+          '<label class="saklar" style="min-height:44px"><span class="sr-only">Pilih</span><input type="checkbox"' + (i >= 0 ? ' checked' : '') + '></label></div>'; }).join('') + '</div>' +
+        '<section class="kartu pad" style="margin-top:12px"><h2 class="bagian-judul" style="margin-bottom:6px">' + ik('chats') + 'Tombol chat melayang</h2><p class="muted kecil" style="margin-bottom:10px">Chat juga bisa ditaruh di header (pilih "Chat" di atas) atau di navigasi bawah (Tampilan › Navigasi bawah).</p>' +
+        '<div class="pilih-chip">' + [['kiri', 'Melayang di kiri'], ['kanan', 'Melayang di kanan'], ['tidak', 'Tidak melayang']].map(x => '<label class="chip"><input type="radio" name="chatPosisi" value="' + x[0] + '"' + (posisi === x[0] ? ' checked' : '') + '>' + x[1] + '</label>').join('') + '</div></section>' +
+        '<button class="btn btn-primary btn-blok" style="margin-top:12px" data-simpan-header>' + ik('check') + ' Simpan</button>';
+    };
+    gambar();
+    v.onclick = async e => {
+      const bar = e.target.closest('[data-k]');
+      if (e.target.closest('[data-nav-geser]') && bar) { pilih.reverse(); gambar(); return; }
+      if (e.target.closest('[data-simpan-header]')) { if (await simpanSetelan({ header_tombol: JSON.stringify(pilih), chat_posisi: posisi }, e.target.closest('button'))) gambar(); }
+    };
+    v.onchange = e => {
+      if (e.target.name === 'chatPosisi') { posisi = e.target.value; return; }
+      const bar = e.target.closest('[data-k]'); if (!bar) return;
+      const k = bar.dataset.k;
+      if (e.target.checked) { if (pilih.length >= 2) { e.target.checked = false; return UI.toast('Maksimal 2 tombol di header.', 'bad'); } pilih.push(k); } else pilih = pilih.filter(x => x !== k);
+      gambar();
+    };
+  }
+
+  // ---- Popup promo/info & ajakan pasang aplikasi ----
+  const FREK = [['sesi', 'Setiap kali aplikasi dibuka'], ['hari', 'Sekali sehari'], ['minggu', 'Sekali seminggu'], ['sekali', 'Hanya sekali'], ['selalu', 'Setiap muat halaman']];
+  async function halPopupEditor(v) {
+    muat(v);
+    const s = await ambilSetelan(true);
+    const n = k => (s[k] ? s[k].nilai : '');
+    let daftar = []; try { daftar = JSON.parse(n('popup_items') || '[]'); } catch (e) { }
+    const st = await Api.post('admPasang'); const stat = st.ok ? st.data.popup : {};
+    const angka = id => { const x = stat[id] || {}; return '<span class="lencana abu">' + (x.lihat || 0) + ' dilihat</span><span class="lencana info">' + (x.klik || 0) + ' diklik</span><span class="lencana abu">' + (x.tutup || 0) + ' ditutup</span>'; };
+    const frekNama = f => (FREK.find(x => x[0] === f) || ['', f])[1];
+    v.innerHTML = '<div class="banner" style="margin-bottom:12px">' + ik('megaphone') + '<span>Popup muncul setelah warga melewati cek lokasi dan berada di aplikasi selama jeda yang Anda atur. Popup tidak menutupi formulir yang sedang diisi.</span></div>' +
+      '<section class="kartu pad" style="margin-bottom:12px"><div class="baris antara" style="margin-bottom:8px"><h2 class="bagian-judul">' + ik('megaphone') + 'Popup promo & info</h2><button class="btn-kepala" data-popup-baru>' + ik('plus') + '<span>Tambah</span></button></div>' +
+      (daftar.length ? '<div class="daftar">' + daftar.map((p, i) => '<article class="popup-item">' + (p.gambar ? LN.fotoBingkai(p.gambar, '', 200, 'kotak', '', false) : '<span class="ubin-ikon" data-warna="biru">' + ik('megaphone') + '</span>') +
+        '<div style="min-width:0;flex:1"><b class="potong" style="display:block;color:var(--ink)">' + esc(p.judul) + '</b><span class="muted kecil">' + (p.detik || 0) + ' detik · ' + esc(frekNama(p.frek)) + (p.tujuan ? ' · ke ' + esc(p.tujuan) : '') + '</span>' +
+        '<div class="baris" style="gap:6px;flex-wrap:wrap;margin-top:6px">' + (p.aktif ? '<span class="lencana ok">Aktif</span>' : '<span class="lencana abu">Mati</span>') + angka(p.id) + '</div></div>' +
+        '<button class="btn-ikon" data-popup-ubah="' + i + '" aria-label="Ubah popup">' + ik('edit') + '</button></article>').join('') + '</div>' : '<p class="muted">Belum ada popup. Tekan Tambah untuk membuat popup bergambar yang mengarah ke halaman aplikasi atau link lain.</p>') + '</section>' +
+      '<form class="kartu pad tumpuk" data-form-pasang novalidate><h2 class="bagian-judul">' + ik('download') + 'Popup ajakan pasang aplikasi</h2>' +
+      '<p class="muted kecil">Hanya tampil di HP/browser yang bisa memasang aplikasi dan belum memasangnya. ' + angka('pasang').replace(/<span/g, '<span style="margin-right:4px"') + '</p>' +
+      inputField('popup_pasang', 'Tampilkan popup pasang aplikasi', 'bool', n('popup_pasang') === 'on') +
+      inputField('popup_pasang_detik', 'Muncul setelah (detik di aplikasi)', 'number', n('popup_pasang_detik')) +
+      '<label class="field"><span>Seberapa sering</span><select name="popup_pasang_frek">' + FREK.filter(x => x[0] !== 'selalu').map(x => '<option value="' + x[0] + '"' + (n('popup_pasang_frek') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label>' +
+      inputField('popup_pasang_judul', 'Judul', 'text', n('popup_pasang_judul')) + inputField('popup_pasang_teks', 'Teks', 'area', n('popup_pasang_teks')) +
+      '<button type="submit" class="btn btn-primary btn-blok">' + ik('check') + ' Simpan popup pasang</button></form>';
+    const simpanDaftar = async (baru, btn) => { if (await simpanSetelan({ popup_items: JSON.stringify(baru) }, btn)) { UI.tutup(); halPopupEditor(v); } };
+    const fPasang = v.querySelector('[data-form-pasang]');
+    fPasang.addEventListener('submit', async e => { e.preventDefault(); await simpanSetelan({ popup_pasang: fPasang.popup_pasang.checked ? 'on' : 'off', popup_pasang_detik: fPasang.popup_pasang_detik.value, popup_pasang_frek: fPasang.popup_pasang_frek.value, popup_pasang_judul: fPasang.popup_pasang_judul.value, popup_pasang_teks: fPasang.popup_pasang_teks.value }, fPasang.querySelector('[type=submit]')); });
+    v.onclick = e => {
+      const b = e.target.closest('[data-popup-baru], [data-popup-ubah]'); if (!b) return;
+      const i = b.dataset.popupUbah != null ? Number(b.dataset.popupUbah) : -1;
+      bukaPopup(i >= 0 ? daftar[i] : { aktif: true, judul: '', isi: '', gambar: '', tombol: 'Lihat', tujuan: '#/', detik: '5', frek: 'hari' }, i, daftar, simpanDaftar);
+    };
+  }
+  function bukaPopup(p, i, daftar, simpanDaftar) {
+    let menu = []; try { menu = JSON.parse(LN.cfg.menu_items || '[]'); } catch (e) { }
+    const tujuanOpsi = LN.Menu.SISTEM.map(x => [x[0], x[1]]).concat(menu.filter(m => m.jenis !== 'link').map(m => [LN.Menu.href(m), m.nama + ' (menu)']));
+    const luar = /^https:/i.test(p.tujuan || '');
+    const L = UI.lembar({
+      judul: i >= 0 ? 'Ubah popup' : 'Popup baru', penuh: true,
+      isi: '<form class="tumpuk" novalidate>' + inputField('aktif', 'Aktif', 'bool', !!p.aktif) + inputField('judul', 'Judul', 'text', p.judul) +
+        inputField('gambar', 'Foto / poster (opsional; foto tampil utuh, sisa ruang buram)', 'imgLebar', p.gambar) + inputField('isi', 'Teks singkat', 'area', p.isi) +
+        '<div class="field"><span>Tombol mengarah ke</span><div class="pilih-chip"><label class="chip"><input type="radio" name="jenisTujuan" value="hal"' + (luar ? '' : ' checked') + '>Halaman aplikasi</label><label class="chip"><input type="radio" name="jenisTujuan" value="link"' + (luar ? ' checked' : '') + '>Link baru (https)</label><label class="chip"><input type="radio" name="jenisTujuan" value="tidak"' + (p.tujuan ? '' : ' checked') + '>Tanpa tombol</label></div></div>' +
+        '<label class="field" data-tj="hal"><span>Halaman</span><select name="tujuanHal">' + tujuanOpsi.map(x => '<option value="' + esc(x[0]) + '"' + (p.tujuan === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select></label>' +
+        '<label class="field" data-tj="link"><span>Alamat link</span><input name="tujuanLink" type="url" placeholder="https://" value="' + esc(luar ? p.tujuan : '') + '"></label>' +
+        inputField('tombol', 'Teks tombol', 'text', p.tombol || 'Lihat') +
+        '<div class="baris" style="gap:12px"><label class="field" style="flex:1"><span>Jeda (detik)</span><input name="detik" type="number" min="0" max="600" value="' + esc(p.detik || '0') + '"><small>0 = langsung saat masuk</small></label>' +
+        '<label class="field" style="flex:1.4"><span>Seberapa sering</span><select name="frek">' + FREK.map(x => '<option value="' + x[0] + '"' + (p.frek === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label></div>' +
+        '<div class="baris" style="gap:12px"><label class="field" style="flex:1"><span>Mulai tampil (opsional)</span><input name="mulai" type="date" value="' + esc(p.mulai || '') + '"></label><label class="field" style="flex:1"><span>Berhenti tampil</span><input name="selesai" type="date" value="' + esc(p.selesai || '') + '"></label></div></form>',
+      kaki: (i >= 0 ? '<button type="button" class="btn btn-soft" data-hapus style="color:var(--bad)">' + ik('trash') + '</button>' : '') + '<button type="button" class="btn btn-soft" data-batal>Batal</button><button type="button" class="btn btn-primary" data-ok>' + ik('check') + ' Simpan</button>'
+    });
+    pasangImg(L);
+    const f = L.querySelector('form');
+    const atur = () => { const j = (f.querySelector('[name=jenisTujuan]:checked') || {}).value; LN.$$('[data-tj]', f).forEach(el => { el.hidden = el.dataset.tj !== j; }); f.tombol.closest('.field').hidden = j === 'tidak'; };
+    f.addEventListener('change', e => { if (e.target.name === 'jenisTujuan') atur(); }); atur();
+    L.querySelector('[data-batal]').onclick = () => UI.tutup();
+    const hapus = L.querySelector('[data-hapus]');
+    if (hapus) hapus.onclick = async () => { if (await UI.konfirmasi({ judul: 'Hapus popup?', isi: '"' + p.judul + '" akan dihapus.', ya: 'Hapus' })) simpanDaftar(daftar.filter((_, j) => j !== i), hapus); };
+    L.querySelector('[data-ok]').onclick = (e) => {
+      const j = (f.querySelector('[name=jenisTujuan]:checked') || {}).value;
+      const tujuan = j === 'hal' ? f.tujuanHal.value : j === 'link' ? f.tujuanLink.value.trim() : '';
+      if (!f.judul.value.trim()) return UI.toast('Judul wajib diisi.', 'bad');
+      if (j === 'link' && !/^https:\/\/\S+\.\S+/i.test(tujuan)) return UI.toast('Link harus diawali https://', 'bad');
+      const baru = { id: p.id || ('p' + Date.now().toString(36)), aktif: f.aktif.checked, judul: f.judul.value.trim(), isi: f.isi.value.trim(), gambar: f.gambar.value, tombol: f.tombol.value.trim(), tujuan: tujuan, detik: f.detik.value, frek: f.frek.value, mulai: f.mulai.value, selesai: f.selesai.value };
+      const d = daftar.slice(); if (i >= 0) d[i] = baru; else d.push(baru);
+      if (d.length > 10) return UI.toast('Maksimal 10 popup.', 'bad');
+      simpanDaftar(d, e.currentTarget);
+    };
+  }
+
+  // ---- Statistik pemasangan aplikasi ----
+  async function halPemasangan(v) {
+    muat(v);
+    const r = await Api.post('admPasang');
+    if (!r.ok) { v.innerHTML = kosong('alert', 'Gagal memuat', r.pesan); return; }
+    const d = r.data, maks = Math.max(1, ...d.per_hari.map(x => x.n));
+    const plat = [['android', 'Android', 'phone'], ['ios', 'iPhone/iPad', 'phone'], ['desktop', 'Komputer', 'grid'], ['lain', 'Lainnya', 'help']];
+    const totPlat = Math.max(1, d.total);
+    const cara = { prompt: 'Tombol pasang', standalone: 'Dibuka dari layar utama', manual: 'Manual' };
+    const p = d.popup.pasang || {};
+    v.innerHTML = '<p class="muted" style="margin-bottom:12px">Jumlah HP/komputer yang memasang aplikasi warga (dihitung satu kali per perangkat, saat aplikasi dipasang atau pertama kali dibuka dari layar utama).</p>' +
+      '<div class="kpis"><div class="kpi"><span class="lbl">' + ik('download') + 'Total terpasang</span><div class="angka">' + d.total + '</div></div><div class="kpi"><span class="lbl">' + ik('calendar') + '7 hari</span><div class="angka">' + d.hari7 + '</div></div><div class="kpi"><span class="lbl">' + ik('calendar') + '30 hari</span><div class="angka">' + d.hari30 + '</div></div>' +
+      '<div class="kpi"><span class="lbl">' + ik('megaphone') + 'Popup pasang</span><div class="angka">' + (p.klik || 0) + '</div><span class="muted kecil">klik dari ' + (p.lihat || 0) + ' tampil</span></div></div>' +
+      '<section class="bagian kartu pad"><div class="baris antara"><h2 class="bagian-judul">' + ik('chart') + 'Pemasangan per hari</h2><span class="muted kecil">14 hari</span></div><div class="grafik" role="img" aria-label="Grafik pemasangan 14 hari terakhir">' +
+      d.per_hari.map(x => '<div class="kol"><span class="nilai">' + (x.n || '') + '</span><div class="batang" style="height:' + Math.round(x.n / maks * 100) + '%"></div><span class="tgl">' + esc(x.tanggal.slice(8)) + '</span></div>').join('') + '</div></section>' +
+      '<div class="daftar dua"><section class="kartu pad"><h2 class="bagian-judul" style="font-size:16px;margin-bottom:10px">Jenis perangkat</h2>' +
+      plat.map(x => { const nn = d.platform[x[0]] || 0; return '<div class="batang-datar"><span>' + ik(x[2]) + esc(x[1]) + '</span><b>' + nn + '</b><i style="width:' + Math.round(nn / totPlat * 100) + '%"></i></div>'; }).join('') + '</section>' +
+      '<section class="kartu pad"><h2 class="bagian-judul" style="font-size:16px;margin-bottom:10px">Pemasangan terbaru</h2>' +
+      (d.terbaru.length ? '<div class="menu-daftar">' + d.terbaru.slice(0, 12).map(x => '<div class="baris antara" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>' + esc((plat.find(y => y[0] === x.platform) || ['', 'Lainnya'])[1]) + (x.nama ? ' · <b>' + esc(x.nama) + '</b>' : '') + '<br><small class="muted">' + esc(cara[x.cara] || x.cara) + '</small></span><small class="muted">' + esc(LN.relatif(x.dibuat)) + '</small></div>').join('') + '</div>' : '<p class="muted kecil">Belum ada yang memasang.</p>') + '</section></div>' +
+      '<p class="muted kecil" style="margin-top:12px">Catatan: iPhone tidak memberi tahu saat aplikasi dipasang, jadi dihitung saat pertama kali dibuka dari layar utama. Data popup lain ada di Tampilan › Popup.</p>';
   }
   function formHalaman(v, isi, kumpul) {
     v.innerHTML = '<form class="kartu pad" data-form novalidate>' + isi + '<button type="submit" class="btn btn-primary btn-blok" style="margin-top:8px">' + ik('check') + ' Simpan</button></form>';
@@ -480,7 +614,7 @@
 
   function halMenu(v) {
     const u = Api.user;
-    const item = [['#/laporan', 'flag', 'Laporan warga', (RING && RING.laporan_baru ? RING.laporan_baru + ' baru' : 'Tindak lanjut laporan')], ['#/warga', 'users', 'Warga', 'Verifikasi, peran, blokir'], ['#/antrean', 'inbox', 'Antrean', 'Setujui kiriman'], ['#/isi', 'database', 'Kelola isi', 'Darurat, link, berita, dll.'], ['#/tampilan', 'palette', 'Tampilan', 'Nama, logo, warna, beranda']]
+    const item = [['#/laporan', 'flag', 'Laporan warga', (RING && RING.laporan_baru ? RING.laporan_baru + ' baru' : 'Tindak lanjut laporan')], ['#/warga', 'users', 'Warga', 'Verifikasi, peran, blokir'], ['#/antrean', 'inbox', 'Antrean', 'Setujui kiriman'], ['#/isi', 'database', 'Kelola isi', 'Darurat, link, berita, dll.'], ['#/tampilan', 'palette', 'Tampilan', 'Nama, logo, warna, beranda'], ['#/tampilan/chat', 'chats', 'Ruang chat', 'Tambah ruang obrolan, asisten'], ['#/pemasangan', 'download', 'Pemasangan aplikasi', (RING && RING.pasang_total != null ? RING.pasang_total + ' perangkat' : 'Statistik PWA & popup')]]
       .concat(superadmin() ? [['#/pengaturan', 'settings', 'Pengaturan', 'Wilayah, notifikasi, data contoh']] : [])
       .concat([[LN.urlSitus, 'eye', 'Lihat situs', 'Buka aplikasi warga'], ['#/keluar', 'logout', 'Keluar', u ? u.email : '']]);
     v.innerHTML = '<div class="kartu pad profil" style="margin-bottom:14px"><span class="avatar besar">' + esc(LN.inisial(u.nama)) + '</span><div style="min-width:0"><b style="color:var(--ink);font-size:17px">' + esc(u.nama) + '</b><p class="muted kecil potong">' + esc(u.email) + '</p><span class="lencana">' + esc(u.peran) + '</span></div></div>' +

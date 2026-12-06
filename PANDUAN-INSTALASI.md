@@ -192,6 +192,63 @@ Aplikasi tetap tersimpan di GitHub Pages; Blogger hanya menjadi alamat yang dibu
 
 Halaman `/p/...` lain dan postingan Blogger tetap tampil sebagai artikel biasa, dengan tautan "Buka aplikasi".
 
+## Memperbarui ke versi 1.4 (dari 1.3)
+
+Yang baru: chat seperti WhatsApp (angka pesan belum dibaca di daftar obrolan dan di tombol chat, layar obrolan penuh,
+gelembung pesan, balas/kutip, emoji, penanda "pesan belum dibaca"), asisten yang mencari data dan menampilkan hasil
+plus tombol **Lihat semua**, ruang obrolan berikon yang bisa ditambah dari dasbor, forum gaya linimasa (postingan,
+tombol suka, tab Terbaru/Populer/Berita, halaman **Buat Postingan** layar penuh dengan foto & emoji), ikon cari di
+header dihapus, dan berita utama tanpa ikon besar di tengah gambar.
+
+1. **Apps Script:** ganti isi `Kode.gs` dan `DataContoh.gs` → **Simpan** → jalankan **`setupAppEnvironment`** sekali
+   (menambah sheet **Suka** dan kolom `jml_suka` di sheet Topik).
+2. **Terapkan → Kelola deployment → ✏️ Edit → Versi baru → Terapkan.** (URL `/exec` tetap sama.)
+3. **GitHub/Vercel:** ganti semua berkas frontend dengan isi ZIP, lalu `git add .` → `git commit -m "v1.4"` → `git push`.
+   Vercel memperbarui situs otomatis setelah push.
+4. **Blogger:** tempel ulang tema (kerangka header berubah: ikon cari dihapus), lalu isi `VERSI = 1.4.0` di gadget
+   PENGATURAN TEMA.
+
+### Mengatur fitur baru dari dasbor
+- **Menu → Ruang chat** (atau **Tampilan → Chat & asisten**): **+ Tambah ruang**, isi nama, keterangan, dan pilih
+  ikon (Obrolan, Info, Jual beli, Loker, Ojek & kurir, Kesehatan, dll.) → **Simpan**. Maks. 10 ruang.
+- **Angka pesan belum dibaca** dihitung di HP masing-masing warga (pesan 24 jam terakhir dianggap baru saat pertama
+  kali membuka aplikasi). Angka diperbarui otomatis tiap ±90 detik selama aplikasi terbuka.
+- **Asisten** kini memahami pertanyaan seperti "nomor grup WA jual beli", "nomor ambulans", "kurir", "loker",
+  "lapak kue", atau "berita". Jawaban berisi maks. 5 hasil dan tombol **Lihat semua** ke halaman lengkapnya.
+  Tanya-jawab buatan admin tetap dipakai untuk pertanyaan "cara ...".
+- **Forum:** warga cukup menulis isi (judul dibuat otomatis dari kalimat pertama), boleh menambah 1 foto. Admin
+  bertanda centang biru. Tombol suka menghitung per akun (bisa dibatalkan). Tab **Populer** mengurutkan postingan 30 hari
+  terakhir berdasarkan suka dan komentar.
+
+## Memperbarui ke versi 1.3 (dari 1.2)
+
+Yang baru: kartu nomor darurat lebih ringkas, foto pengumuman/loker/berita tampil utuh dengan latar buram dan bisa
+diperbesar, ikon asli situs berita, gambar berita Tribun tajam (versi 700 px, 2000 px saat diperbesar), tombol
+header bisa diatur (maks. 2), tombol chat bisa di kiri/kanan/header/navigasi bawah, popup promo & popup pasang
+aplikasi, statistik pemasangan aplikasi, urutan produk & lapak acak (adil), tombol aksi halaman lebih rapi, dan
+batas wilayah Kabupaten Nabire yang mencakup seluruh 15 distrik.
+
+1. **Apps Script:** ganti isi `Kode.gs` dan `DataContoh.gs` → **Simpan** → jalankan **`setupAppEnvironment`** sekali
+   (menambah sheet **Pemasangan**, kolom `ikon` di SumberBerita, dan memperbarui batas wilayah bila belum pernah
+   Anda ubah sendiri).
+2. **Terapkan → Kelola deployment → ✏️ Edit → Versi baru → Terapkan.**
+3. **GitHub/Vercel:** ganti semua berkas frontend dengan isi ZIP, lalu `git add .` → `git commit -m "v1.3"` → `git push`.
+4. **Blogger:** ubah `VERSI = 1.3.0` di gadget PENGATURAN TEMA (sebaiknya tempel ulang tema: kerangka header berubah).
+
+### Mengatur fitur baru dari dasbor
+- **Tampilan → Header & tombol chat:** pilih maks. 2 tombol di header (Profil, Pasang aplikasi, Chat,
+  Mode gelap, halaman, atau menu buatan Anda) dan posisi tombol chat melayang (kiri / kanan / tidak). Chat juga
+  bisa dipasang di navigasi bawah lewat **Tampilan → Navigasi bawah** (pilih "Chat").
+- **Tampilan → Popup:** buat hingga 10 popup bergambar. Tombolnya bisa ke halaman aplikasi atau link baru (https),
+  dengan jeda (detik), frekuensi (setiap buka / sekali sehari / seminggu / sekali saja), dan periode tayang. Di bawahnya
+  ada pengaturan **popup ajakan pasang aplikasi**. Setiap popup menampilkan jumlah dilihat, diklik, dan ditutup.
+- **Menu → Pemasangan aplikasi** (juga kartu di Ringkasan): total perangkat yang memasang, 7/30 hari, grafik 14 hari,
+  jenis perangkat, dan pemasangan terbaru. Dihitung sekali per perangkat; iPhone tercatat saat pertama dibuka dari
+  layar utama.
+- **Kelola isi → Sumber berita → Ubah:** kolom *Ikon sumber* (opsional). Bila kosong, ikon asli situs dipakai otomatis.
+- **Urutan UMKM:** bawaan *Acak (adil)*: setiap pengunjung mendapat urutan acak yang tetap selama ia membuka aplikasi.
+  Bisa diganti ke "Terbaru" lewat sheet Pengaturan kunci `umkm_urut`.
+
 ## Memperbarui ke versi 1.2 (dari 1.1.x)
 
 Yang baru: kartu nomor darurat rapi, pengumuman & loker dengan foto + teks kaya (tebal, daftar poin, judul kecil),

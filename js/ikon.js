@@ -93,11 +93,18 @@
     heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
     quote: '<path d="M3 21c3 0 7-1 7-8V5H3v7h4c0 4-2 6-4 6zM14 21c3 0 7-1 7-8V5h-7v7h4c0 4-2 6-4 6z"/>',
     eraser: '<path d="m7 21-4-4 10-10 8 8-6 6zM12 21h9M5.5 13.5l5 5"/>',
+    chevd: '<path d="m6 9 6 6 6-6"/>',
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    cek2: '<path d="M2 12.5l4 4 8-9M10.5 15.5l1 1 8-9"/>',
+    jempol: '<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-7a2.5 2.5 0 0 1 2.5 2.8L13 9h6a2 2 0 0 1 2 2.3l-1.3 7.8A2 2 0 0 1 17.7 21H7"/>',
+    pena: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    centang: '<path d="M12 2l2.4 2.1 3.2-.3.8 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.8 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.8-3.1L2.8 15.5l1.2-3-1.2-3 2.8-1.6.8-3.1 3.2.3z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
     star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'
   };
   window.ik = function (nama, kelas) {
     return '<svg class="ik ' + (kelas || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[nama] || P.link) + '</svg>';
   };
   window.ik.ada = function (n) { return !!P[n]; };
-  window.ik.daftar = Object.keys(P).filter(function (n) { return ['x', 'chevr', 'chevl', 'more', 'minus', 'plus', 'check', 'checkc', 'copy', 'trash', 'edit', 'eye', 'eyeoff', 'logout', 'refresh', 'send', 'external', 'download', 'filter', 'sort', 'rows', 'tiles', 'reply', 'bold', 'italic', 'underline', 'listul', 'listol', 'heading', 'quote', 'eraser'].indexOf(n) < 0; });
+  window.ik.daftar = Object.keys(P).filter(function (n) { return ['x', 'chevr', 'chevl', 'more', 'minus', 'plus', 'check', 'checkc', 'copy', 'trash', 'edit', 'eye', 'eyeoff', 'logout', 'refresh', 'send', 'external', 'download', 'filter', 'sort', 'rows', 'tiles', 'reply', 'bold', 'italic', 'underline', 'listul', 'listol', 'heading', 'quote', 'eraser', 'keyboard', 'cek2', 'centang'].indexOf(n) < 0; });
 })();
