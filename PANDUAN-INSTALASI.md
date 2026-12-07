@@ -192,6 +192,46 @@ Aplikasi tetap tersimpan di GitHub Pages; Blogger hanya menjadi alamat yang dibu
 
 Halaman `/p/...` lain dan postingan Blogger tetap tampil sebagai artikel biasa, dengan tautan "Buka aplikasi".
 
+## PENTING — bila muncul "Aksi tidak dikenal" atau "Tidak bisa disimpan: popup_pasang, …"
+
+Pesan ini berarti **tampilan (GitHub/Vercel) sudah versi baru, tetapi backend Apps Script masih versi lama**.
+Mengganti `Kode.gs` saja **belum cukup**: Web App tetap menjalankan versi lama sampai Anda membuat *versi deployment baru*.
+
+1. Apps Script → ganti seluruh isi `Kode.gs` dan `DataContoh.gs` → **Simpan** (ikon disket).
+2. Pilih fungsi **`setupAppEnvironment`** → **Jalankan** (menambah sheet/kolom baru).
+3. **Terapkan → Kelola deployment → ✏️ (Edit) → Versi: "Versi baru" → Terapkan.** Jangan pilih "Deployment baru" (URL akan berubah).
+4. Buka aplikasi lagi (tarik ke bawah untuk menyegarkan). Di dasbor admin, kotak merah "Server masih versi …" hilang
+   bila server sudah benar.
+
+Sejak versi 1.4.1 dasbor otomatis memeriksa versi server dan menampilkan langkah di atas bila server tertinggal.
+
+## Memperbarui ke versi 1.5 (dari 1.4)
+
+Yang baru: **halaman Donasi** (bisa dinyalakan/dimatikan), tombol **Bagikan nomor darurat** sebagai gambar,
+gambar pengganti ikon berita untuk berita tanpa foto, kartu berita yang lebih ringkas, dan perbaikan ikon header yang
+hilang ketika server masih versi lama.
+
+1. Ikuti langkah 1–3 pada bagian **PENTING** di atas (sheet **Donasi** dibuat otomatis).
+2. **GitHub/Vercel:** ganti semua berkas frontend dengan isi ZIP → `git add .` → `git commit -m "v1.5"` → `git push`.
+3. **Blogger:** isi `VERSI = 1.5.0` di gadget PENGATURAN TEMA.
+
+### Donasi
+- **Menyalakan/mematikan:** Dasbor → **Menu → Donasi** (atau Tampilan → Donasi). Bila dimatikan, menu, bagian beranda,
+  dan halaman donasi hilang, dan pengajuan baru ditolak.
+- **Mengajukan:** semua akun yang sudah melengkapi profil bisa menekan **Galang donasi**: foto, judul, cerita (teks
+  kaya), penggalang, target (opsional), batas waktu, hingga 5 rekening, gambar QRIS, dan WA konfirmasi.
+- **Persetujuan:** hanya **superadmin** yang bisa menyetujui/menolak (Antrean → Donasi) dan mengubah isi donasi. Admin
+  biasa hanya bisa melihat. Pengaju menerima email saat disetujui/ditolak.
+- **Dana terkumpul:** perbarui manual di Kelola isi → Donasi (kolom *Dana terkumpul*); bilah kemajuan ikut berubah.
+  Ubah status ke **Selesai** untuk menutup penggalangan (tetap tampil sebagai arsip).
+- Aplikasi **tidak menampung dana**: warga mentransfer langsung ke rekening/QRIS penggalang. Warga bisa melaporkan
+  penggalangan yang mencurigakan.
+
+### Bagikan nomor darurat
+Tombol **Bagikan semua nomor darurat** di beranda dan di halaman Darurat membuat gambar 1080 px berisi semua nomor,
+logo, nama aplikasi, alamat aplikasi, dan hak cipta. Di HP tombol **Bagikan gambar** membuka WhatsApp/Facebook/
+Instagram; di komputer gunakan **Simpan gambar**.
+
 ## Memperbarui ke versi 1.4 (dari 1.3)
 
 Yang baru: chat seperti WhatsApp (angka pesan belum dibaca di daftar obrolan dan di tombol chat, layar obrolan penuh,

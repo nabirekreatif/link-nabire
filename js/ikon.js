@@ -106,5 +106,9 @@
     return '<svg class="ik ' + (kelas || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[nama] || P.link) + '</svg>';
   };
   window.ik.ada = function (n) { return !!P[n]; };
+  /** SVG mandiri (untuk digambar ke canvas, mis. gambar bagikan nomor darurat). */
+  window.ik.svg = function (nama, warna, ukuran, tebal) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + (ukuran || 96) + '" height="' + (ukuran || 96) + '" fill="none" stroke="' + (warna || '#fff') + '" stroke-width="' + (tebal || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + (P[nama] || P.link) + '</svg>';
+  };
   window.ik.daftar = Object.keys(P).filter(function (n) { return ['x', 'chevr', 'chevl', 'more', 'minus', 'plus', 'check', 'checkc', 'copy', 'trash', 'edit', 'eye', 'eyeoff', 'logout', 'refresh', 'send', 'external', 'download', 'filter', 'sort', 'rows', 'tiles', 'reply', 'bold', 'italic', 'underline', 'listul', 'listol', 'heading', 'quote', 'eraser', 'keyboard', 'cek2', 'centang'].indexOf(n) < 0; });
 })();

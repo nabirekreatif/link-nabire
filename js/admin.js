@@ -24,6 +24,7 @@
     Lapak: { judul: 'Lapak UMKM', f: [['nama', 'Nama lapak', 'text'], ['deskripsi', 'Deskripsi', 'area'], ['logo', 'Logo', 'img'], ['wa', 'Nomor WA', 'tel'], ['distrik', 'Distrik', 'distrik'], ['alamat', 'Alamat', 'text'], ['jam_buka', 'Jam buka', 'time'], ['jam_tutup', 'Jam tutup', 'time'], ['status', 'Status', 'select', ['aktif', 'disembunyikan']]] },
     Produk: { judul: 'Produk UMKM', f: [['nama', 'Nama', 'text'], ['harga', 'Harga (Rp)', 'number'], ['kategori', 'Kategori', 'text'], ['deskripsi', 'Deskripsi', 'area'], ['foto1', 'Foto 1', 'img'], ['foto2', 'Foto 2', 'img'], ['foto3', 'Foto 3', 'img'], ['label', 'Label', 'select', ['', 'Baru', 'Promo', 'Terlaris']], ['status', 'Status', 'select', ['tayang', 'disembunyikan']]] },
     Berita: { judul: 'Berita', baru: true, f: [['judul', 'Judul', 'text'], ['ringkas', 'Ringkasan', 'area'], ['isi', 'Isi berita', 'area'], ['gambar', 'Gambar', 'img'], ['sumber_url', 'Link sumber', 'text'], ['status', 'Status', 'select', STATUS_KIRIMAN]] },
+    Donasi: { judul: 'Donasi', baru: true, f: [['judul', 'Judul', 'text'], ['gambar', 'Foto penggalangan', 'imgLebar'], ['ringkas', 'Ringkasan singkat', 'text'], ['isi', 'Cerita & rincian', 'html'], ['penggalang', 'Nama penggalang', 'text'], ['target', 'Target dana (Rp, 0 = tanpa target)', 'number'], ['terkumpul', 'Dana terkumpul (Rp, perbarui manual)', 'number'], ['batas_waktu', 'Batas waktu', 'date'], ['rekening', 'Rekening (satu per baris: Bank | Nomor | Atas nama)', 'area'], ['qris', 'Gambar QRIS', 'img'], ['wa', 'WA konfirmasi', 'tel'], ['status', 'Status', 'select', ['tayang', 'menunggu', 'ditolak', 'disembunyikan', 'selesai']]] },
     Loker: { judul: 'Lowongan kerja', baru: true, f: [['posisi', 'Posisi', 'text'], ['gambar', 'Gambar / poster (opsional)', 'imgLebar'], ['perusahaan', 'Perusahaan', 'text'], ['tempat', 'Tempat', 'text'], ['syarat', 'Syarat & keterangan', 'html'], ['gaji', 'Gaji', 'text'], ['batas_waktu', 'Batas lamaran', 'date'], ['wa', 'Nomor WA', 'tel'], ['status', 'Status', 'select', STATUS_KIRIMAN]] },
     Topik: { judul: 'Topik forum', f: [['judul', 'Judul', 'text'], ['isi', 'Isi', 'area'], ['kategori', 'Kategori', 'text'], ['status', 'Status', 'select', ['tayang', 'disembunyikan']]] },
     Komentar: { judul: 'Komentar forum', f: [['isi', 'Isi', 'area'], ['status', 'Status', 'select', ['tayang', 'disembunyikan']]] },
@@ -31,18 +32,18 @@
     SumberBerita: { judul: 'Sumber berita', baru: true, f: [['nama', 'Nama sumber', 'text'], ['situs', 'Alamat situs', 'text'], ['rss', 'Alamat RSS (kosong = dicari otomatis)', 'text'], ['kategori', 'Kategori bawaan', 'text'], ['aktif', 'Aktif (tampilkan beritanya)', 'bool'], ['ikon', 'Ikon sumber (kosong = ikon asli situs otomatis)', 'img']] },
     Kategori: { judul: 'Kategori', baru: true, f: [['nama', 'Nama', 'text'], ['kode', 'Kode (unik, huruf kecil)', 'text'], ['jenis', 'Untuk', 'select', ['link', 'produk', 'forum']], ['ikon', 'Ikon', 'ikon'], ['urutan', 'Urutan', 'number'], ['aktif', 'Aktif', 'bool']] }
   };
-  const UBIN_ISI = [['SumberBerita', 'news', 'Agregator berita RSS lokal'], ['Darurat', 'phone', 'Nomor darurat di beranda'], ['Pengumuman', 'megaphone', 'Listrik, air, kapal, cuaca'], ['Links', 'link', 'Direktori kontak & grup'], ['Lapak', 'store', 'Lapak UMKM warga'], ['Produk', 'bag', 'Produk di Pasar UMKM'], ['Berita', 'news', 'Berita Nabire'], ['Loker', 'briefcase', 'Lowongan kerja'], ['Topik', 'chat', 'Topik forum warga'], ['Komentar', 'chat', 'Komentar forum'], ['Chat', 'chats', 'Pesan ruang chat warga'], ['Kategori', 'grid', 'Kategori link, produk, forum']];
+  const UBIN_ISI = [['SumberBerita', 'news', 'Agregator berita RSS lokal'], ['Darurat', 'phone', 'Nomor darurat di beranda'], ['Pengumuman', 'megaphone', 'Listrik, air, kapal, cuaca'], ['Links', 'link', 'Direktori kontak & grup'], ['Lapak', 'store', 'Lapak UMKM warga'], ['Produk', 'bag', 'Produk di Pasar UMKM'], ['Berita', 'news', 'Berita Nabire'], ['Loker', 'briefcase', 'Lowongan kerja'], ['Donasi', 'heart', 'Penggalangan donasi warga'], ['Topik', 'chat', 'Topik forum warga'], ['Komentar', 'chat', 'Komentar forum'], ['Chat', 'chats', 'Pesan ruang chat warga'], ['Kategori', 'grid', 'Kategori link, produk, forum']];
 
   // ───────────────────── BOOT ─────────────────────
   async function boot() {
     LN.splash.step(20, 'Memeriksa sesi…');
-    LN.ambilPublik().then(r => { if (r && r.ok) { PUB = r.data; LN.cfg = r.data.cfg; LN.terapWarna(LN.cfg); LN.pwa.manifest(LN.cfg); } });
+    LN.ambilPublik().then(r => { if (r && r.ok) { PUB = r.data; LN.cfg = LN.pakaiCfg(r.data.cfg); LN.terapWarna(LN.cfg); LN.pwa.manifest(LN.cfg); } });
     if (!Api.token) { LN.splash.selesai(); return halMasuk(); }
     const r = await Api.post('admRingkas');
     if (!r.ok) { LN.splash.selesai(); return halMasuk(r.kode === 'IZIN' ? 'Akun Anda bukan admin.' : ''); }
     RING = r.data;
     LN.splash.step(70, 'Menyiapkan dasbor…');
-    const p = await LN.ambilPublik(); if (p && p.ok) { PUB = p.data; LN.cfg = p.data.cfg; LN.terapWarna(LN.cfg); }
+    const p = await LN.ambilPublik(); if (p && p.ok) { PUB = p.data; LN.cfg = LN.pakaiCfg(p.data.cfg); LN.terapWarna(LN.cfg); }
     mulai();
     LN.splash.selesai();
   }
@@ -65,8 +66,18 @@
       window.addEventListener('hashchange', () => render());
       document.addEventListener('click', klik);
     }
-    gambarNav(); render();
+    gambarNav(); render(); peringatanServer();
   }
+  /** Backend di Apps Script lebih lama dari tampilan ini → beri tahu admin cara memperbarui. */
+  function peringatanServer() {
+    const lama = LN.serverLama || (PUB && LN.cekServerLama(PUB));
+    let el = document.getElementById('serverLama');
+    if (!lama) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'serverLama'; el.className = 'peringatan-server'; const v = document.getElementById('view'); v.parentNode.insertBefore(el, v); }
+    el.innerHTML = ik('alert') + '<div><b>Server (Apps Script) masih versi ' + esc((PUB && PUB.versi) || 'lama') + '</b>, tampilan sudah versi ' + esc((window.CONFIG || {}).VERSI || '') + '. Beberapa pengaturan, suka, dan komentar gagal disimpan sampai server diperbarui.' +
+      '<ol><li>Buka Apps Script → ganti isi <code>Kode.gs</code> &amp; <code>DataContoh.gs</code> dengan berkas terbaru → Simpan.</li><li>Jalankan <code>setupAppEnvironment</code> sekali.</li><li><b>Terapkan → Kelola deployment → ✏️ Edit → Versi: Versi baru → Terapkan.</b></li></ol></div>';
+  }
+  LN.on('serverLama', () => { if (sudahMulai) peringatanServer(); });
   LN.on('masuk', async (u) => {
     if (PERINGKAT[u.peran] < 3) { halMasuk('Akun ' + u.email + ' bukan admin.'); return; }
     const r = await Api.post('admRingkas'); if (r.ok) { RING = r.data; mulai(); }
@@ -148,9 +159,9 @@
   async function halAntrean(v, p) {
     st.antrean = p[1] || st.antrean;
     const tab = st.antrean;
-    const peta = { link: 'Links', berita: 'Berita', loker: 'Loker', warga: 'Users' };
+    const peta = { link: 'Links', berita: 'Berita', loker: 'Loker', donasi: 'Donasi', warga: 'Users' };
     const n = RING ? RING.antrean : {};
-    const tabs = '<div class="segmen" role="tablist">' + [['link', 'Link'], ['berita', 'Berita'], ['loker', 'Loker'], ['warga', 'Warga']].map(t => '<button role="tab" class="' + (tab === t[0] ? 'aktif' : '') + '" data-ke="#/antrean/' + t[0] + '">' + t[1] + (n[t[0]] ? ' (' + n[t[0]] + ')' : '') + '</button>').join('') + '</div>';
+    const tabs = '<div class="segmen" role="tablist">' + [['link', 'Link'], ['berita', 'Berita'], ['loker', 'Loker'], ['donasi', 'Donasi'], ['warga', 'Warga']].map(t => '<button role="tab" class="' + (tab === t[0] ? 'aktif' : '') + '" data-ke="#/antrean/' + t[0] + '">' + t[1] + (n[t[0]] ? ' (' + n[t[0]] + ')' : '') + '</button>').join('') + '</div>';
     v.innerHTML = tabs + '<div id="isiAntrean"><div class="skeleton" style="height:120px"></div></div>';
     const rows = (await daftar(peta[tab])).filter(r => r.status === 'menunggu');
     const w = document.getElementById('isiAntrean'); if (!w) return;
@@ -160,10 +171,14 @@
       if (tab === 'warga') isi = '<div class="profil"><span class="avatar">' + esc(LN.inisial(r.nama)) + '</span><div style="min-width:0"><b style="color:var(--ink)">' + esc(r.nama) + '</b><p class="muted kecil potong">' + esc(r.email) + '</p></div></div><p class="kecil" style="margin-top:8px">Distrik: <b>' + esc(r.distrik || '-') + '</b> · Kelurahan: <b>' + esc(r.kelurahan || '-') + '</b> · WA: <b>' + esc(r.wa ? LN.fmtNo(r.wa) : '-') + '</b></p><p class="muted kecil">Daftar ' + esc(LN.relatif(r.dibuat)) + ' · Lokasi GPS tidak lolos/ditolak</p>';
       else if (tab === 'link') isi = '<b style="color:var(--ink)">' + esc(r.judul) + '</b><p class="kecil kode potong" style="margin:4px 0">' + esc(r.url) + '</p><p class="muted kecil">' + esc(r.deskripsi || '') + '</p><p class="muted kecil">Kategori ' + esc(r.kategori) + ' · oleh ' + esc(r.oleh || '-') + ' · ' + esc(LN.relatif(r.dibuat)) + '</p>' + (/^https:/.test(r.url) ? '<a class="btn-teks" href="' + esc(r.url) + '" target="_blank" rel="noopener">' + ik('external') + ' Cek link</a>' : '');
       else if (tab === 'berita') isi = '<b style="color:var(--ink)">' + esc(r.judul) + '</b><p class="kecil potong3" style="margin:4px 0">' + esc(r.isi) + '</p><p class="muted kecil">oleh ' + esc(r.oleh || '-') + ' · ' + esc(LN.relatif(r.dibuat)) + '</p><button class="btn-teks" data-lihat="Berita" data-id="' + esc(r.id) + '">' + ik('eye') + ' Baca lengkap / ubah</button>';
+      else if (tab === 'donasi') isi = (r.gambar ? '<img src="' + esc(LN.img(r.gambar, 600)) + '" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:8px">' : '') + '<b style="color:var(--ink)">' + esc(r.judul) + '</b><p class="kecil potong3" style="margin:4px 0">' + esc(LN.teksPolos(r.isi || '').slice(0, 300)) + '</p>' +
+        '<p class="muted kecil">Penggalang: <b>' + esc(r.penggalang || '-') + '</b>' + (Number(r.target) ? ' · target ' + LN.rp(r.target) : '') + ' · oleh ' + esc(r.oleh || '-') + ' · ' + esc(LN.relatif(r.dibuat)) + '</p>' +
+        '<p class="kecil" style="white-space:pre-line;margin-top:4px">' + esc(r.rekening || '') + '</p>' + (r.qris ? '<p class="kecil">' + ik('grid') + ' Ada gambar QRIS</p>' : '') +
+        '<button class="btn-teks" data-lihat="Donasi" data-id="' + esc(r.id) + '">' + ik('eye') + ' Baca lengkap / ubah</button>' + (superadmin() ? '' : '<p class="muted kecil" style="margin-top:6px">' + ik('lock') + ' Persetujuan donasi khusus superadmin.</p>');
       else isi = '<b style="color:var(--ink)">' + esc(r.posisi) + '</b> <span class="muted">' + esc(r.perusahaan || '') + '</span><p class="kecil potong3" style="margin:4px 0">' + esc(r.syarat) + '</p><p class="muted kecil">Batas ' + esc(LN.tanggal(r.batas_waktu)) + ' · WA ' + esc(LN.fmtNo(r.wa)) + ' · oleh ' + esc(r.oleh || '-') + '</p>';
       return '<article class="kartu pad">' + isi + '<div class="aksi-baris">' +
         (tab === 'warga' ? '<button class="btn btn-primary btn-kecil" data-warga-status="aktif" data-id="' + esc(r.id) + '">' + ik('check') + ' Verifikasi</button><button class="btn btn-soft btn-kecil" style="color:var(--bad)" data-warga-status="diblokir" data-id="' + esc(r.id) + '">Tolak & blokir</button>'
-          : '<button class="btn btn-primary btn-kecil" data-setuju="' + peta[tab] + '" data-id="' + esc(r.id) + '">' + ik('check') + ' Setujui</button><button class="btn btn-soft btn-kecil" data-tolak="' + peta[tab] + '" data-id="' + esc(r.id) + '">' + ik('x') + ' Tolak</button>') + '</div></article>';
+          : tab === 'donasi' && !superadmin() ? '' : '<button class="btn btn-primary btn-kecil" data-setuju="' + peta[tab] + '" data-id="' + esc(r.id) + '">' + ik('check') + ' Setujui</button><button class="btn btn-soft btn-kecil" data-tolak="' + peta[tab] + '" data-id="' + esc(r.id) + '">' + ik('x') + ' Tolak</button>') + '</div></article>';
     }).join('') + '</div>';
   }
 
@@ -194,7 +209,7 @@
     const rows = await daftar(ent);
     const cfg = FORM[ent];
     const judulBaris = r => r.judul || r.nama || r.posisi || r.isi || '-';
-    const subBaris = r => ent === 'Links' ? r.url : ent === 'Produk' ? LN.rp(r.harga) + ' · ' + (r.lapak_nama || '') : ent === 'Darurat' ? r.nomor : ent === 'Kategori' ? r.jenis + ' · ' + r.kode : ent === 'Pengumuman' ? (r.mulai || '') + ' s.d. ' + (r.selesai || '') : ent === 'Loker' ? 'Batas ' + LN.tanggal(r.batas_waktu) : ent === 'Lapak' ? r.distrik : ent === 'Chat' ? (r.oleh || '') + ' · ruang ' + r.ruang : (r.oleh || '');
+    const subBaris = r => ent === 'Links' ? r.url : ent === 'Produk' ? LN.rp(r.harga) + ' · ' + (r.lapak_nama || '') : ent === 'Darurat' ? r.nomor : ent === 'Kategori' ? r.jenis + ' · ' + r.kode : ent === 'Pengumuman' ? (r.mulai || '') + ' s.d. ' + (r.selesai || '') : ent === 'Loker' ? 'Batas ' + LN.tanggal(r.batas_waktu) : ent === 'Donasi' ? (Number(r.target) ? LN.rp(r.terkumpul || 0) + ' / ' + LN.rp(r.target) + ' · ' : '') + (r.penggalang || '') : ent === 'Lapak' ? r.distrik : ent === 'Chat' ? (r.oleh || '') + ' · ruang ' + r.ruang : (r.oleh || '');
     const statusBaris = r => r.status !== undefined && r.status !== '' ? r.status : (r.aktif ? 'aktif' : 'disembunyikan');
     const q = st.cariIsi.toLowerCase();
     const tampil = rows.filter(r => !q || (judulBaris(r) + ' ' + subBaris(r)).toLowerCase().indexOf(q) >= 0);
@@ -245,7 +260,7 @@
     const rows = await daftar(ent);
     const r = id ? rows.find(x => x.id === id) : null;
     if (id && !r) return UI.toast('Data tidak ditemukan.', 'bad');
-    const bawaan = { aktif: true, status: ent === 'Links' || ent === 'Berita' || ent === 'Loker' ? 'tayang' : undefined, urutan: rows.length * 10 + 10, mulai: LN.wit().tgl };
+    const bawaan = { aktif: true, status: ent === 'Links' || ent === 'Berita' || ent === 'Loker' || ent === 'Donasi' ? 'tayang' : undefined, urutan: rows.length * 10 + 10, mulai: LN.wit().tgl };
     const nilai = k => (r ? r[k] : bawaan[k]);
     const info = r ? '<p class="muted kecil" style="margin-bottom:12px">' + (r.oleh ? 'Dibuat oleh <b>' + esc(r.oleh) + '</b> · ' : '') + 'diubah ' + esc(LN.relatif(r.diubah)) + (r.is_demo ? ' · <span class="lencana warn">data contoh</span>' : '') + (r.klik ? ' · ' + r.klik + ' klik' : '') + '</p>' : '';
     const L = UI.lembar({
@@ -302,14 +317,14 @@
   }
 
   // ───────────────────── TAMPILAN & PENGATURAN ─────────────────────
-  const SUB_TAMPILAN = { menu: ['Menu beranda', 'grid', 'Ubin menu 2 baris: tambah, ubah, ikon, urutan'], navigasi: ['Navigasi bawah', 'home', 'Pilih maks. 5 menu di bawah layar'], identitas: ['Identitas', 'id', 'Nama, tagline, logo, sambutan'], warna: ['Warna', 'palette', 'Warna utama & aksen'], beranda: ['Susunan beranda', 'grid', 'Urutan & saklar tiap bagian'], pesan: ['Pesan WA', 'whatsapp', 'Kalimat pembuka pesanan'], chat: ['Chat & asisten', 'chats', 'Tombol chat, ruang warga, tanya-jawab, AI'], forum: ['Forum', 'chat', 'Berita 24 jam jadi topik diskusi'], legal: ['Halaman legal', 'scale', 'Disclaimer, syarat & ketentuan, privasi'], header: ['Header & tombol chat', 'chats', 'Maks. 2 tombol di header, posisi tombol chat'], popup: ['Popup', 'megaphone', 'Popup promo/info & ajakan pasang aplikasi'] };
+  const SUB_TAMPILAN = { menu: ['Menu beranda', 'grid', 'Ubin menu 2 baris: tambah, ubah, ikon, urutan'], navigasi: ['Navigasi bawah', 'home', 'Pilih maks. 5 menu di bawah layar'], identitas: ['Identitas', 'id', 'Nama, tagline, logo, sambutan'], warna: ['Warna', 'palette', 'Warna utama & aksen'], beranda: ['Susunan beranda', 'grid', 'Urutan & saklar tiap bagian'], pesan: ['Pesan WA', 'whatsapp', 'Kalimat pembuka pesanan'], chat: ['Chat & asisten', 'chats', 'Tombol chat, ruang warga, tanya-jawab, AI'], forum: ['Forum', 'chat', 'Berita 24 jam jadi topik diskusi'], legal: ['Halaman legal', 'scale', 'Disclaimer, syarat & ketentuan, privasi'], donasi: ['Donasi', 'heart', 'Halaman donasi on/off, persetujuan superadmin'], header: ['Header & tombol chat', 'chats', 'Maks. 2 tombol di header, posisi tombol chat'], popup: ['Popup', 'megaphone', 'Popup promo/info & ajakan pasang aplikasi'] };
   const SUB_ATUR = { wilayah: ['Wilayah & lokasi', 'map', 'Batas Kabupaten Nabire, toleransi, distrik'], aturan: ['Batas & laporan', 'shield', 'Batas kiriman per hari, batas laporan'], notifikasi: ['Notifikasi', 'megaphone', 'Email, WA Fonnte, nomor admin'], cache: ['Kecepatan', 'bolt', 'Cache tampilan cepat'], demo: ['Data contoh', 'database', 'Hapus atau muat ulang data contoh'] };
   async function ambilSetelan(paksa) { if (!SETELAN || paksa) { const r = await Api.post('admSetelan'); if (r.ok) SETELAN = r.data; } return SETELAN || {}; }
   async function simpanSetelan(pasangan, btn) {
     UI.sibuk(btn, true);
     const r = await Api.post('admSetel', { pasangan: pasangan });
     UI.sibuk(btn, false);
-    if (UI.hasil(r)) { await ambilSetelan(true); const p = await Api.get({ aksi: 'public' }); if (p.ok) { PUB = p.data; LN.cfg = p.data.cfg; LN.cachePub.simpan(p.data); LN.terapWarna(LN.cfg); } }
+    if (UI.hasil(r)) { await ambilSetelan(true); const p = await Api.get({ aksi: 'public' }); if (p.ok) { PUB = p.data; LN.cfg = LN.pakaiCfg(p.data.cfg); LN.cachePub.simpan(p.data); LN.terapWarna(LN.cfg); } }
     return r.ok;
   }
   function ubin(peta, akar) { return '<div class="ubin">' + Object.keys(peta).map(k => '<a href="#/' + akar + '/' + k + '"><span class="bulat">' + ik(peta[k][1]) + '</span><b>' + esc(peta[k][0]) + '</b><small>' + esc(peta[k][2]) + '</small></a>').join('') + '</div>'; }
@@ -334,7 +349,7 @@
       kumpul = f => ({ warna_primer: f.warna_primer.value, warna_aksen: f.warna_aksen.value });
     } else if (p[1] === 'beranda') {
       let b = []; try { b = JSON.parse(n('bagian_beranda')); } catch (e) { }
-      const NAMA = { cari: 'Kolom pencarian', menu: 'Menu ubin (2 baris)', darurat: 'Nomor darurat', pengumuman: 'Pengumuman', kategori: 'Kartu kategori + direktori', terbaru: 'Terbaru', umkm: 'Produk UMKM bergeser', loker: 'Info loker', ajakan: 'Ajakan daftar' };
+      const NAMA = { cari: 'Kolom pencarian', menu: 'Menu ubin (2 baris)', darurat: 'Nomor darurat', donasi: 'Donasi warga', pengumuman: 'Pengumuman', kategori: 'Kartu kategori + direktori', terbaru: 'Terbaru', umkm: 'Produk UMKM bergeser', loker: 'Info loker', ajakan: 'Ajakan daftar' };
       Object.keys(NAMA).forEach(k => { if (!b.some(x => x.k === k)) b.push({ k: k, on: 0 }); });
       isi = '<p class="muted" style="margin-bottom:12px">Atur urutan dengan tombol panah, dan nyalakan/matikan tiap bagian.</p><div class="kartu" data-bagian>' + b.map((x, i) => '<div class="baris" style="padding:8px 12px;border-bottom:1px solid var(--line)" data-k="' + esc(x.k) + '"><span style="flex:1;font-weight:600;color:var(--ink)">' + esc(NAMA[x.k] || x.k) + '</span>' +
         '<button type="button" class="btn-ikon" data-naik aria-label="Naikkan">' + ik('chevl', '') .replace('class="ik "', 'class="ik" style="transform:rotate(90deg)"') + '</button><button type="button" class="btn-ikon" data-turun aria-label="Turunkan">' + ik('chevr').replace('class="ik "', 'class="ik" style="transform:rotate(90deg)"') + '</button>' +
@@ -348,6 +363,11 @@
         inputField('forum_berita', 'Tampilkan berita terbaru di forum', 'bool', n('forum_berita') === 'on') +
         inputField('forum_berita_jam', 'Berita berapa jam terakhir yang tampil (1–168)', 'number', n('forum_berita_jam'));
       kumpul = f => ({ forum_berita: f.forum_berita.checked ? 'on' : 'off', forum_berita_jam: f.forum_berita_jam.value });
+    } else if (p[1] === 'donasi') {
+      isi = '<p class="muted" style="margin-bottom:12px">Halaman donasi berisi penggalangan dana dari warga (misalnya korban kebakaran). Semua akun bisa mengajukan; <b>tayang setelah disetujui superadmin</b> di Antrean → Donasi. Aplikasi tidak menampung dana: warga mentransfer langsung ke rekening/QRIS penggalang.</p>' +
+        inputField('donasi_aktif', 'Tampilkan halaman & menu Donasi', 'bool', n('donasi_aktif') === 'on') +
+        '<div class="aksi-baris" style="margin:4px 0 12px"><a class="btn btn-soft btn-kecil" href="#/antrean/donasi">' + ik('inbox') + ' Antrean donasi</a><a class="btn btn-soft btn-kecil" href="#/isi/Donasi">' + ik('database') + ' Semua penggalangan</a></div>';
+      kumpul = f => ({ donasi_aktif: f.donasi_aktif.checked ? 'on' : 'off' });
     } else if (p[1] === 'chat') { return halAturChat(v, s, n); }
     else if (p[1] === 'legal') { return halAturLegal(v, s, n); }
     formHalaman(v, isi, kumpul);
@@ -614,7 +634,7 @@
 
   function halMenu(v) {
     const u = Api.user;
-    const item = [['#/laporan', 'flag', 'Laporan warga', (RING && RING.laporan_baru ? RING.laporan_baru + ' baru' : 'Tindak lanjut laporan')], ['#/warga', 'users', 'Warga', 'Verifikasi, peran, blokir'], ['#/antrean', 'inbox', 'Antrean', 'Setujui kiriman'], ['#/isi', 'database', 'Kelola isi', 'Darurat, link, berita, dll.'], ['#/tampilan', 'palette', 'Tampilan', 'Nama, logo, warna, beranda'], ['#/tampilan/chat', 'chats', 'Ruang chat', 'Tambah ruang obrolan, asisten'], ['#/pemasangan', 'download', 'Pemasangan aplikasi', (RING && RING.pasang_total != null ? RING.pasang_total + ' perangkat' : 'Statistik PWA & popup')]]
+    const item = [['#/laporan', 'flag', 'Laporan warga', (RING && RING.laporan_baru ? RING.laporan_baru + ' baru' : 'Tindak lanjut laporan')], ['#/warga', 'users', 'Warga', 'Verifikasi, peran, blokir'], ['#/antrean', 'inbox', 'Antrean', 'Setujui kiriman'], ['#/isi', 'database', 'Kelola isi', 'Darurat, link, berita, dll.'], ['#/tampilan', 'palette', 'Tampilan', 'Nama, logo, warna, beranda'], ['#/tampilan/chat', 'chats', 'Ruang chat', 'Tambah ruang obrolan, asisten'], ['#/tampilan/donasi', 'heart', 'Donasi', 'Saklar on/off, kelola penggalangan'], ['#/pemasangan', 'download', 'Pemasangan aplikasi', (RING && RING.pasang_total != null ? RING.pasang_total + ' perangkat' : 'Statistik PWA & popup')]]
       .concat(superadmin() ? [['#/pengaturan', 'settings', 'Pengaturan', 'Wilayah, notifikasi, data contoh']] : [])
       .concat([[LN.urlSitus, 'eye', 'Lihat situs', 'Buka aplikasi warga'], ['#/keluar', 'logout', 'Keluar', u ? u.email : '']]);
     v.innerHTML = '<div class="kartu pad profil" style="margin-bottom:14px"><span class="avatar besar">' + esc(LN.inisial(u.nama)) + '</span><div style="min-width:0"><b style="color:var(--ink);font-size:17px">' + esc(u.nama) + '</b><p class="muted kecil potong">' + esc(u.email) + '</p><span class="lencana">' + esc(u.peran) + '</span></div></div>' +
@@ -781,7 +801,7 @@
       if (UI.hasil(r, 'Sumber ditambahkan & berita diambil.')) { UI.tutup(); segarkanPub(); segarkan(); }
     };
   }
-  async function segarkanPub() { const p = await Api.get({ aksi: 'public' }); if (p.ok) { PUB = p.data; LN.cfg = p.data.cfg; LN.cachePub.simpan(p.data); } }
+  async function segarkanPub() { const p = await Api.get({ aksi: 'public' }); if (p.ok) { PUB = p.data; LN.cfg = LN.pakaiCfg(p.data.cfg); LN.cachePub.simpan(p.data); } }
 
   // ───────────────────── KLIK ─────────────────────
   async function klik(e) {
