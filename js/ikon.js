@@ -93,6 +93,7 @@
     heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
     quote: '<path d="M3 21c3 0 7-1 7-8V5H3v7h4c0 4-2 6-4 6zM14 21c3 0 7-1 7-8V5h-7v7h4c0 4-2 6-4 6z"/>',
     eraser: '<path d="m7 21-4-4 10-10 8 8-6 6zM12 21h9M5.5 13.5l5 5"/>',
+    arrowr: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     chevd: '<path d="m6 9 6 6 6-6"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
     keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',

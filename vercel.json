@@ -1,0 +1,11 @@
+{
+  "functions": { "api/og.js": { "includeFiles": "js/config.js", "maxDuration": 10 } },
+  "rewrites": [
+    { "source": "/", "has": [{ "type": "header", "key": "user-agent", "value": ".*(bot|Bot|crawl|spider|facebookexternalhit|facebookcatalog|WhatsApp|Telegram|Twitter|Slack|Discord|LinkedIn|Pinterest|Skype|Line/|KAKAOTALK|vkShare|Embedly|redditbot|Applebot|Google|bingbot|Yandex|preview|Preview|meta-externalagent|Viber|Snapchat|Iframely).*" }], "destination": "/api/og?jenis=beranda" },
+    { "source": "/s/:jenis/:id", "destination": "/api/og?jenis=:jenis&id=:id" },
+    { "source": "/s/:jenis", "destination": "/api/og?jenis=:jenis" }
+  ],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

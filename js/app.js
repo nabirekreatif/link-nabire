@@ -71,7 +71,7 @@
       LN.on('masuk', () => { Chat.pantau(); SAYA = null; gambarAkunTop(); render(true); });
       LN.on('keluar', () => { Suka.bersih(); SAYA = null; gambarAkunTop(); render(true); });
       LN.on('user', gambarAkunTop);
-      tombolPasang(); gambarAkunTop(); perbaruiFab(); Chat.pantau();
+      tombolPasang(); gambarAkunTop(); perbaruiFab(); Chat.pantau(); LN.cekOg();
       document.addEventListener('visibilitychange', () => { if (!document.hidden && /^#\/chat/.test(location.hash)) Chat.tarik(true); });
       ['keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { Chat.terakhirAksi = Date.now(); }, { passive: true }));
       // tombol chat mengecil (ikon saja) saat menggulir ke bawah agar tidak menutupi isi
@@ -151,6 +151,7 @@
       case 'direktori': st.katDir = p[1] || ''; html = halDirektori(); break;
       case 'umkm': html = halUmkm(p[1]); break;
       case 'lapak': html = halLapak(p[1]); break;
+      case 'produk': html = I.produk[p[1]] ? halLapak(I.produk[p[1]].lapak_id) : kosong('bag', 'Produk tidak ditemukan', 'Mungkin sudah habis atau disembunyikan penjual.', '<a class="btn btn-soft" href="#/umkm">Lihat produk lain</a>'); break;
       case 'info': st.infoTab = p[1] || 'berita'; html = halInfo(); break;
       case 'forum': html = p[1] ? halTopik(p[1]) : halForum(); break;
       case 'donasi': html = halDonasi(p[1]); break;
@@ -174,7 +175,11 @@
     forum: (p) => { if (p[1]) muatTopik(p[1]); else { Suka.muat(); Suka.tandai(); } },
     akun: () => { if (Api.token && !SAYA) muatSaya(); },
     web: () => { const f = document.getElementById('webFrame'), m = LN.$('.web-muat'); if (f && m) { const t = () => { m.hidden = true; }; f.addEventListener('load', t); setTimeout(t, 8000); } },
-    info: () => { if (st.infoTab === 'berita') setTimeout(() => S.set('beritaLihat', Date.now()), 1500); },
+    info: (p) => {
+      if (st.infoTab === 'berita') setTimeout(() => S.set('beritaLihat', Date.now()), 1500);
+      if (p[2]) setTimeout(() => { if (p[1] === 'pengumuman') bukaPengumuman(p[2]); else if (p[1] === 'loker') bukaLoker(p[2]); else if (p[1] === 'berita') bukaBerita(p[2]); }, 120);
+    },
+    produk: (p) => { if (I.produk[p[1]]) setTimeout(() => bukaProduk(p[1]), 120); },
     chat: (p) => {
       if (p[1] === 'r') {
         Chat._sudahGulir = false; if (Chat.pesan.length && Chat.ruang === p[2]) Chat.gambarPesan(); Chat.tarik(true);
@@ -348,6 +353,27 @@
       '<b class="potong2">' + esc(p.judul) + '</b><span class="umum-cuplik ' + (ringkas ? 'potong2' : 'potong3') + '">' + esc(LN.teksPolos(p.isi)) + '</span>' +
       (ringkas ? '' : '<span class="umum-baca">Baca selengkapnya' + ik('chevr') + '</span>') + '</span></button>';
   }
+  /** Kartu pengumuman beranda: pita warna per jenis + ikon besar (atau foto), judul, cuplikan, tanggal. */
+  function kartuUmumBeranda(p, i) {
+    const tgl = LN.wit(p.mulai || p.dibuat), sisa = p.selesai ? LN.sisaHari(p.selesai) : null;
+    return '<button class="umum-b' + (p.gambar ? ' berfoto' : '') + '" data-jenis="' + esc(p.jenis) + '" data-act="pengumuman" data-id="' + esc(p.id) + '" style="--i:' + (i || 0) + '">' +
+      '<span class="ub-kepala">' + (p.gambar ? LN.imgTag(p.gambar, '', 640, 'ub-foto') : '<span class="ub-pola" aria-hidden="true">' + ik(IKON_UMUM[p.jenis] || 'megaphone') + '</span>') +
+      '<span class="ub-label">' + ik(IKON_UMUM[p.jenis] || 'megaphone') + esc(NAMA_UMUM[p.jenis] || 'Umum') + '</span>' +
+      '<span class="ub-tgl"><b>' + esc(tgl.tgl.slice(8, 10)) + '</b>' + esc(['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][Number(tgl.tgl.slice(5, 7)) - 1] || '') + '</span></span>' +
+      '<span class="ub-badan"><b class="potong2">' + esc(p.judul) + '</b><span class="ub-cuplik potong2">' + esc(LN.teksPolos(p.isi)) + '</span>' +
+      '<span class="ub-kaki"><span class="ub-baca">Baca' + ik('arrowr') + '</span>' + (sisa != null && sisa >= 0 ? '<span class="ub-sisa">' + ik('clock') + (sisa === 0 ? 'Berakhir hari ini' : 's.d. ' + esc(LN.tanggal(p.selesai))) + '</span>' : '') + '</span></span></button>';
+  }
+  /** Kartu donasi beranda: foto + judul di atas foto, bilah kemajuan berpersen, penggalang, tombol ajakan. */
+  function kartuDonasiBeranda(x) {
+    const t = Number(x.target) || 0, k = Number(x.terkumpul) || 0, pct = t ? Math.min(100, Math.round(k / t * 100)) : 0;
+    const sisa = LN.sisaHari(x.batas_waktu);
+    return '<a class="donasi-b" href="#/donasi/' + esc(x.id) + '"><span class="db-foto">' + (x.gambar ? LN.imgTag(x.gambar, x.judul, 720) : '<span class="ph-berita" data-warna="merah">' + ik('heart') + '</span>') +
+      '<span class="db-lapis"></span>' + (sisa != null && sisa >= 0 ? '<span class="db-sisa' + (sisa <= 3 ? ' genting' : '') + '">' + ik('clock') + (sisa === 0 ? 'Hari terakhir' : sisa + ' hari lagi') + '</span>' : '') +
+      '<b class="db-judul potong2">' + esc(x.judul) + '</b></span>' +
+      '<span class="db-badan">' + (t ? '<span class="db-angka"><span><small>Terkumpul</small><b>' + LN.rp(k) + '</b></span><span class="db-pct">' + pct + '%</span></span><span class="dn-bar"><i style="width:' + pct + '%"></i></span><small class="muted">dari target ' + LN.rp(t) + '</small>'
+        : (k ? '<span class="db-angka"><span><small>Terkumpul</small><b>' + LN.rp(k) + '</b></span></span>' : '<span class="muted kecil potong2">' + esc(x.ringkas || '') + '</span>')) +
+      '<span class="db-kaki"><span class="db-oleh">' + avatar(x.oleh || { nama: x.penggalang }, 'kecil') + '<span class="potong">' + esc(x.penggalang || (x.oleh && x.oleh.nama) || 'Warga') + '</span></span><span class="db-ajak">' + ik('heart') + 'Bantu</span></span></span></a>';
+  }
   function bukaPengumuman(id) {
     const p = D.pengumuman.find(x => x.id === id); if (!p) return UI.toast('Pengumuman sudah berakhir.', 'bad');
     UI.lembar({
@@ -374,8 +400,8 @@
     const sapa = '<section class="sapa"><span class="sapa-tgl">' + ik('calendar') + esc(LN.tanggal(LN.wit().tgl)) + ' · WIT</span><h1>' + (u ? salam + ', ' + esc(u.nama.split(' ')[0]) + '!' : salam + '!') + '</h1><p>' + esc(LN.cfg.sambutan || '') + '</p>' +
       (bagian.some(b => b.k === 'cari' && b.on) ? '<a class="cari" href="#/cari" style="display:block">' + ik('search') + '<input readonly tabindex="-1" placeholder="Cari kontak, grup WA, produk, loker…" aria-label="Cari"></a>' : '') + '</section>';
     const BAG = {
-      darurat: () => D.darurat.length ? '<section class="bagian">' + kepala('phone', 'Nomor darurat', D.darurat.length > 4 ? '#/direktori/darurat' : '', 'Semua nomor') + '<div class="darurat">' + D.darurat.slice(0, 4).map(tombolDarurat).join('') + '</div><button class="btn btn-garis btn-blok bagi-darurat" data-act="bagiDarurat">' + ik('share') + ' Bagikan semua nomor darurat (gambar)</button></section>' : '',
-      pengumuman: () => D.pengumuman.length ? '<section class="bagian">' + kepala('megaphone', 'Pengumuman', '#/info/pengumuman') + '<div class="geser">' + D.pengumuman.map(p => kartuUmum(p, true)).join('') + '</div></section>' : '',
+      darurat: () => D.darurat.length ? '<section class="bagian">' + kepala('phone', 'Nomor darurat', D.darurat.length > 4 ? '#/direktori/darurat' : '', 'Semua nomor') + '<div class="darurat">' + D.darurat.slice(0, 4).map(tombolDarurat).join('') + '</div></section>' : '',
+      pengumuman: () => D.pengumuman.length ? '<section class="bagian">' + kepala('megaphone', 'Pengumuman', '#/info/pengumuman') + '<div class="geser geser-umum">' + D.pengumuman.map((p, i) => kartuUmumBeranda(p, i)).join('') + '</div></section>' : '',
       kategori: () => {
         const ada = {}; D.links.forEach(l => { ada[l.kategori] = (ada[l.kategori] || 0) + 1; });
         const daftar = Object.keys(I.kat).filter(k => ada[k]);
@@ -388,7 +414,7 @@
           }).join('') + '</div><div class="daftar dua" style="margin-top:12px">' + isi.map(itemLink).join('') + '</div>' +
           ((k0 === 'semua' ? D.links.length : ada[k0]) > 6 ? '<a class="btn btn-soft btn-blok" style="margin-top:10px" href="#/direktori/' + (k0 === 'semua' ? '' : esc(k0)) + '">Lihat semua (' + (k0 === 'semua' ? D.links.length : ada[k0]) + ')</a>' : '') + '</section>';
       },
-      donasi: () => { const x = (D.donasi || []).filter(d => d.status !== 'selesai'); return donasiAktif() && x.length ? '<section class="bagian">' + kepala('heart', 'Donasi warga', '#/donasi', 'Semua') + '<div class="geser">' + x.slice(0, 8).map(d => kartuDonasi(d, true)).join('') + '</div></section>' : ''; },
+      donasi: () => { const x = (D.donasi || []).filter(d => d.status !== 'selesai'); return donasiAktif() && x.length ? '<section class="bagian bagian-donasi"><div class="bagian-kepala"><h2 class="bagian-judul">' + ik('heart') + 'Donasi warga</h2><a class="lihat" href="#/donasi">Semua' + ik('chevr') + '</a></div><p class="bagian-sub">Ulurkan tangan untuk sesama warga Nabire</p><div class="geser">' + x.slice(0, 8).map(kartuDonasiBeranda).join('') + '<button class="donasi-ajak geser-item" data-act="galangDonasi">' + ik('plus') + '<b>Galang donasi</b><small>Ada warga yang butuh bantuan? Ajukan di sini.</small></button></div></section>' : ''; },
       menu: () => {
         const m = LN.Menu.daftar(LN.cfg).filter(x => x.on);
         if (donasiAktif() && !LN.Menu.daftar(LN.cfg).some(x => x.id === 'm-donasi' || x.tujuan === '#/donasi')) m.splice(Math.min(1, m.length), 0, { id: 'm-donasi', nama: 'Donasi', ikon: 'heart', warna: 'merah', jenis: 'halaman', tujuan: '#/donasi', on: 1 });
@@ -813,7 +839,7 @@
         '<div class="loker-info"><span>' + ik('map') + esc(k.tempat || 'Nabire') + '</span>' + (k.gaji ? '<span>' + ik('tag') + esc(k.gaji) + '</span>' : '') + '<span>' + ik('calendar') + 'Batas ' + esc(LN.tanggal(k.batas_waktu)) + '</span></div>' +
         '<h3 class="sub-judul">Syarat & keterangan</h3><div class="artikel">' + (LN.htmlAman(k.syarat) || '<p>-</p>') + '</div>' +
         '<div class="banner warn" style="margin-top:14px">' + ik('alert') + '<span>Hati-hati penipuan: lowongan resmi tidak meminta biaya pendaftaran.</span></div>' +
-        '<button class="btn-teks" style="color:var(--muted);margin-top:8px" data-act="lapor" data-jenis="loker" data-id="' + esc(id) + '">' + ik('flag') + ' Laporkan loker ini</button>',
+        '<button class="btn-teks" style="color:var(--muted);margin-top:8px" data-act="lapor" data-jenis="loker" data-id="' + esc(id) + '">' + ik('flag') + ' Laporkan loker ini</button><button class="btn-teks" style="margin-top:8px" data-act="bagikanLoker" data-id="' + esc(id) + '">' + ik('share') + ' Bagikan</button>',
       kaki: '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + esc(LN.waUrl(k.wa, 'Halo, saya ingin melamar posisi ' + k.posisi + (k.perusahaan ? ' di ' + k.perusahaan : '') + ' yang saya lihat di ' + (LN.cfg.nama_app || 'Link Nabire') + '.')) + '">' + ik('whatsapp') + ' Lamar via WA</a>'
     });
   }
@@ -1283,7 +1309,7 @@
   }
   // ───────────────────── DONASI ─────────────────────
   const donasiAktif = () => LN.cfg.donasi_aktif === 'on';
-  const LINK_APP = () => location.origin + location.pathname.replace(/index\.html$/, '');
+  const LINK_APP = () => LN.linkApp();
   function rekeningDaftar(t) { return String(t || '').split('\n').map(b => b.split('|').map(x => x.trim())).filter(k => k[0] && k[1]); }
   function progresDonasi(x, besar) {
     const t = Number(x.target) || 0, k = Number(x.terkumpul) || 0;
@@ -1338,7 +1364,7 @@
   }
   function bagiDonasi(id) {
     const x = (D.donasi || []).find(d => d.id === id); if (!x) return;
-    LN.bagikan({ title: x.judul, text: x.judul + ' — mari bantu lewat ' + (LN.cfg.nama_app || 'Link Nabire') + ':', url: LINK_APP() + '#/donasi/' + x.id });
+    LN.bagikan({ title: x.judul, text: x.judul + ' — mari bantu lewat ' + (LN.cfg.nama_app || 'Link Nabire') + ':', url: LN.linkBagi('donasi', x.id, '#/donasi/' + x.id) });
   }
   function formDonasi() {
     if (!butuhLengkap()) return;
@@ -1419,7 +1445,7 @@
     berita: el => bukaBerita(el.dataset.id),
     loker: el => bukaLoker(el.dataset.id),
     pengumuman: el => bukaPengumuman(el.dataset.id),
-    bagikanUmum: el => { const p = D.pengumuman.find(x => x.id === el.dataset.id); if (p) LN.bagikan({ title: p.judul, text: p.judul + '\n\n' + LN.teksPolos(p.isi).slice(0, 300), url: location.href.split('#')[0] + '#/info/pengumuman' }); },
+    bagikanUmum: el => { const p = D.pengumuman.find(x => x.id === el.dataset.id); if (p) LN.bagikan({ title: p.judul, text: p.judul + '\n\n' + LN.teksPolos(p.isi).slice(0, 300), url: LN.linkBagi('pengumuman', p.id, '#/info/pengumuman/' + p.id) }); },
     tambahKeranjang: el => { Keranjang.tambah(el.dataset.id); UI.toast('Masuk keranjang.', 'ok'); },
     menuLink: el => {
       const l = D.links.find(x => x.id === el.dataset.id); if (!l) return;
@@ -1431,10 +1457,11 @@
         '<p class="catatan-aman">' + ik('shield') + '<span>Info publik kiriman warga/admin. Pastikan kebenarannya sebelum bertransaksi. <a href="#/legal/disclaimer" data-legal="disclaimer">Disclaimer</a></span></p>' });
     },
     bagikanLink: el => { const l = D.links.find(x => x.id === el.dataset.id); if (l) LN.bagikan({ title: l.judul, text: l.judul + ' — dari ' + (LN.cfg.nama_app || 'Link Nabire'), url: l.url.replace(/^tel:/, '') }); },
-    bagikanProduk: el => { const p = I.produk[el.dataset.id]; if (p) LN.bagikan({ title: p.nama, text: p.nama + ' ' + LN.rp(p.harga) + ' di ' + (LN.cfg.nama_app || 'Link Nabire'), url: location.href.split('#')[0] + '#/lapak/' + p.lapak_id }); },
-    bagikanLapak: el => { const l = I.lapak[el.dataset.id]; if (l) LN.bagikan({ title: l.nama, text: l.nama + ' di ' + (LN.cfg.nama_app || 'Link Nabire'), url: location.href }); },
-    bagikanBerita: el => { const b = D.berita.find(x => x.id === el.dataset.id); if (b) LN.bagikan({ title: b.judul, text: b.judul, url: location.href.split('#')[0] + '#/info' }); },
-    bagikanTopik: el => LN.bagikan({ title: 'Forum Warga', url: LINK_APP() + (el && el.dataset && el.dataset.id ? '#/forum/' + el.dataset.id : '#/forum') }),
+    bagikanProduk: el => { const p = I.produk[el.dataset.id]; if (p) LN.bagikan({ title: p.nama, text: p.nama + ' ' + LN.rp(p.harga) + ' di ' + (LN.cfg.nama_app || 'Link Nabire'), url: LN.linkBagi('produk', p.id, '#/produk/' + p.id) }); },
+    bagikanLapak: el => { const l = I.lapak[el.dataset.id]; if (l) LN.bagikan({ title: l.nama, text: l.nama + ' di ' + (LN.cfg.nama_app || 'Link Nabire'), url: LN.linkBagi('lapak', l.id, '#/lapak/' + l.id) }); },
+    bagikanLoker: el => { const k = D.loker.find(x => x.id === el.dataset.id); if (k) LN.bagikan({ title: 'Lowongan: ' + k.posisi, text: 'Lowongan ' + k.posisi + (k.perusahaan ? ' di ' + k.perusahaan : ''), url: LN.linkBagi('loker', k.id, '#/info/loker/' + k.id) }); },
+    bagikanBerita: el => { const b = D.berita.find(x => x.id === el.dataset.id); if (b) LN.bagikan({ title: b.judul, text: b.judul, url: LN.linkBagi('berita', b.id, '#/info/berita/' + b.id) }); },
+    bagikanTopik: el => { const id = el && el.dataset && el.dataset.id; const t = id && D.topik.find(x => x.id === id); LN.bagikan({ title: t ? (t.judul || 'Forum Warga') : 'Forum Warga', url: id ? LN.linkBagi('forum', id, '#/forum/' + id) : LN.linkBagi('forum', '', '#/forum') }); },
     lapor: el => lapor(el.dataset.jenis, el.dataset.id),
     menuKomentar: el => {
       const milik = el.dataset.milik === '1';

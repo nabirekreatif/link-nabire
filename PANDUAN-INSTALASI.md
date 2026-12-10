@@ -205,6 +205,35 @@ Mengganti `Kode.gs` saja **belum cukup**: Web App tetap menjalankan versi lama s
 
 Sejak versi 1.4.1 dasbor otomatis memeriksa versi server dan menampilkan langkah di atas bila server tertinggal.
 
+## Memperbarui ke versi 1.6 (dari 1.5)
+
+Yang baru: **pratinjau tautan dinamis (Open Graph)** — setiap produk, lapak, donasi, berita, pengumuman, loker,
+postingan forum, dan halaman utama punya gambar, judul, dan deskripsi sendiri saat dibagikan, termasuk alamat
+domain saja (mis. `link-sonab.vercel.app`). Tampilan pengumuman & donasi di beranda diperbarui, dan tombol "Bagikan
+semua nomor darurat" kini hanya ada di halaman Darurat.
+
+1. **Apps Script:** ganti `Kode.gs` & `DataContoh.gs` → Simpan → jalankan `setupAppEnvironment` →
+   **Terapkan → Kelola deployment → ✏️ Edit → Versi baru → Terapkan.**
+2. **GitHub/Vercel:** ganti semua berkas frontend dengan isi ZIP. **Pastikan folder `api/` dan berkas `vercel.json`
+   ikut terunggah** (keduanya ada di akar ZIP, sejajar dengan `index.html`). Lalu `git add .` → `git commit -m "v1.6"` → `git push`.
+3. Tunggu Vercel selesai (status *Ready*). Cek: buka `https://domain-anda/s/umkm` di browser → harus langsung pindah
+   ke halaman UMKM. Buka `https://domain-anda/api/og?cek=1` → harus tampil `{"ok":true,"og":true}`.
+4. **Blogger:** isi `VERSI = 1.6.0` di gadget PENGATURAN TEMA.
+
+### Cara kerja pratinjau tautan
+- Tombol **Bagikan** di aplikasi (produk, lapak, donasi, berita, pengumuman, loker, forum) otomatis membuat tautan
+  pendek `https://domain-anda/s/produk/<id>`. Robot WhatsApp/Facebook/Telegram/X/Google membaca judul, deskripsi,
+  harga (untuk produk), dan foto isi tersebut; orang yang mengetuk tautan langsung masuk ke halaman di aplikasi.
+- Alamat domain saja (`https://domain-anda/`) memakai pengaturan **Dasbor → Tampilan → Pratinjau tautan**: judul,
+  deskripsi, dan gambar 1200×630. Tombol **Buat gambar otomatis** membuat gambar dari logo, nama, dan warna aplikasi.
+- Isi yang dihapus/disembunyikan tidak dibocorkan: tautannya menampilkan pratinjau beranda.
+- **Hanya berjalan di Vercel** (butuh fungsi server `api/og.js`). Di GitHub Pages atau Blogger, tautan bagikan tetap
+  berupa tautan biasa ke aplikasi dengan pratinjau bawaan.
+- WhatsApp dan Facebook menyimpan pratinjau lama beberapa jam sampai beberapa hari. Untuk memperbarui pratinjau di
+  Facebook, tempel tautan di [Sharing Debugger](https://developers.facebook.com/tools/debug/) → **Scrape Again**.
+- (Opsional) Di Vercel → Project → Settings → Environment Variables, isi `LN_GAS_URL` dengan URL `/exec` bila ingin
+  fungsi pratinjau memakai URL lain dari `js/config.js`.
+
 ## Memperbarui ke versi 1.5 (dari 1.4)
 
 Yang baru: **halaman Donasi** (bisa dinyalakan/dimatikan), tombol **Bagikan nomor darurat** sebagai gambar,

@@ -317,7 +317,7 @@
   }
 
   // ───────────────────── TAMPILAN & PENGATURAN ─────────────────────
-  const SUB_TAMPILAN = { menu: ['Menu beranda', 'grid', 'Ubin menu 2 baris: tambah, ubah, ikon, urutan'], navigasi: ['Navigasi bawah', 'home', 'Pilih maks. 5 menu di bawah layar'], identitas: ['Identitas', 'id', 'Nama, tagline, logo, sambutan'], warna: ['Warna', 'palette', 'Warna utama & aksen'], beranda: ['Susunan beranda', 'grid', 'Urutan & saklar tiap bagian'], pesan: ['Pesan WA', 'whatsapp', 'Kalimat pembuka pesanan'], chat: ['Chat & asisten', 'chats', 'Tombol chat, ruang warga, tanya-jawab, AI'], forum: ['Forum', 'chat', 'Berita 24 jam jadi topik diskusi'], legal: ['Halaman legal', 'scale', 'Disclaimer, syarat & ketentuan, privasi'], donasi: ['Donasi', 'heart', 'Halaman donasi on/off, persetujuan superadmin'], header: ['Header & tombol chat', 'chats', 'Maks. 2 tombol di header, posisi tombol chat'], popup: ['Popup', 'megaphone', 'Popup promo/info & ajakan pasang aplikasi'] };
+  const SUB_TAMPILAN = { menu: ['Menu beranda', 'grid', 'Ubin menu 2 baris: tambah, ubah, ikon, urutan'], navigasi: ['Navigasi bawah', 'home', 'Pilih maks. 5 menu di bawah layar'], identitas: ['Identitas', 'id', 'Nama, tagline, logo, sambutan'], warna: ['Warna', 'palette', 'Warna utama & aksen'], beranda: ['Susunan beranda', 'grid', 'Urutan & saklar tiap bagian'], pesan: ['Pesan WA', 'whatsapp', 'Kalimat pembuka pesanan'], chat: ['Chat & asisten', 'chats', 'Tombol chat, ruang warga, tanya-jawab, AI'], forum: ['Forum', 'chat', 'Berita 24 jam jadi topik diskusi'], legal: ['Halaman legal', 'scale', 'Disclaimer, syarat & ketentuan, privasi'], donasi: ['Donasi', 'heart', 'Halaman donasi on/off, persetujuan superadmin'], tautan: ['Pratinjau tautan', 'share', 'Gambar, judul & deskripsi saat link dibagikan'], header: ['Header & tombol chat', 'chats', 'Maks. 2 tombol di header, posisi tombol chat'], popup: ['Popup', 'megaphone', 'Popup promo/info & ajakan pasang aplikasi'] };
   const SUB_ATUR = { wilayah: ['Wilayah & lokasi', 'map', 'Batas Kabupaten Nabire, toleransi, distrik'], aturan: ['Batas & laporan', 'shield', 'Batas kiriman per hari, batas laporan'], notifikasi: ['Notifikasi', 'megaphone', 'Email, WA Fonnte, nomor admin'], cache: ['Kecepatan', 'bolt', 'Cache tampilan cepat'], demo: ['Data contoh', 'database', 'Hapus atau muat ulang data contoh'] };
   async function ambilSetelan(paksa) { if (!SETELAN || paksa) { const r = await Api.post('admSetelan'); if (r.ok) SETELAN = r.data; } return SETELAN || {}; }
   async function simpanSetelan(pasangan, btn) {
@@ -368,6 +368,15 @@
         inputField('donasi_aktif', 'Tampilkan halaman & menu Donasi', 'bool', n('donasi_aktif') === 'on') +
         '<div class="aksi-baris" style="margin:4px 0 12px"><a class="btn btn-soft btn-kecil" href="#/antrean/donasi">' + ik('inbox') + ' Antrean donasi</a><a class="btn btn-soft btn-kecil" href="#/isi/Donasi">' + ik('database') + ' Semua penggalangan</a></div>';
       kumpul = f => ({ donasi_aktif: f.donasi_aktif.checked ? 'on' : 'off' });
+    } else if (p[1] === 'tautan') {
+      isi = '<p class="muted" style="margin-bottom:12px">Tampilan kartu saat alamat aplikasi dibagikan ke WhatsApp, Facebook, Telegram, atau X. Produk, lapak, donasi, berita, loker, dan postingan forum otomatis memakai foto & judulnya sendiri.</p>' +
+        '<div class="og-pratinjau" data-og-pratinjau><span class="og-gbr"></span><span class="og-teks"><small></small><b></b><span></span></span></div>' +
+        inputField('og_judul', 'Judul (kosong = nama + slogan aplikasi)', 'text', n('og_judul')) +
+        inputField('og_deskripsi', 'Deskripsi (maks. ±160 huruf)', 'area', n('og_deskripsi')) +
+        inputField('og_gambar', 'Gambar pratinjau (1200×630, mendatar)', 'imgLebar', n('og_gambar')) +
+        '<button type="button" class="btn btn-soft btn-blok" data-og-buat style="margin:-4px 0 14px">' + ik('sparkle') + ' Buat gambar otomatis</button>' +
+        '<div class="banner" style="margin-bottom:12px">' + ik('help') + '<span>Pratinjau dinamis aktif bila aplikasi di-hosting di <b>Vercel</b> (berkas <code>api/og.js</code> + <code>vercel.json</code> ikut terunggah). WhatsApp & Facebook menyimpan pratinjau lama beberapa jam; uji ulang lewat <a href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener">Sharing Debugger</a>.</span></div>';
+      kumpul = f => ({ og_judul: f.og_judul.value.trim(), og_deskripsi: f.og_deskripsi.value.trim(), og_gambar: f.og_gambar.value });
     } else if (p[1] === 'chat') { return halAturChat(v, s, n); }
     else if (p[1] === 'legal') { return halAturLegal(v, s, n); }
     formHalaman(v, isi, kumpul);
@@ -378,11 +387,58 @@
       LN.$$('[data-preset]', v).forEach(b => b.onclick = () => { const [a, c] = b.dataset.preset.split(','); f.warna_primer.value = a; f.warna_aksen.value = c; terap(); });
       void pr;
     }
+    if (p[1] === 'tautan') pasangPratinjauTautan(v);
     if (p[1] === 'beranda') v.querySelector('[data-bagian]').addEventListener('click', e => {
       const baris = e.target.closest('[data-k]'); if (!baris) return;
       if (e.target.closest('[data-naik]') && baris.previousElementSibling) baris.parentNode.insertBefore(baris, baris.previousElementSibling);
       if (e.target.closest('[data-turun]') && baris.nextElementSibling) baris.parentNode.insertBefore(baris.nextElementSibling, baris);
     });
+  }
+  // ---- Pratinjau tautan (Open Graph) ----
+  function pasangPratinjauTautan(v) {
+    const f = v.querySelector('form'), pr = v.querySelector('[data-og-pratinjau]');
+    const segar = () => {
+      const nama = LN.cfg.nama_app || 'Link Nabire', g = f.og_gambar.value;
+      pr.querySelector('.og-gbr').innerHTML = '<img alt="" src="' + esc(g ? LN.img(g, 800) : LN.base + 'assets/og.jpg') + '">';
+      pr.querySelector('small').textContent = location.host || 'link-nabire.vercel.app';
+      pr.querySelector('b').textContent = f.og_judul.value.trim() || nama + (LN.cfg.tagline ? ' — ' + LN.cfg.tagline : '');
+      pr.querySelector('.og-teks > span').textContent = f.og_deskripsi.value.trim() || LN.cfg.tagline || '';
+    };
+    f.addEventListener('input', segar); f.addEventListener('change', segar);
+    new MutationObserver(segar).observe(v.querySelector('[data-img="og_gambar"]'), { childList: true, subtree: true });
+    segar();
+    v.querySelector('[data-og-buat]').onclick = async (e) => {
+      const b = e.currentTarget; UI.sibuk(b, true);
+      try {
+        const blob = await gambarOgOtomatis();
+        const url = await LN.unggahFoto(new File([blob], 'pratinjau-tautan.jpg', { type: 'image/jpeg' }));
+        f.og_gambar.value = url;
+        const slot = v.querySelector('[data-img="og_gambar"]'); slot.innerHTML = LN.imgTag(url, '', 800) + '<button type="button" class="hapus-foto" aria-label="Hapus foto">' + ik('x') + '</button>';
+        slot.querySelector('.hapus-foto').onclick = () => { f.og_gambar.value = ''; slot.innerHTML = ik('image') + '<small>Pilih foto</small>'; segar(); };
+        segar(); UI.toast('Gambar dibuat. Tekan Simpan untuk memakainya.');
+      } catch (x) { UI.toast((x && x.message) || 'Gagal membuat gambar.', 'bad'); }
+      UI.sibuk(b, false);
+    };
+  }
+  /** Gambar 1200×630 dari warna utama, logo, nama, dan slogan aplikasi. */
+  async function gambarOgOtomatis() {
+    const cfg = LN.cfg, W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'), huruf = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    const pr = /^#[0-9a-f]{6}$/i.test(cfg.warna_primer || '') ? cfg.warna_primer : '#19628B';
+    try { await document.fonts.ready; } catch (e) { }
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, pr); g.addColorStop(1, '#0A2738'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.arc(1080, 60, 300, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.arc(820, 700, 220, 0, 7); c.fill();
+    const muat = (src, silang) => new Promise(ok => { const im = new Image(); if (silang) im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; setTimeout(() => ok(null), 6000); });
+    const logo = (cfg.logo && await muat(LN.img(cfg.logo, 256), true)) || await muat(LN.base + 'assets/logo.png');
+    const kotak = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+    c.fillStyle = '#fff'; kotak(80, 70, 112, 112, 30); c.fill(); if (logo) c.drawImage(logo, 94, 84, 84, 84);
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '800 28px ' + huruf; c.fillText('KABUPATEN NABIRE', 216, 138);
+    const bungkus = (t, maks, n) => { const k = String(t).split(/\s+/), out = []; let b = ''; k.forEach(w => { const x = b ? b + ' ' + w : w; if (c.measureText(x).width > maks && b) { out.push(b); b = w; } else b = x; }); if (b) out.push(b); return out.slice(0, n); };
+    c.fillStyle = '#fff'; c.font = '800 76px ' + huruf; bungkus(cfg.nama_app || 'Link Nabire', 1020, 2).forEach((t, i) => c.fillText(t, 80, 300 + i * 84));
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '500 32px ' + huruf; bungkus(cfg.tagline || '', 1000, 2).forEach((t, i) => c.fillText(t, 80, 390 + i * 42));
+    let x = 80; c.font = '700 24px ' + huruf;
+    ['Darurat', 'Berita', 'Loker', 'UMKM', 'Forum', 'Donasi'].forEach((t, i) => { const w = c.measureText(t).width + 44; c.fillStyle = i ? 'rgba(255,255,255,.16)' : '#EF4444'; kotak(x, 500, w, 52, 26); c.fill(); c.fillStyle = '#fff'; c.fillText(t, x + 22, 535); x += w + 14; });
+    return await new Promise((ok, gagal) => { try { cv.toBlob(b => b ? ok(b) : gagal(new Error('Logo tidak bisa dipakai di gambar (CORS). Unggah gambar sendiri.')), 'image/jpeg', .88); } catch (e) { gagal(new Error('Logo tidak bisa dipakai di gambar. Unggah gambar sendiri.')); } });
   }
   // ---- Chat & asisten ----
   function halAturChat(v, s, n) {

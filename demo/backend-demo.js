@@ -102,6 +102,9 @@ const SETELAN = {
   nama_app: { v: 'Link Nabire', publik: true, ket: 'Nama aplikasi' },
   tagline: { v: 'Info, kontak penting & UMKM warga Nabire', publik: true, ket: 'Kalimat di bawah nama' },
   logo: { v: '', publik: true, ket: 'URL logo (kosong = logo bawaan)' },
+  og_gambar: { v: '', publik: true, ket: 'Gambar pratinjau tautan (1200×630) saat alamat aplikasi dibagikan' },
+  og_judul: { v: '', publik: true, ket: 'Judul pratinjau tautan beranda (kosong = nama + slogan)' },
+  og_deskripsi: { v: 'Direktori kontak penting, berita lokal, loker, UMKM, forum, dan donasi warga Kabupaten Nabire dalam satu aplikasi.', publik: true, ket: 'Deskripsi pratinjau tautan beranda' },
   warna_primer: { v: '#19628B', publik: true, ket: 'Warna utama (biru tua logo)' },
   warna_aksen: { v: '#41A1C7', publik: true, ket: 'Warna aksen (biru muda logo)' },
   sambutan: { v: 'Semua info penting Nabire dalam satu aplikasi.', publik: true, ket: 'Teks sambutan beranda' },
@@ -169,11 +172,79 @@ function doGet(e) {
     if (aksi === 'public') return json_({ ok: true, data: dataPublik_() });
     if (aksi === 'topik') return json_(topikDetail_(p.id));
     if (aksi === 'chat') return json_(chatDaftar_(p.ruang));
+    if (aksi === 'og') return json_(ogData_(p.jenis, p.id));
     return json_({ ok: false, pesan: 'Aksi tidak dikenal.' });
   } catch (err) {
     Logger.log('doGet: ' + (err && err.stack || err));
     return json_({ ok: false, pesan: 'Terjadi masalah di server: ' + pesanGalat_(err) });
   }
+}
+
+/**
+ * Data pratinjau tautan (Open Graph) untuk satu halaman/isi — dipakai fungsi /api/og di Vercel
+ * supaya tiap produk, lapak, donasi, berita, dll. punya judul, deskripsi, dan gambar sendiri saat dibagikan.
+ * Hanya isi yang tayang/aktif; tidak pernah mengirim data pribadi (email, WA warga).
+ */
+function ogData_(jenis, id) {
+  jenis = String(jenis || 'beranda').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20);
+  id = String(id || '').slice(0, 80);
+  const kunci = 'og_' + ver_() + '_' + jenis + '_' + id.replace(/[^\w-]/g, '');
+  const ada = cacheAmbil_(kunci); if (ada) return ada;
+  const nama = setelan_('nama_app') || APP_NAME, tag = setelan_('tagline') || '';
+  const situs = { nama: nama, tagline: tag, logo: setelan_('logo') || '', gambar: setelan_('og_gambar') || '', warna: setelan_('warna_primer') || '' };
+  const potong = function (t, n) { t = teksPolos_(String(t || ''), 2000).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
+  const rp = function (n) { return 'Rp ' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  const cari = function (sheet, fn) { return semua_(sheet).filter(fn)[0] || null; };
+  let o = null;
+  const HAL = {
+    umkm: ['Pasar UMKM ' + nama, 'Belanja produk UMKM warga Nabire: makanan, kerajinan, jasa, dan lainnya. Pesan langsung ke penjual lewat WhatsApp.'],
+    forum: ['Forum Warga ' + nama, 'Ruang diskusi warga Nabire: info jalan, tanya warga, dan bahas berita terkini.'],
+    donasi: ['Donasi Warga ' + nama, 'Bantu sesama warga Nabire yang sedang membutuhkan. Setiap penggalangan diperiksa admin sebelum tayang.'],
+    info: ['Berita & Info Nabire — ' + nama, 'Berita lokal terkini, pengumuman, dan lowongan kerja di Kabupaten Nabire.'],
+    darurat: ['Nomor Darurat Nabire — ' + nama, 'Polisi, ambulans, pemadam kebakaran, SAR, dan rumah sakit di Nabire. Tekan untuk langsung menelepon.'],
+    direktori: ['Direktori Kontak Nabire — ' + nama, 'Kontak penting, grup WhatsApp, kurir, kesehatan, pemerintahan, dan transportasi di Nabire.'],
+    chat: ['Chat Warga ' + nama, 'Ngobrol dengan sesama warga Nabire dan tanya asisten aplikasi.']
+  };
+  if (jenis === 'produk') {
+    const x = cari('Produk', function (r) { return r.id === id && r.status === 'tayang'; });
+    if (x) {
+      const l = cari('Lapak', function (r) { return r.id === x.lapak_id && r.status === 'aktif'; });
+      if (l) o = { tipe: 'product', judul: x.nama + ' — ' + rp(x.harga), deskripsi: potong((x.deskripsi ? x.deskripsi + ' · ' : '') + 'Dijual oleh ' + l.nama + (l.distrik ? ', ' + l.distrik : '') + '. Pesan lewat WhatsApp di ' + nama + '.', 200),
+        gambar: x.foto1 || x.foto2 || l.logo || '', harga: Number(x.harga) || 0, penjual: l.nama, kategori: x.kategori || '', hash: '#/produk/' + x.id };
+    }
+  } else if (jenis === 'lapak') {
+    const l = cari('Lapak', function (r) { return r.id === id && r.status === 'aktif'; });
+    if (l) {
+      const pr = semua_('Produk').filter(function (r) { return r.lapak_id === l.id && r.status === 'tayang'; });
+      o = { tipe: 'website', judul: l.nama + ' — Lapak UMKM ' + (l.distrik || 'Nabire'), deskripsi: potong((l.deskripsi || 'Lapak UMKM warga Nabire') + ' · ' + pr.length + ' produk. Pesan langsung lewat WhatsApp.', 200),
+        gambar: l.logo || (pr[0] && pr[0].foto1) || '', hash: '#/lapak/' + l.id };
+    }
+  } else if (jenis === 'donasi') {
+    const x = cari('Donasi', function (r) { return r.id === id && (r.status === 'tayang' || r.status === 'selesai'); });
+    if (x && setelan_('donasi_aktif') === 'on') {
+      const t = Number(x.target) || 0, k = Number(x.terkumpul) || 0;
+      o = { tipe: 'article', judul: 'Donasi: ' + x.judul, deskripsi: potong((t ? 'Terkumpul ' + rp(k) + ' dari ' + rp(t) + '. ' : '') + (x.ringkas || x.isi), 200), gambar: x.gambar || '', hash: '#/donasi/' + x.id, terbit: x.dibuat };
+    }
+  } else if (jenis === 'forum' && id) {
+    const x = cari('Topik', function (r) { return r.id === id && r.status === 'tayang'; });
+    if (x) o = { tipe: 'article', judul: x.judul || potong(x.isi, 80), deskripsi: potong(x.isi || 'Diskusi di Forum Warga ' + nama, 200), gambar: x.gambar || '', hash: '#/forum/' + x.id, terbit: x.dibuat };
+  } else if (jenis === 'berita') {
+    const x = cari('Berita', function (r) { return r.id === id && r.status === 'tayang'; });
+    if (x) o = { tipe: 'article', judul: x.judul, deskripsi: potong(x.ringkas || x.isi, 200), gambar: x.gambar || '', hash: '#/info/berita/' + x.id, terbit: x.dibuat };
+  } else if (jenis === 'pengumuman') {
+    const x = cari('Pengumuman', function (r) { return r.id === id && r.aktif && r.aktif !== 'FALSE'; });
+    if (x) o = { tipe: 'article', judul: 'Pengumuman: ' + x.judul, deskripsi: potong(x.isi, 200), gambar: x.gambar || '', hash: '#/info/pengumuman/' + x.id, terbit: x.mulai || x.dibuat };
+  } else if (jenis === 'loker') {
+    const x = cari('Loker', function (r) { return r.id === id && r.status === 'tayang'; });
+    if (x) o = { tipe: 'article', judul: 'Lowongan: ' + x.posisi + (x.perusahaan ? ' — ' + x.perusahaan : ''), deskripsi: potong((x.tempat ? x.tempat + '. ' : '') + (x.gaji ? 'Gaji ' + x.gaji + '. ' : '') + x.syarat, 200), gambar: x.gambar || '', hash: '#/info/loker/' + x.id, terbit: x.dibuat };
+  } else if (HAL[jenis]) {
+    o = { tipe: 'website', judul: HAL[jenis][0], deskripsi: HAL[jenis][1], gambar: '', hash: '#/' + (jenis === 'darurat' ? 'direktori/darurat' : jenis) };
+  }
+  if (!o) o = { tipe: 'website', judul: setelan_('og_judul') || (nama + (tag ? ' — ' + tag : '')), deskripsi: setelan_('og_deskripsi') || tag, gambar: '', hash: '#/', beranda: true, ditemukan: jenis === 'beranda' };
+  else o.ditemukan = true;
+  const hasil = { ok: true, data: Object.assign(o, { situs: situs }) };
+  cacheSimpan_(kunci, hasil, 600);
+  return hasil;
 }
 
 /** POST untuk semua yang butuh login. Body JSON dikirim sebagai text/plain (tanpa preflight CORS). */
@@ -190,7 +261,7 @@ function doPost(e) {
 }
 
 const VERSI_SKEMA = '1.5';
-const VERSI_APP = '1.5.0';   // dibaca frontend: bila lebih lama dari frontend, dasbor meminta deploy versi baru
+const VERSI_APP = '1.6.0';   // dibaca frontend: bila lebih lama dari frontend, dasbor meminta deploy versi baru
 const WILAYAH_LAMA = '[[134.55,-3.05],[134.85,-2.93],[135.15,-3.05],[135.40,-3.20],[135.62,-3.15],[135.85,-2.98],[136.10,-2.90],[136.35,-3.10],[136.40,-3.45],[136.15,-3.80],[135.70,-3.98],[135.20,-3.92],[134.80,-3.70],[134.52,-3.40]]';
 /** Pesan galat singkat untuk layar (membantu menemukan penyebab tanpa membuka log). */
 function pesanGalat_(err) { return String(err && err.message || err || 'tidak diketahui').replace(/\s+/g, ' ').slice(0, 220); }
