@@ -37,7 +37,7 @@ const FOTO_PREFIX_BAWAAN = 'https://lh3.googleusercontent.com/d/';
 
 // Kolom tiap sheet. Sheet isi otomatis mendapat kolom dibuat, diubah, is_demo di akhir.
 const SKEMA = {
-  Users: ['id', 'email', 'nama', 'foto', 'wa', 'distrik', 'kelurahan', 'peran', 'status', 'lolos', 'cara_lolos', 'lat', 'lng', 'login_terakhir', 'punya_sandi', 'setuju_pada'],
+  Users: ['id', 'email', 'nama', 'foto', 'wa', 'distrik', 'kelurahan', 'peran', 'status', 'lolos', 'cara_lolos', 'lat', 'lng', 'login_terakhir', 'punya_sandi', 'setuju_pada', 'lencana'],
   Kategori: ['id', 'kode', 'nama', 'ikon', 'jenis', 'urutan', 'aktif'],
   Links: ['id', 'judul', 'deskripsi', 'url', 'kategori', 'pemilik', 'status', 'alasan', 'terverifikasi', 'perlu_cek', 'klik'],
   Darurat: ['id', 'nama', 'nomor', 'ikon', 'keterangan', 'urutan', 'aktif'],
@@ -46,6 +46,11 @@ const SKEMA = {
   Berita: ['id', 'judul', 'ringkas', 'isi', 'gambar', 'sumber_url', 'penulis', 'status', 'alasan', 'tayang_pada'],
   Loker: ['id', 'posisi', 'perusahaan', 'tempat', 'syarat', 'gaji', 'batas_waktu', 'wa', 'penulis', 'status', 'alasan', 'gambar'],
   Pengumuman: ['id', 'judul', 'isi', 'jenis', 'mulai', 'selesai', 'aktif', 'gambar'],
+  Apresiasi: ['id', 'ent', 'ref_id', 'jenis', 'penulis'],
+  Cerita: ['id', 'penulis', 'jenis', 'gambar', 'teks', 'warna', 'status'],
+  StatIsi: ['id', 'ent', 'ref_id', 'dilihat', 'dibagikan'],
+  Notif: ['id', 'untuk', 'jenis', 'judul', 'isi', 'tautan', 'kunci', 'jumlah', 'dibaca'],
+  Ikuti: ['id', 'pengikut', 'jenis', 'ref_id'],
   Donasi: ['id', 'judul', 'ringkas', 'isi', 'gambar', 'penggalang', 'target', 'terkumpul', 'batas_waktu', 'rekening', 'qris', 'wa', 'penulis', 'status', 'alasan'],
   Topik: ['id', 'judul', 'isi', 'kategori', 'penulis', 'jml_komentar', 'terakhir', 'status', 'rss_id', 'link', 'gambar', 'sumber', 'jml_suka'],
   Suka: ['id', 'jenis', 'ref_id', 'penulis'],
@@ -61,7 +66,7 @@ const SKEMA = {
   BeritaRSS: ['id', 'sumber_id', 'judul', 'link', 'terbit', 'gambar', 'ringkas', 'kategori', 'kunci_link', 'kunci_judul', 'dibuat']
 };
 const SHEET_TANPA_UMUM = ['Pengaturan', 'Statistik', 'Log', 'Sandi', 'BeritaRSS'];
-const KOLOM_BOOL = ['lolos', 'aktif', 'terverifikasi', 'perlu_cek', 'is_demo', 'punya_sandi'];
+const KOLOM_BOOL = ['lolos', 'aktif', 'terverifikasi', 'perlu_cek', 'is_demo', 'punya_sandi', 'dibaca'];
 const KOLOM_TEKS = ['wa', 'nomor', 'harga_teks', 'jam_buka', 'jam_tutup', 'kode', 'tanggal', 'ruang'];
 
 // Menu ubin beranda bawaan (bisa diubah di dasbor > Tampilan > Menu beranda).
@@ -112,6 +117,10 @@ const SETELAN = {
   wilayah: { v: '[[134.55,-2.80],[134.75,-2.62],[135.05,-2.50],[135.55,-2.46],[136.05,-2.46],[136.26,-2.58],[136.26,-3.45],[136.20,-3.80],[135.95,-3.94],[135.25,-3.94],[134.80,-3.80],[134.55,-3.50]]', publik: true, ket: 'Batas wilayah Kabupaten Nabire [[lng,lat],...]: 2°28′–3°56′ LS, 134°33′–136°15′ BT, mencakup 15 distrik' },
   toleransi_km: { v: '5', publik: true, ket: 'Toleransi jarak di luar batas (km)' },
   lolos_hari: { v: '30', publik: true, ket: 'Lama hasil cek lokasi disimpan di HP (hari)' },
+  akses_wilayah: { v: 'layanan', publik: true, ket: 'layanan = halaman umum terbuka, layanan khusus butuh akun warga terverifikasi lokasi; semua = seluruh aplikasi dicek lokasi; off = tanpa batasan' },
+  cerita_aktif: { v: 'on', publik: true, ket: 'Fitur cerita (story) 24 jam di Chat & Forum' },
+  cerita_tempat: { v: '["chat","forum"]', publik: true, ket: 'Halaman yang menampilkan cerita (JSON)' },
+  khusus_warga: { v: '["direktori","darurat","pengumuman","donasi","chat"]', publik: true, ket: 'Layanan khusus warga Nabire (JSON)' },
   distrik: { v: '["Nabire","Nabire Barat","Teluk Kimi","Teluk Umar","Uwapa","Wanggar","Siriwo","Yaur","Napan","Makimi","Wapoga","Yaro","Kepulauan Moora","Dipa","Menou"]', publik: true, ket: 'Daftar distrik (JSON)' },
   wa_admin: { v: '6281514144442', publik: true, ket: 'Nomor WA admin (format 62...)' },
   cache_segar_detik: { v: '120', publik: true, ket: 'Kunjungan ulang di bawah ini tampil tanpa splash (detik)' },
@@ -157,7 +166,7 @@ const SETELAN = {
   legal_syarat: { v: '', publik: true, ket: 'Isi halaman Syarat & Ketentuan (HTML). Kosong = teks bawaan' },
   legal_privasi: { v: '', publik: true, ket: 'Isi halaman Kebijakan Privasi (HTML). Kosong = teks bawaan' }
 };
-const SETELAN_SUPERADMIN = ['wilayah', 'toleransi_km', 'lolos_hari', 'distrik', 'laporan_batas', 'batas_produk_hari', 'batas_topik_hari', 'batas_komentar_hari', 'notif_email', 'notif_wa', 'cache_segar_detik', 'wa_admin', 'bot_ai', 'legal_versi'];
+const SETELAN_SUPERADMIN = ['akses_wilayah', 'khusus_warga', 'wilayah', 'toleransi_km', 'lolos_hari', 'distrik', 'laporan_batas', 'batas_produk_hari', 'batas_topik_hari', 'batas_komentar_hari', 'notif_email', 'notif_wa', 'cache_segar_detik', 'wa_admin', 'bot_ai', 'legal_versi'];
 
 // ───────────────────────── PINTU MASUK ─────────────────────────
 
@@ -173,6 +182,7 @@ function doGet(e) {
     if (aksi === 'topik') return json_(topikDetail_(p.id));
     if (aksi === 'chat') return json_(chatDaftar_(p.ruang));
     if (aksi === 'og') return json_(ogData_(p.jenis, p.id));
+    if (aksi === 'profilWarga') return json_(profilWarga_(p.id));
     return json_({ ok: false, pesan: 'Aksi tidak dikenal.' });
   } catch (err) {
     Logger.log('doGet: ' + (err && err.stack || err));
@@ -260,8 +270,8 @@ function doPost(e) {
   }
 }
 
-const VERSI_SKEMA = '1.5';
-const VERSI_APP = '1.6.0';   // dibaca frontend: bila lebih lama dari frontend, dasbor meminta deploy versi baru
+const VERSI_SKEMA = '1.8';
+const VERSI_APP = '1.8.0';   // dibaca frontend: bila lebih lama dari frontend, dasbor meminta deploy versi baru
 const WILAYAH_LAMA = '[[134.55,-3.05],[134.85,-2.93],[135.15,-3.05],[135.40,-3.20],[135.62,-3.15],[135.85,-2.98],[136.10,-2.90],[136.35,-3.10],[136.40,-3.45],[136.15,-3.80],[135.70,-3.98],[135.20,-3.92],[134.80,-3.70],[134.52,-3.40]]';
 /** Pesan galat singkat untuk layar (membantu menemukan penyebab tanpa membuka log). */
 function pesanGalat_(err) { return String(err && err.message || err || 'tidak diketahui').replace(/\s+/g, ' ').slice(0, 220); }
@@ -304,6 +314,17 @@ const AKSI = {
   komentarBuat: { min: 1, tulis: 'penuh', fn: aksiKomentarBuat_ },
   suka: { min: 1, tulis: 'penuh', fn: aksiSuka_ },
   sukaSaya: { min: 1, fn: aksiSukaSaya_ },
+  wargaData: { min: 1, fn: aksiWargaData_ },
+  verifLokasi: { min: 1, fn: aksiVerifLokasi_ },
+  chatBaca: { min: 1, fn: function (d, u) { return bolehKhusus_(u) ? chatDaftar_(d.ruang, true) : gagal_('Layanan khusus warga Nabire yang sudah terverifikasi.', 'WILAYAH'); } },
+  apresiasi: { min: 1, fn: aksiApresiasi_ },
+  apresiasiSaya: { min: 1, fn: aksiApresiasiSaya_ },
+  kontribusiSaya: { min: 1, fn: aksiKontribusiSaya_ },
+  notifSaya: { min: 1, fn: aksiNotifSaya_ },
+  notifBaca: { min: 1, fn: aksiNotifBaca_ },
+  ikuti: { min: 1, fn: aksiIkuti_ },
+  ikutiSaya: { min: 1, fn: aksiIkutiSaya_ },
+  ceritaBuat: { min: 1, tulis: 'penuh', fn: aksiCeritaBuat_ },
   admPasang: { min: 3, fn: aksiAdmPasang_ },
   chatKirim: { min: 1, tulis: 'penuh', fn: aksiChatKirim_ },
   setujuSyarat: { min: 1, fn: aksiSetujuSyarat_ },
@@ -327,6 +348,10 @@ function proses_(b) {
   if (aksi === 'login') return aksiLogin_(b);
   if (aksi === 'loginSandi') return aksiLoginSandi_(b);
   if (aksi === 'klik') return aksiKlik_(b);
+  if (aksi === 'lihat') return aksiLihat_(b);
+  if (aksi === 'lokasiCek') return aksiLokasiCek_(b);
+  if (aksi === 'wargaTamu') return tokenWilayahSah_(b.tw) ? aksiWargaData_({}, { peran: 'admin' }) : gagal_('Cek lokasi dulu untuk membuka layanan khusus warga Nabire.', 'WILAYAH');
+  if (aksi === 'chatTamu') return tokenWilayahSah_(b.tw) ? chatDaftar_(b.ruang, true) : gagal_('Cek lokasi dulu.', 'WILAYAH');
   if (aksi === 'botTanya') return aksiBotTanya_(b);
   if (aksi === 'pasang') return aksiPasang_(b);
   if (aksi === 'popupStat') return aksiPopupStat_(b);
@@ -464,13 +489,13 @@ function jarakKeTepiKm_(lat, lng, poli) {
 
 // ───────────────────────── DATA PUBLIK ─────────────────────────
 
-function dataPublik_() {
-  const kunci = 'pub_' + ver_();
+function dataPublik_(penuh) {
+  const kunci = (penuh ? 'pubpenuh_' : 'pub_') + ver_();
   const hit = cacheAmbil_(kunci);
   if (hit) return hit;
   const kini = new Date(), hariIni = tgl_(kini);
-  const peta = petaUser_();
-  const orang = function (email) { const u = peta[email]; return u ? { nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3 } : { nama: 'Warga', foto: '', distrik: '' }; };
+  const peta = petaUser_(), lv = lencanaPeta_();
+  const orang = function (email) { const u = peta[email]; return u ? { uid: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, lv: (lv[email] || {}).lv || 0 } : { nama: 'Warga', foto: '', distrik: '' }; };
   const urut = function (a, b) { return (Number(a.urutan) || 0) - (Number(b.urutan) || 0); };
   const terbaru = function (a, b) { return String(b.dibuat).localeCompare(String(a.dibuat)); };
 
@@ -500,10 +525,11 @@ function dataPublik_() {
     berita: semua_('Berita').filter(function (r) { return r.status === 'tayang'; })
       .sort(function (a, b) { return String(b.tayang_pada || b.dibuat).localeCompare(String(a.tayang_pada || a.dibuat)); }).slice(0, 60)
       .map(function (r) { return { id: r.id, judul: r.judul, ringkas: r.ringkas, isi: r.isi, gambar: r.gambar, sumber_url: r.sumber_url, penulis: orang(r.penulis), tayang_pada: r.tayang_pada || r.dibuat }; }),
+    cerita: ceritaPublik_(orang),
     donasi: setelan_('donasi_aktif') === 'on' ? semua_('Donasi').filter(function (r) { return r.status === 'tayang' || r.status === 'selesai'; }).sort(terbaru)
       .map(function (r) { const o = pilih_(['id', 'judul', 'ringkas', 'isi', 'gambar', 'penggalang', 'target', 'terkumpul', 'batas_waktu', 'rekening', 'qris', 'wa', 'status', 'dibuat'])(r); o.oleh = orang(r.penulis); return o; }) : [],
     loker: semua_('Loker').filter(function (r) { return r.status === 'tayang' && (!r.batas_waktu || String(r.batas_waktu).slice(0, 10) >= hariIni); }).sort(terbaru)
-      .map(function (r) { return { id: r.id, posisi: r.posisi, perusahaan: r.perusahaan, tempat: r.tempat, syarat: r.syarat, gaji: r.gaji, batas_waktu: r.batas_waktu, wa: r.wa, gambar: r.gambar, dibuat: r.dibuat }; }),
+      .map(function (r) { return { id: r.id, posisi: r.posisi, perusahaan: r.perusahaan, tempat: r.tempat, syarat: r.syarat, gaji: r.gaji, batas_waktu: r.batas_waktu, wa: r.wa, gambar: r.gambar, dibuat: r.dibuat, oleh: orang(r.penulis) }; }),
     topik: topikPublik_(orang, sumberAktif),
     sumber: sumberAktif.map(pilih_(['id', 'nama', 'situs', 'kategori', 'ikon'])),
     rss: semua_('BeritaRSS').filter(function (r) { return idSumber[r.sumber_id]; })
@@ -511,6 +537,25 @@ function dataPublik_() {
       .map(function (r) { const g = gambarBesar_(r.gambar); return { id: r.id, sumber_id: r.sumber_id, judul: r.judul, link: r.link, terbit: r.terbit, gambar: g, gambar_asli: g !== r.gambar ? r.gambar : '', ringkas: r.ringkas, kategori: r.kategori }; }),
     rss_diperbarui: prop_('RSS_TERAKHIR') || ''
   };
+  // statistik nyata (dilihat/dibagikan/apresiasi) & jumlah pengikut lapak
+  const st = statPeta_(), ikut = pengikutPeta_();
+  ['links:L', 'berita:B', 'loker:K', 'donasi:D', 'pengumuman:U', 'produk:P', 'lapak:A', 'cerita:C'].forEach(function (x) {
+    const k = x.split(':'); out[k[0]].forEach(function (r) { const v = st[k[1] + ':' + r.id]; if (v) r.st = v; });
+  });
+  const pemilikLapak = {}; semua_('Lapak').forEach(function (x) { pemilikLapak[x.id] = x.pemilik; });
+  out.lapak.forEach(function (l) { l.pengikut = ikut['lapak:' + l.id] || 0; const o = orang(pemilikLapak[l.id]); if (o.uid) l.oleh = o; });
+  // tautan kontributor untuk direktori (nama + lencana)
+  const pemilikLink = {}; semua_('Links').forEach(function (r) { pemilikLink[r.id] = r.pemilik; });
+  out.links.forEach(function (r) { const o = orang(pemilikLink[r.id]); if (o.uid) r.oleh = o; });
+  // Platform berbasis wilayah: data layanan khusus warga tidak dikirim ke publik.
+  out.kunci = {};
+  if (!penuh && setelan_('akses_wilayah') === 'layanan') {
+    if (khusus_('direktori')) { out.kunci.direktori = out.links.length; out.links = []; }
+    if (khusus_('darurat')) { out.kunci.darurat = out.darurat.length; out.darurat = out.darurat.filter(function (d) { return /^\d{3}$/.test(String(d.nomor).replace(/\D/g, '')); }); }
+    if (khusus_('pengumuman')) { out.kunci.pengumuman = out.pengumuman.length; out.pengumuman = []; }
+    if (khusus_('donasi')) { out.kunci.donasi = out.donasi.length; out.donasi = []; }
+    if (khusus_('cerita')) { out.kunci.cerita = out.cerita.length; out.cerita = []; }
+  }
   cacheSimpan_(kunci, out, 900);
   return out;
 }
@@ -684,6 +729,7 @@ function aksiProdukSimpan_(d, u) {
   if (!lama) { r.klik = 0; r.dibuat = new Date(); r.is_demo = false; }
   denganKunci_(function () { simpanBaris_('Produk', r); pastikanKategori_('produk', r.kategori); });
   bump_();
+  if (!lama && status === 'tayang') kabariPengikut_('lapak', lapak.id, lapak.nama + ' menambah produk baru', r.nama + ' — Rp ' + harga.toLocaleString('id-ID'), '#/produk/' + r.id, u.email);
   return ok_({ id: r.id }, lama ? 'Produk diperbarui.' : 'Produk tayang!');
 }
 
@@ -789,7 +835,7 @@ function aksiLokerKirim_(d, u) {
 
 /** Hapus kiriman sendiri: link, berita, loker, topik, komentar. */
 function aksiKirimanHapus_(d, u) {
-  const peta = { link: ['Links', 'pemilik'], berita: ['Berita', 'penulis'], loker: ['Loker', 'penulis'], donasi: ['Donasi', 'penulis'], topik: ['Topik', 'penulis'], komentar: ['Komentar', 'penulis'], chat: ['Chat', 'penulis'] };
+  const peta = { cerita: ['Cerita', 'penulis'], link: ['Links', 'pemilik'], berita: ['Berita', 'penulis'], loker: ['Loker', 'penulis'], donasi: ['Donasi', 'penulis'], topik: ['Topik', 'penulis'], komentar: ['Komentar', 'penulis'], chat: ['Chat', 'penulis'] };
   const p = peta[d.jenis];
   if (!p) return gagal_('Jenis tidak dikenal.');
   const r = cariId_(p[0], d.id);
@@ -848,7 +894,7 @@ function hitungKomentar_(topikId) {
   simpanBaris_('Topik', { id: topikId, jml_komentar: kom.length, terakhir: kom.length ? kom[kom.length - 1].dibuat : '' });
 }
 
-const JENIS_LAPOR = { donasi: 'Donasi', link: 'Links', produk: 'Produk', lapak: 'Lapak', topik: 'Topik', komentar: 'Komentar', berita: 'Berita', loker: 'Loker', chat: 'Chat' };
+const JENIS_LAPOR = { cerita: 'Cerita', donasi: 'Donasi', link: 'Links', produk: 'Produk', lapak: 'Lapak', topik: 'Topik', komentar: 'Komentar', berita: 'Berita', loker: 'Loker', chat: 'Chat' };
 function aksiLapor_(d, u) {
   const sheet = JENIS_LAPOR[d.jenis];
   if (!sheet) return gagal_('Jenis laporan tidak dikenal.');
@@ -900,6 +946,7 @@ function statTambah_(kolom, n) {
 
 /** Memindahkan hitungan klik & kunjungan ke Sheets. Dipanggil pemicu tiap jam dan saat dasbor dibuka. */
 function simpanStatistik() {
+  try { simpanStatIsi_(); } catch (e) { Logger.log(e); }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return;
   try {
@@ -938,6 +985,7 @@ const ENT = {
   Lapak: { kolom: { nama: 's80', deskripsi: 's500', logo: 'url', wa: 'wa', distrik: 's60', alamat: 's160', jam_buka: 'jam', jam_tutup: 'jam', status: 's15' } },
   Produk: { kolom: { nama: 's100', harga: 'n', kategori: 's40', deskripsi: 's800', foto1: 'url', foto2: 'url', foto3: 'url', label: 's15', status: 's15' } },
   Berita: { kolom: { judul: 's140', ringkas: 's220', isi: 's8000', gambar: 'url', sumber_url: 'url', status: 's15' }, milik: 'penulis', bawaan: { status: 'tayang' } },
+  Cerita: { kolom: { teks: 's300', gambar: 'url', status: 's15' }, milik: 'penulis', bawaan: { status: 'tayang' } },
   Donasi: { kolom: { judul: 's140', ringkas: 's240', isi: 'html20000', gambar: 'url', penggalang: 's100', target: 'n', terkumpul: 'n', batas_waktu: 'd', rekening: 's600', qris: 'url', wa: 'wa', status: 's15' }, milik: 'penulis', bawaan: { status: 'tayang' } },
   Loker: { kolom: { posisi: 's100', perusahaan: 's100', tempat: 's120', syarat: 'html4000', gambar: 'url', gaji: 's60', batas_waktu: 'd', wa: 'wa', status: 's15' }, milik: 'penulis', bawaan: { status: 'tayang' } },
   Topik: { kolom: { judul: 's120', isi: 's3000', kategori: 's40', status: 's15' } },
@@ -1078,6 +1126,12 @@ function admStatus_(d, u) {
   catat_(u.email, 'admStatus', ent + ' ' + r.id + ' -> ' + d.status);
   const pemilik = r.pemilik || r.penulis;
   const judul = r.judul || r.posisi || r.nama || 'kiriman Anda';
+  if (pemilik && (d.status === 'tayang' || d.status === 'ditolak') && r.status === 'menunggu' && ENT_KODE[ent]) {
+    const tautan = tautanIsi_(ent, r.id);
+    notif_(pemilik, d.status === 'tayang' ? 'verifikasi' : 'ditolak', d.status === 'tayang' ? 'Kontribusi Anda terverifikasi ✓' : 'Kontribusi Anda belum bisa ditayangkan',
+      '"' + judul + '" ' + (d.status === 'tayang' ? 'sudah diperiksa admin dan kini bisa dilihat warga. Terima kasih!' : (ubah.alasan ? 'Alasan: ' + ubah.alasan : 'Silakan periksa kembali isinya.')), d.status === 'tayang' ? tautan : '#/kontribusi');
+    if (d.status === 'tayang') { cekLencana_(pemilik); kabariPengikut_('warga', (cariUser_(pemilik) || {}).id, 'Info baru dari ' + ((cariUser_(pemilik) || {}).nama || 'warga') , '"' + judul + '"', tautan, pemilik); }
+  }
   if (pemilik && (d.status === 'tayang' || d.status === 'ditolak') && r.status === 'menunggu') {
     kirimEmail_(pemilik, d.status === 'tayang' ? 'Kiriman Anda sudah tayang' : 'Kiriman Anda belum bisa ditayangkan',
       'Halo,\n\n"' + judul + '" ' + (d.status === 'tayang' ? 'sudah disetujui dan tayang di ' + APP_NAME + '.' : 'belum bisa ditayangkan.' + (ubah.alasan ? '\nAlasan: ' + ubah.alasan : '')) + '\n\nSalam,\nAdmin ' + APP_NAME);
@@ -1156,6 +1210,8 @@ function admSetel_(d, u) {
     if ((k === 'warna_primer' || k === 'warna_aksen') && !/^#[0-9a-fA-F]{6}$/.test(v)) { salah.push(k); return; }
     if (k === 'logo') v = url_(v);
     if (k === 'header_tombol') { const h = bersihHeader_(JSON.parse(v), pasangan.menu_items ? JSON.parse(pasangan.menu_items) : jsonAman_(setelan_('menu_items'), [])); if (h === null) { salah.push('tombol header (maks. 2)'); return; } v = JSON.stringify(h); }
+    if (k === 'khusus_warga') { let x; try { x = JSON.parse(v); } catch (e) { x = null; } if (!Array.isArray(x)) { salah.push('menu terkunci'); return; } v = JSON.stringify(x.map(String).filter(function (t) { return /^(menu:)?[\w-]{1,40}$/.test(t); }).slice(0, 40)); }
+    if (k === 'cerita_tempat') { let x; try { x = JSON.parse(v); } catch (e) { x = []; } v = JSON.stringify((Array.isArray(x) ? x : []).filter(function (t) { return t === 'chat' || t === 'forum'; })); }
     if (k === 'popup_items') { const pp = bersihPopup_(JSON.parse(v)); if (pp === null) { salah.push('popup (maks. 10, judul wajib)'); return; } v = JSON.stringify(pp); }
     if (k === 'chat_posisi' && ['kiri', 'kanan', 'tidak'].indexOf(v) < 0) { salah.push('posisi chat'); return; }
     if (k === 'popup_pasang_frek' && ['sesi', 'hari', 'minggu', 'sekali'].indexOf(v) < 0) { salah.push('frekuensi popup'); return; }
@@ -1540,7 +1596,7 @@ function resetSuperadmin() {
 
 function hapusDataContoh_() {
   denganKunci_(function () {
-    ['Links', 'Darurat', 'Lapak', 'Produk', 'Berita', 'Loker', 'Donasi', 'Pengumuman', 'Topik', 'Komentar', 'Chat', 'Laporan', 'Users', 'Kategori'].forEach(function (n) {
+    ['Links', 'Darurat', 'Lapak', 'Produk', 'Berita', 'Loker', 'Donasi', 'Pengumuman', 'Topik', 'Komentar', 'Chat', 'Laporan', 'Apresiasi', 'StatIsi', 'Notif', 'Ikuti', 'Cerita', 'Users', 'Kategori'].forEach(function (n) {
       const sh = sheet_(n);
       const v = sh.getDataRange().getValues();
       const iD = v[0].indexOf('is_demo');
@@ -1978,8 +2034,9 @@ function bersihRuang_(arr) {
 }
 function ruangChat_() { return bersihRuang_(jsonAman_(setelan_('chat_ruang'), [])) || [{ id: 'umum', nama: 'Obrolan Umum', ket: '' }]; }
 /** GET publik: pesan terakhir satu ruang, atau ringkasan semua ruang bila ruang kosong. */
-function chatDaftar_(ruang) {
+function chatDaftar_(ruang, sudahCek) {
   if (setelan_('chat_aktif') !== 'on' || setelan_('chat_warga') !== 'on') return ok_({ mati: true, pesan: [], ruang: {} });
+  if (!sudahCek && khusus_('chat')) return ok_({ kunci: true, pesan: [], ruang: {} });
   const ver = prop_('CHAT_VER') || '1';
   const kunci = 'chat_' + ver + '_' + String(ruang || '_semua').replace(/[^\w]/g, '').slice(0, 20);
   const hit = cacheAmbil_(kunci);
@@ -2244,6 +2301,317 @@ function aksiSukaSaya_(d, u) {
   return ok_({ topik: semua_('Suka').filter(function (r) { return r.jenis === 'topik' && r.penulis === u.email; }).slice(-1000).map(function (r) { return r.ref_id; }) });
 }
 
+
+// ═════════════════════════ v1.7: WILAYAH, KONTRIBUSI, APRESIASI, NOTIFIKASI, IKUTI ═════════════════════════
+const ENT_KODE = { Links: 'L', Berita: 'B', Loker: 'K', Donasi: 'D', Pengumuman: 'U', Produk: 'P', Lapak: 'A', Topik: 'T', Cerita: 'C' };
+const KODE_ENT = { L: 'Links', B: 'Berita', K: 'Loker', D: 'Donasi', U: 'Pengumuman', P: 'Produk', A: 'Lapak', T: 'Topik', C: 'Cerita' };
+/** Jenis isi yang dihitung sebagai kontribusi informasi warga (kolom pemilik). */
+const KONTRIBUSI = [['Links', 'pemilik', 'judul'], ['Berita', 'penulis', 'judul'], ['Loker', 'penulis', 'posisi'], ['Donasi', 'penulis', 'judul']];
+const LENCANA = [
+  { lv: 1, nama: 'Kontributor Pemula', tayang: 1, apresiasi: 0, dilihat: 0 },
+  { lv: 2, nama: 'Kontributor Aktif', tayang: 5, apresiasi: 0, dilihat: 0 },
+  { lv: 3, nama: 'Kontributor Peduli', tayang: 15, apresiasi: 30, dilihat: 0 },
+  { lv: 4, nama: 'Pahlawan Informasi Nabire', tayang: 40, apresiasi: 150, dilihat: 2000 }
+];
+const MILESTONE_LIHAT = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+
+function khusus_(k) {
+  if (setelan_('akses_wilayah') !== 'layanan') return false;
+  return jsonAman_(setelan_('khusus_warga'), []).indexOf(k) >= 0;
+}
+/** Warga boleh membuka layanan khusus: akun terverifikasi lokasi/admin, atau admin. */
+function bolehKhusus_(u) { return !!u && ((PERINGKAT[u.peran] || 0) >= 3 || (u.lolos && u.status === 'aktif')); }
+
+function aksiWargaData_(d, u) {
+  if (!bolehKhusus_(u)) return gagal_('Layanan ini khusus warga Nabire yang sudah terverifikasi lokasi.', 'WILAYAH');
+  const kunci = 'warga_' + ver_();
+  const hit = cacheAmbil_(kunci); if (hit) return ok_(hit);
+  const asli = dataPublikPenuh_();
+  const out = { ver: ver_(), links: asli.links, darurat: asli.darurat, pengumuman: asli.pengumuman, donasi: asli.donasi, cerita: asli.cerita };
+  cacheSimpan_(kunci, out, 900);
+  return ok_(out);
+}
+/** Data publik tanpa penyaringan wilayah (hanya untuk wargaData). */
+function dataPublikPenuh_() { return dataPublik_(true); }
+
+function aksiVerifLokasi_(d, u) {
+  const lat = Number(d.lat), lng = Number(d.lng), akurasi = Number(d.akurasi) || 0;
+  if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return gagal_('Lokasi tidak terbaca.');
+  if (akurasi > 5000) return gagal_('Lokasi kurang akurat (±' + Math.round(akurasi / 1000) + ' km). Nyalakan GPS lalu coba lagi.');
+  if (!dalamWilayah_(lat, lng)) {
+    catat_(u.email, 'verifLokasi', 'di luar wilayah');
+    return gagal_('Lokasi Anda terbaca di luar Kabupaten Nabire. Bila Anda warga Nabire, ajukan verifikasi ke admin.', 'LUAR');
+  }
+  const ubah = { id: u.id, lolos: true, cara_lolos: 'gps', lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100, diubah: new Date() };
+  if (u.status === 'menunggu') ubah.status = 'aktif';
+  denganKunci_(function () { simpanBaris_('Users', ubah); });
+  const baru = cariUser_(u.email, true);
+  return ok_({ user: profil_(baru) }, 'Lokasi terverifikasi. Selamat datang, warga Nabire!');
+}
+
+// ---------- statistik dilihat / dibagikan (tercatat nyata, 1× per perangkat per 12 jam) ----------
+function aksiLihat_(b) {
+  const daftar = (Array.isArray(b.daftar) ? b.daftar : []).slice(0, 40);
+  const perangkat = String(b.perangkat || '').replace(/[^\w-]/g, '').slice(0, 40);
+  if (!daftar.length || perangkat.length < 8) return ok_();
+  const valid = daftar.map(function (x) { return { e: String(x.e || ''), i: String(x.i || '').slice(0, 60), a: x.a === 's' ? 's' : 'v' }; })
+    .filter(function (x) { return KODE_ENT[x.e] && x.i; });
+  if (!valid.length) return ok_();
+  const cache = CacheService.getScriptCache();
+  const kunci = valid.map(function (x) { return 'lh' + x.a + '_' + perangkat + '_' + x.e + x.i; }).map(function (k) { return k.slice(0, 240); });
+  const sudah = cache.getAll(kunci);
+  const baru = valid.filter(function (x, i) { return !sudah[kunci[i]]; });
+  if (!baru.length) return ok_();
+  const tanda = {}; kunci.forEach(function (k, i) { if (!sudah[k]) tanda[k] = '1'; }); cache.putAll(tanda, 43200);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(2500)) return ok_();
+  try {
+    const p = PropertiesService.getScriptProperties();
+    const buf = jsonAman_(p.getProperty('BUF_LIHAT'), {});
+    baru.forEach(function (x) { const k = x.a + ':' + x.e + ':' + x.i; buf[k] = (buf[k] || 0) + 1; });
+    const teks = JSON.stringify(buf);
+    p.setProperty('BUF_LIHAT', teks);
+    if (teks.length > 7000) { lock.releaseLock(); simpanStatIsi_(); return ok_(); }
+  } finally { try { lock.releaseLock(); } catch (e) { } }
+  return ok_();
+}
+/** Pindahkan hitungan dilihat/dibagikan ke sheet StatIsi + kabar pencapaian ke pemilik. Dipanggil pemicu tiap jam & dasbor. */
+function simpanStatIsi_() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return;
+  try {
+    const p = PropertiesService.getScriptProperties();
+    const buf = jsonAman_(p.getProperty('BUF_LIHAT'), {});
+    p.deleteProperty('BUF_LIHAT');
+    const kunci = Object.keys(buf); if (!kunci.length) return;
+    const ada = {}; semua_('StatIsi').forEach(function (r) { ada[r.id] = r; });
+    const baru = [], capai = [];
+    const kini = new Date();
+    const gabung = {};
+    kunci.forEach(function (k) { const b = k.split(':'), id = b[1] + ':' + b.slice(2).join(':'); gabung[id] = gabung[id] || { v: 0, s: 0, e: b[1], i: b.slice(2).join(':') }; gabung[id][b[0]] += buf[k]; });
+    Object.keys(gabung).forEach(function (id) {
+      const g = gabung[id], lama = ada[id];
+      const v0 = lama ? Number(lama.dilihat) || 0 : 0, v1 = v0 + g.v;
+      const r = { id: id, ent: g.e, ref_id: g.i, dilihat: v1, dibagikan: (lama ? Number(lama.dibagikan) || 0 : 0) + g.s, diubah: kini };
+      if (lama) simpanBaris_('StatIsi', r); else { r.dibuat = kini; r.is_demo = false; baru.push(r); }
+      const m = MILESTONE_LIHAT.filter(function (x) { return v0 < x && v1 >= x; }).pop();
+      if (m) capai.push({ e: g.e, i: g.i, m: m });
+    });
+    if (baru.length) tambahBanyak_('StatIsi', baru);
+    capai.forEach(function (c) {
+      const ent = KODE_ENT[c.e], it = cariId_(ent, c.i); if (!it) return;
+      const pemilik = it.pemilik || it.penulis; if (!pemilik) return;
+      notif_(pemilik, 'dilihat', 'Informasi Anda sudah dilihat ' + c.m.toLocaleString('id-ID') + ' kali', '"' + (it.judul || it.posisi || it.nama) + '" terus dibuka warga. Terima kasih sudah berbagi!', tautanIsi_(ent, it.id), 'lihat:' + c.e + c.i + ':' + c.m);
+    });
+    delete MEMO.StatIsi; bump_();
+  } finally { lock.releaseLock(); }
+}
+function statPeta_() {
+  if (MEMO.__stat) return MEMO.__stat;
+  const m = {};
+  semua_('StatIsi').forEach(function (r) { m[r.id] = { v: Number(r.dilihat) || 0, s: Number(r.dibagikan) || 0 }; });
+  semua_('Apresiasi').forEach(function (r) { const k = r.ent + ':' + r.ref_id; m[k] = m[k] || { v: 0, s: 0 }; const j = r.jenis === 'terimakasih' ? 't' : 'b'; m[k][j] = (m[k][j] || 0) + 1; });
+  MEMO.__stat = m; return m;
+}
+
+// ---------- apresiasi: Bermanfaat / Terima kasih ----------
+function aksiApresiasi_(d, u) {
+  const e = String(d.e || ''), id = String(d.id || '').slice(0, 60), jenis = d.jenis === 'terimakasih' ? 'terimakasih' : 'bermanfaat';
+  const ent = KODE_ENT[e];
+  if (!ent || ['L', 'B', 'K', 'D', 'U', 'C'].indexOf(e) < 0) return gagal_('Isi tidak dikenal.');
+  const it = cariId_(ent, id);
+  if (!it || (it.status && ['tayang', 'selesai'].indexOf(it.status) < 0) || (ent === 'Pengumuman' && !it.aktif)) return gagal_('Informasi tidak ditemukan.');
+  const pemilik = it.pemilik || it.penulis || '';
+  let aktif = false;
+  denganKunci_(function () {
+    const lama = semua_('Apresiasi').filter(function (r) { return r.ent === e && r.ref_id === id && r.jenis === jenis && r.penulis === u.email; })[0];
+    if (lama) hapusBaris_('Apresiasi', lama.id);
+    else { simpanBaris_('Apresiasi', { id: Utilities.getUuid(), ent: e, ref_id: id, jenis: jenis, penulis: u.email, dibuat: new Date(), diubah: new Date(), is_demo: false }); aktif = true; }
+  });
+  delete MEMO.__stat;
+  const n = semua_('Apresiasi').filter(function (r) { return r.ent === e && r.ref_id === id && r.jenis === jenis; }).length;
+  if (aktif && pemilik && pemilik !== u.email) {
+    const judul = it.judul || it.posisi || it.nama || (ent === 'Cerita' ? 'cerita Anda' : 'informasi Anda');
+    if (ent === 'Cerita') notif_(pemilik, 'bermanfaat', u.nama.split(' ')[0] + ' menyukai cerita Anda ❤️', it.teks ? '"' + String(it.teks).slice(0, 80) + '"' : 'Foto cerita Anda disukai warga.', '#/cerita/' + id, 'apr:C' + id + ':' + tgl_(new Date()));
+    else notif_(pemilik, jenis, jenis === 'terimakasih' ? u.nama.split(' ')[0] + ' berterima kasih untuk "' + judul + '"' : 'Warga merasa "' + judul + '" bermanfaat',
+      jenis === 'terimakasih' ? 'Informasi yang Anda bagikan benar-benar membantu.' : 'Sudah ' + n + ' warga menandai informasi Anda bermanfaat.', tautanIsi_(ent, id), 'apr:' + jenis + ':' + e + id + ':' + tgl_(new Date()));
+    cekLencana_(pemilik);
+  }
+  bump_();
+  return ok_({ aktif: aktif, jumlah: n, jenis: jenis });
+}
+function aksiApresiasiSaya_(d, u) {
+  return ok_({ daftar: semua_('Apresiasi').filter(function (r) { return r.penulis === u.email; }).map(function (r) { return r.ent + ':' + r.ref_id + ':' + r.jenis; }) });
+}
+
+// ---------- lencana ----------
+function lencanaPeta_() {
+  if (MEMO.__lv) return MEMO.__lv;
+  const st = statPeta_(), m = {};
+  KONTRIBUSI.forEach(function (k) {
+    const kode = ENT_KODE[k[0]];
+    semua_(k[0]).forEach(function (r) {
+      const email = r[k[1]]; if (!email) return;
+      const x = m[email] = m[email] || { tayang: 0, menunggu: 0, apresiasi: 0, dilihat: 0, dibagikan: 0, b: 0, t: 0 };
+      if (r.status === 'tayang' || r.status === 'selesai') {
+        x.tayang++;
+        const s = st[kode + ':' + r.id] || {};
+        x.dilihat += s.v || 0; x.dibagikan += s.s || 0; x.b += s.b || 0; x.t += s.t || 0; x.apresiasi += (s.b || 0) + (s.t || 0);
+      } else if (r.status === 'menunggu') x.menunggu++;
+    });
+  });
+  Object.keys(m).forEach(function (e) { m[e].lv = levelLencana_(m[e]); });
+  MEMO.__lv = m; return m;
+}
+function levelLencana_(x) { let lv = 0; LENCANA.forEach(function (l) { if (x.tayang >= l.tayang && x.apresiasi >= l.apresiasi && x.dilihat >= l.dilihat) lv = l.lv; }); return lv; }
+function cekLencana_(email) {
+  delete MEMO.__lv; delete MEMO.__stat;
+  const u = cariUser_(email); if (!u) return;
+  const x = lencanaPeta_()[email]; const lv = x ? x.lv : 0;
+  if (lv > (Number(u.lencana) || 0)) {
+    simpanBaris_('Users', { id: u.id, lencana: lv });
+    delete MEMO.Users; delete MEMO.__peta;
+    const L = LENCANA[lv - 1];
+    notif_(email, 'lencana', 'Lencana baru: ' + L.nama + ' 🎉', 'Terima kasih! Kontribusi Anda membantu warga Nabire. Lihat lencana Anda di Kontribusi Saya.', '#/kontribusi', 'lencana:' + lv);
+  }
+}
+
+function aksiKontribusiSaya_(d, u) {
+  const st = statPeta_(), lv = lencanaPeta_()[u.email] || { tayang: 0, menunggu: 0, apresiasi: 0, dilihat: 0, dibagikan: 0, b: 0, t: 0, lv: 0 };
+  const isi = [];
+  KONTRIBUSI.forEach(function (k) {
+    const kode = ENT_KODE[k[0]];
+    semua_(k[0]).filter(function (r) { return r[k[1]] === u.email; }).forEach(function (r) {
+      const s = st[kode + ':' + r.id] || {};
+      isi.push({ e: kode, id: r.id, judul: r[k[2]], sub: r.url || r.perusahaan || r.penggalang || '', kategori: r.kategori || '', status: r.status, alasan: r.alasan || '', terverifikasi: !!r.terverifikasi,
+        dibuat: r.dibuat, v: s.v || 0, s: s.s || 0, b: s.b || 0, t: s.t || 0, klik: Number(r.klik) || 0 });
+    });
+  });
+  isi.sort(function (a, b) { return String(b.dibuat).localeCompare(String(a.dibuat)); });
+  const ikut = pengikutPeta_();
+  const sebelum = LENCANA[lv.lv - 1] || null, berikut = LENCANA[lv.lv] || null;
+  return ok_({ ringkas: { tayang: lv.tayang, menunggu: lv.menunggu, ditolak: isi.filter(function (x) { return x.status === 'ditolak'; }).length, dilihat: lv.dilihat, dibagikan: lv.dibagikan, bermanfaat: lv.b, terimakasih: lv.t, apresiasi: lv.apresiasi, pengikut: ikut['warga:' + u.id] || 0, klik: isi.reduce(function (n, x) { return n + (x.status === 'tayang' ? x.klik : 0); }, 0) },
+    lencana: { lv: lv.lv, nama: sebelum ? sebelum.nama : '', berikut: berikut }, syarat: LENCANA, isi: isi });
+}
+
+/** Profil publik kontributor (tanpa email/WA). Isi khusus warga hanya dikirim sebagai id. */
+function profilWarga_(id) {
+  id = String(id || '').slice(0, 60);
+  const u = semua_('Users').filter(function (x) { return x.id === id && x.status !== 'dibisukan'; })[0];
+  if (!u) return gagal_('Profil tidak ditemukan.');
+  const lv = lencanaPeta_()[u.email] || { tayang: 0, apresiasi: 0, dilihat: 0, lv: 0 };
+  const ikut = pengikutPeta_();
+  const isi = {};
+  KONTRIBUSI.forEach(function (k) { isi[ENT_KODE[k[0]]] = semua_(k[0]).filter(function (r) { return r[k[1]] === u.email && (r.status === 'tayang' || r.status === 'selesai'); }).map(function (r) { return r.id; }); });
+  return ok_({ uid: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, sejak: u.dibuat, lv: lv.lv,
+    ringkas: { tayang: lv.tayang, apresiasi: lv.apresiasi, dilihat: lv.dilihat, pengikut: ikut['warga:' + u.id] || 0 }, isi: isi,
+    lapak: semua_('Lapak').filter(function (l) { return l.pemilik === u.email && l.status === 'aktif'; }).map(function (l) { return l.id; }) });
+}
+
+// ---------- notifikasi dalam aplikasi ----------
+function notif_(email, jenis, judul, isi, tautan, kunci) {
+  if (!email) return;
+  try {
+    const lama = kunci ? semua_('Notif').filter(function (r) { return r.untuk === email && r.kunci === kunci; })[0] : null;
+    if (lama) { simpanBaris_('Notif', { id: lama.id, judul: judul, isi: isi, jumlah: (Number(lama.jumlah) || 1) + 1, dibaca: false, diubah: new Date() }); return; }
+    simpanBaris_('Notif', { id: Utilities.getUuid(), untuk: email, jenis: jenis, judul: teks_(judul, 160), isi: teks_(isi, 300), tautan: String(tautan || '').slice(0, 200), kunci: kunci || '', jumlah: 1, dibaca: false, dibuat: new Date(), diubah: new Date(), is_demo: false });
+  } catch (e) { console.warn('notif gagal', e); }
+}
+function aksiNotifSaya_(d, u) {
+  const semua = semua_('Notif').filter(function (r) { return r.untuk === u.email; }).sort(function (a, b) { return String(b.diubah || b.dibuat).localeCompare(String(a.diubah || a.dibuat)); });
+  const belum = semua.filter(function (r) { return !r.dibaca; }).length;
+  if (d.ringkas) return ok_({ belum: belum });
+  return ok_({ belum: belum, daftar: semua.slice(0, 60).map(function (r) { return { id: r.id, jenis: r.jenis, judul: r.judul, isi: r.isi, tautan: r.tautan, jumlah: Number(r.jumlah) || 1, dibaca: !!r.dibaca, waktu: r.diubah || r.dibuat }; }) });
+}
+function aksiNotifBaca_(d, u) {
+  denganKunci_(function () {
+    semua_('Notif').filter(function (r) { return r.untuk === u.email && !r.dibaca && (d.semua || r.id === d.id); }).forEach(function (r) { simpanBaris_('Notif', { id: r.id, dibaca: true }); });
+  });
+  return ok_();
+}
+
+// ---------- ikuti (lapak & warga kontributor) ----------
+function pengikutPeta_() {
+  if (MEMO.__ikut) return MEMO.__ikut;
+  const m = {}; semua_('Ikuti').forEach(function (r) { const k = r.jenis + ':' + r.ref_id; m[k] = (m[k] || 0) + 1; });
+  MEMO.__ikut = m; return m;
+}
+function aksiIkuti_(d, u) {
+  const jenis = d.jenis === 'warga' ? 'warga' : 'lapak', id = String(d.id || '').slice(0, 60);
+  let target = null, pemilik = '', nama = '';
+  if (jenis === 'lapak') { target = semua_('Lapak').filter(function (l) { return l.id === id && l.status === 'aktif'; })[0]; if (target) { pemilik = target.pemilik; nama = target.nama; } }
+  else { target = semua_('Users').filter(function (x) { return x.id === id; })[0]; if (target) { pemilik = target.email; nama = target.nama; } }
+  if (!target) return gagal_('Tidak ditemukan.');
+  if (pemilik === u.email) return gagal_(jenis === 'lapak' ? 'Ini lapak Anda sendiri.' : 'Ini profil Anda sendiri.');
+  let aktif = false;
+  denganKunci_(function () {
+    const lama = semua_('Ikuti').filter(function (r) { return r.pengikut === u.email && r.jenis === jenis && r.ref_id === id; })[0];
+    if (lama) hapusBaris_('Ikuti', lama.id);
+    else { simpanBaris_('Ikuti', { id: Utilities.getUuid(), pengikut: u.email, jenis: jenis, ref_id: id, dibuat: new Date(), diubah: new Date(), is_demo: false }); aktif = true; }
+  });
+  delete MEMO.__ikut;
+  const n = pengikutPeta_()[jenis + ':' + id] || 0;
+  if (aktif) notif_(pemilik, 'ikuti', u.nama.split(' ')[0] + ' mulai mengikuti ' + (jenis === 'lapak' ? 'lapak ' + nama : 'Anda'), 'Sekarang ada ' + n + ' pengikut. Info baru Anda akan dikabarkan kepada mereka.', jenis === 'lapak' ? '#/lapak/' + id : '#/kontribusi', 'ikut:' + jenis + id + ':' + tgl_(new Date()));
+  if (jenis === 'lapak') bump_();
+  return ok_({ aktif: aktif, jumlah: n });
+}
+function aksiIkutiSaya_(d, u) {
+  const r = semua_('Ikuti').filter(function (x) { return x.pengikut === u.email; });
+  return ok_({ lapak: r.filter(function (x) { return x.jenis === 'lapak'; }).map(function (x) { return x.ref_id; }), warga: r.filter(function (x) { return x.jenis === 'warga'; }).map(function (x) { return x.ref_id; }) });
+}
+/** Kabari pengikut (maks. 300) tentang isi baru. */
+function kabariPengikut_(jenis, id, judul, isi, tautan, kecuali) {
+  if (!id) return;
+  const p = semua_('Ikuti').filter(function (r) { return r.jenis === jenis && r.ref_id === id && r.pengikut !== kecuali; }).slice(0, 300);
+  if (!p.length) return;
+  const kini = new Date();
+  tambahBanyak_('Notif', p.map(function (r) { return { id: Utilities.getUuid(), untuk: r.pengikut, jenis: 'diikuti', judul: teks_(judul, 160), isi: teks_(isi, 300), tautan: tautan, kunci: '', jumlah: 1, dibaca: false, dibuat: kini, diubah: kini, is_demo: false }; }));
+}
+function tautanIsi_(ent, id) {
+  return ({ Links: '#/direktori/l/' + id, Berita: '#/info/berita/' + id, Loker: '#/info/loker/' + id, Donasi: '#/donasi/' + id, Pengumuman: '#/info/pengumuman/' + id, Produk: '#/produk/' + id, Lapak: '#/lapak/' + id, Topik: '#/forum/' + id })[ent] || '#/kontribusi';
+}
+
+
+// ═════════════════════ v1.8: CEK LOKASI TAMU & CERITA 24 JAM ═════════════════════
+/** Cek lokasi tanpa akun: bila di wilayah Nabire, beri token bertanda tangan (berlaku lolos_hari) untuk membuka layanan khusus. */
+function aksiLokasiCek_(b) {
+  const lat = Number(b.lat), lng = Number(b.lng), akurasi = Number(b.akurasi) || 0;
+  const perangkat = String(b.perangkat || '').replace(/[^\w-]/g, '').slice(0, 40);
+  if (!isFinite(lat) || !isFinite(lng) || perangkat.length < 8) return gagal_('Lokasi tidak terbaca.');
+  if (akurasi > 5000) return gagal_('Lokasi kurang akurat. Nyalakan GPS lalu coba lagi.');
+  if (!dalamWilayah_(lat, lng)) return gagal_('Lokasi Anda terbaca di luar Kabupaten Nabire.', 'LUAR');
+  const sampai = Date.now() + (Number(setelan_('lolos_hari')) || 30) * 864e5;
+  const isi = 'tw|' + perangkat + '|' + sampai;
+  return ok_({ tw: perangkat + '.' + sampai + '.' + ttd_(isi), sampai: sampai });
+}
+function tokenWilayahSah_(tw) {
+  const b = String(tw || '').split('.');
+  if (b.length !== 3 || !/^[\w-]{8,40}$/.test(b[0])) return false;
+  const sampai = Number(b[1]); if (!(sampai > Date.now())) return false;
+  return ttd_('tw|' + b[0] + '|' + sampai) === b[2];
+}
+
+const WARNA_CERITA = ['biru', 'hijau', 'ungu', 'oranye', 'merah', 'teal', 'gelap'];
+function ceritaPublik_(orang) {
+  if (setelan_('cerita_aktif') !== 'on') return [];
+  const batas = Date.now() - 864e5;
+  return semua_('Cerita').filter(function (r) { return r.status === 'tayang' && new Date(r.dibuat).getTime() > batas; })
+    .sort(function (a, b) { return String(a.dibuat).localeCompare(String(b.dibuat)); })
+    .slice(-300).map(function (r) { return { id: r.id, jenis: r.jenis, gambar: r.gambar, teks: r.teks, warna: r.warna, dibuat: r.dibuat, oleh: orang(r.penulis) }; });
+}
+function aksiCeritaBuat_(d, u) {
+  if (setelan_('cerita_aktif') !== 'on') return gagal_('Fitur cerita sedang dimatikan admin.');
+  if (!batasHarian_(u.email, 'cerita', 10)) return gagal_('Batas 10 cerita per hari sudah tercapai.');
+  const gambar = url_(d.gambar), teks = teks_(d.teks, 300);
+  const jenis = gambar ? 'foto' : 'teks';
+  if (jenis === 'teks' && teks.length < 2) return gagal_('Tulis isi cerita atau pilih foto.');
+  const r = { id: Utilities.getUuid(), penulis: u.email, jenis: jenis, gambar: gambar, teks: teks, warna: WARNA_CERITA.indexOf(d.warna) >= 0 ? d.warna : 'biru', status: 'tayang', dibuat: new Date(), diubah: new Date(), is_demo: false };
+  denganKunci_(function () { simpanBaris_('Cerita', r); });
+  bump_();
+  kabariPengikut_('warga', u.id, u.nama.split(' ')[0] + ' membagikan cerita baru', teks ? teks.slice(0, 120) : 'Foto baru · lihat sebelum hilang dalam 24 jam', '#/cerita/' + r.id, u.email);
+  return ok_({ id: r.id }, 'Cerita dibagikan. Tampil selama 24 jam.');
+}
+
 /**
  * LINK NABIRE — Data awal & data contoh
  * - Kategori, nomor darurat nasional, dan 46 link dari aplikasi lama = DATA AWAL (is_demo = FALSE, tidak ikut terhapus).
@@ -2379,10 +2747,11 @@ function isiDataContoh_() {
       siti: 'siti.contoh@demo.local', yosefa: 'yosefa.contoh@demo.local', andi: 'andi.contoh@demo.local',
       kurir: 'kurir88.contoh@demo.local', maria: 'maria.contoh@demo.local', admin: 'admin.contoh@demo.local'
     };
+    const UA = uuid();
     tambahBanyak_('Users', [
       dasar({ email: W.siti, nama: 'Mama Siti', foto: '', wa: '6281234560001', distrik: 'Nabire', kelurahan: 'Siriwini', peran: 'warga', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 300),
       dasar({ email: W.yosefa, nama: 'Yosefa Wonda', foto: '', wa: '6281234560002', distrik: 'Wanggar', kelurahan: 'Wanggar Sari', peran: 'warga', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 250),
-      dasar({ email: W.andi, nama: 'Andi (Media Nabire)', foto: '', wa: '6281234560003', distrik: 'Nabire', kelurahan: 'Oyehe', peran: 'kontributor', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 200),
+      dasar({ id: UA, email: W.andi, nama: 'Andi (Media Nabire)', foto: '', wa: '6281234560003', distrik: 'Nabire', kelurahan: 'Oyehe', peran: 'kontributor', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 200),
       dasar({ email: W.kurir, nama: 'Bang Rudi Kurir 88', foto: '', wa: '6285222221394', distrik: 'Nabire', kelurahan: 'Karang Tumaritis', peran: 'warga', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 150),
       dasar({ email: W.maria, nama: 'Maria Kotouki', foto: '', wa: '', distrik: 'Yaur', kelurahan: 'Kwatisore', peran: 'warga', status: 'menunggu', lolos: false, cara_lolos: 'admin' }, true, 5),
       dasar({ email: W.admin, nama: 'Admin Contoh', foto: '', wa: '', distrik: 'Nabire', kelurahan: '', peran: 'admin', status: 'aktif', lolos: true, cara_lolos: 'admin' }, true, 500)
@@ -2459,10 +2828,34 @@ function isiDataContoh_() {
     tambahBanyak_('Links', [
       dasar({ judul: '[Contoh] Grup WA Arisan Kalibobo', deskripsi: 'Contoh link kiriman warga yang menunggu persetujuan.', url: 'https://chat.whatsapp.com/contoh', kategori: 'whatsapp', pemilik: W.siti, status: 'menunggu', alasan: '', terverifikasi: false, perlu_cek: false, klik: 0 }, true, 1)
     ]);
+    // Kontribusi contoh: nomor kiriman Andi dengan statistik & apresiasi (data contoh, bukan hitungan nyata)
+    const KA = [uuid(), uuid(), uuid()];
+    tambahBanyak_('Links', [
+      dasar({ id: KA[0], judul: '[Contoh] Bengkel Motor Jaya Oyehe', deskripsi: 'Servis motor & tambal ban, buka 08.00–21.00', url: 'tel:+6281234560099', kategori: 'kontak', pemilik: W.andi, status: 'tayang', alasan: '', terverifikasi: true, perlu_cek: false, klik: 18 }, true, 120),
+      dasar({ id: KA[1], judul: '[Contoh] Grup WA Info Jalan Nabire', deskripsi: 'Kabar kondisi jalan, banjir, dan lalu lintas', url: 'https://chat.whatsapp.com/contoh-info-jalan', kategori: 'whatsapp', pemilik: W.andi, status: 'tayang', alasan: '', terverifikasi: true, perlu_cek: false, klik: 42 }, true, 90),
+      dasar({ id: KA[2], judul: '[Contoh] Apotek 24 Jam Siriwini', deskripsi: 'Kiriman yang sedang diperiksa admin', url: 'tel:+6281234560098', kategori: 'kesehatan', pemilik: W.andi, status: 'menunggu', alasan: '', terverifikasi: false, perlu_cek: false, klik: 0 }, true, 2)
+    ]);
+    tambahBanyak_('Cerita', [
+      dasar({ penulis: W.siti, jenis: 'teks', gambar: '', teks: 'Sagu lempeng baru matang pagi ini 🍞 Siapa mau, chat ya! (contoh)', warna: 'oranye', status: 'tayang' }, true, 3),
+      dasar({ penulis: W.andi, jenis: 'foto', gambar: 'assets/contoh/umum-cuaca.svg', teks: 'Langit Nabire sore ini cerah. Tetap waspada hujan malam. (contoh)', warna: 'biru', status: 'tayang' }, true, 5),
+      dasar({ penulis: W.andi, jenis: 'teks', gambar: '', teks: 'Jalan Merdeka sudah bisa dilewati lagi setelah banjir tadi pagi 🚗 (contoh)', warna: 'teal', status: 'tayang' }, true, 2),
+      dasar({ penulis: W.yosefa, jenis: 'foto', gambar: 'assets/contoh/donasi-kebakaran.svg', teks: 'Terima kasih untuk semua yang sudah membantu 🙏 (contoh)', warna: 'ungu', status: 'tayang' }, true, 8)
+    ]);
+    tambahBanyak_('StatIsi', [
+      dasar({ id: 'L:' + KA[0], ent: 'L', ref_id: KA[0], dilihat: 125, dibagikan: 6 }, true, 1),
+      dasar({ id: 'L:' + KA[1], ent: 'L', ref_id: KA[1], dilihat: 310, dibagikan: 14 }, true, 1)
+    ]);
+    const apr = function (ref, jenis, oleh, jam) { return dasar({ ent: 'L', ref_id: ref, jenis: jenis, penulis: oleh }, true, jam); };
+    tambahBanyak_('Apresiasi', [apr(KA[0], 'bermanfaat', W.siti, 30), apr(KA[0], 'terimakasih', W.siti, 30), apr(KA[0], 'bermanfaat', W.yosefa, 20), apr(KA[1], 'bermanfaat', W.siti, 10), apr(KA[1], 'bermanfaat', W.kurir, 8), apr(KA[1], 'terimakasih', W.yosefa, 6)]);
+    tambahBanyak_('Ikuti', [dasar({ pengikut: W.siti, jenis: 'lapak', ref_id: L.andi }, true, 40), dasar({ pengikut: W.yosefa, jenis: 'warga', ref_id: UA }, true, 40)]);
+    tambahBanyak_('Notif', [
+      dasar({ untuk: W.andi, jenis: 'dilihat', judul: 'Informasi Anda sudah dilihat 100 kali', isi: '"[Contoh] Bengkel Motor Jaya Oyehe" terus dibuka warga. Terima kasih sudah berbagi!', tautan: '#/kontribusi', kunci: '', jumlah: 1, dibaca: false }, true, 5),
+      dasar({ untuk: W.andi, jenis: 'terimakasih', judul: 'Mama berterima kasih untuk "[Contoh] Bengkel Motor Jaya Oyehe"', isi: 'Informasi yang Anda bagikan benar-benar membantu.', tautan: '#/kontribusi', kunci: '', jumlah: 1, dibaca: false }, true, 30)
+    ]);
   });
   bump_();
 }
 
-  return { doGet: doGet, doPost: doPost, setupAppEnvironment: setupAppEnvironment, resetDataContoh: resetDataContoh, kosongkanDataContoh: kosongkanDataContoh, resetSuperadmin: resetSuperadmin, simpanStatistik: simpanStatistik, ambilBeritaOtomatis: ambilBeritaOtomatis, _uji: { gambarBesar_: gambarBesar_, dalamWilayah_: dalamWilayah_, bersihHeader_: bersihHeader_ } };
+  return { doGet: doGet, doPost: doPost, setupAppEnvironment: setupAppEnvironment, resetDataContoh: resetDataContoh, kosongkanDataContoh: kosongkanDataContoh, resetSuperadmin: resetSuperadmin, simpanStatistik: simpanStatistik, ambilBeritaOtomatis: ambilBeritaOtomatis, _uji: { gambarBesar_: gambarBesar_, dalamWilayah_: dalamWilayah_, bersihHeader_: bersihHeader_, setSetelan_: setSetelan_, simpanStatIsi_: simpanStatIsi_ } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

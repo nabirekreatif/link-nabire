@@ -3,7 +3,7 @@
   'use strict';
   const LN = window.LN = window.LN || {};
   /** Pengaturan publik bawaan (diisi otomatis tools/buat-demo.js dari Kode.gs). Kunci yang belum dikirim server lama tetap punya nilai. */
-  LN.CFG_BAWAAN = /*CFG_BAWAAN*/{"nama_app":"Link Nabire","tagline":"Info, kontak penting & UMKM warga Nabire","logo":"","og_gambar":"","og_judul":"","og_deskripsi":"Direktori kontak penting, berita lokal, loker, UMKM, forum, dan donasi warga Kabupaten Nabire dalam satu aplikasi.","warna_primer":"#19628B","warna_aksen":"#41A1C7","sambutan":"Semua info penting Nabire dalam satu aplikasi.","bagian_beranda":"[{\"k\":\"cari\",\"on\":1},{\"k\":\"menu\",\"on\":1},{\"k\":\"darurat\",\"on\":1},{\"k\":\"pengumuman\",\"on\":1},{\"k\":\"terbaru\",\"on\":1},{\"k\":\"kategori\",\"on\":1},{\"k\":\"umkm\",\"on\":1},{\"k\":\"loker\",\"on\":1},{\"k\":\"ajakan\",\"on\":1}]","wilayah":"[[134.55,-2.80],[134.75,-2.62],[135.05,-2.50],[135.55,-2.46],[136.05,-2.46],[136.26,-2.58],[136.26,-3.45],[136.20,-3.80],[135.95,-3.94],[135.25,-3.94],[134.80,-3.80],[134.55,-3.50]]","toleransi_km":"5","lolos_hari":"30","distrik":"[\"Nabire\",\"Nabire Barat\",\"Teluk Kimi\",\"Teluk Umar\",\"Uwapa\",\"Wanggar\",\"Siriwo\",\"Yaur\",\"Napan\",\"Makimi\",\"Wapoga\",\"Yaro\",\"Kepulauan Moora\",\"Dipa\",\"Menou\"]","wa_admin":"6281514144442","cache_segar_detik":"120","pesan_wa_produk":"Halo {lapak}, saya lihat di Link Nabire dan mau pesan:","menu_items":"[{\"id\":\"m-darurat\",\"nama\":\"Darurat\",\"ikon\":\"phone\",\"warna\":\"merah\",\"jenis\":\"halaman\",\"tujuan\":\"#/direktori/darurat\",\"on\":1},{\"id\":\"m-grupwa\",\"nama\":\"Grup WA\",\"ikon\":\"whatsapp\",\"warna\":\"hijau\",\"jenis\":\"kategori\",\"tujuan\":\"whatsapp\",\"on\":1},{\"id\":\"m-kurir\",\"nama\":\"Kurir\",\"ikon\":\"bike\",\"warna\":\"oranye\",\"jenis\":\"kategori\",\"tujuan\":\"kurir\",\"on\":1},{\"id\":\"m-umkm\",\"nama\":\"UMKM\",\"ikon\":\"store\",\"warna\":\"teal\",\"jenis\":\"halaman\",\"tujuan\":\"#/umkm\",\"on\":1},{\"id\":\"m-berita\",\"nama\":\"Berita\",\"ikon\":\"news\",\"warna\":\"biru\",\"jenis\":\"halaman\",\"tujuan\":\"#/info\",\"on\":1},{\"id\":\"m-loker\",\"nama\":\"Loker\",\"ikon\":\"briefcase\",\"warna\":\"ungu\",\"jenis\":\"halaman\",\"tujuan\":\"#/info/loker\",\"on\":1},{\"id\":\"m-forum\",\"nama\":\"Forum\",\"ikon\":\"chat\",\"warna\":\"biru\",\"jenis\":\"halaman\",\"tujuan\":\"#/forum\",\"on\":1},{\"id\":\"m-donasi\",\"nama\":\"Donasi\",\"ikon\":\"heart\",\"warna\":\"merah\",\"jenis\":\"halaman\",\"tujuan\":\"#/donasi\",\"on\":1},{\"id\":\"m-umum\",\"nama\":\"Info Penting\",\"ikon\":\"megaphone\",\"warna\":\"kuning\",\"jenis\":\"halaman\",\"tujuan\":\"#/info/pengumuman\",\"on\":1},{\"id\":\"m-peta\",\"nama\":\"Peta Nabire\",\"ikon\":\"map\",\"warna\":\"teal\",\"jenis\":\"web\",\"tujuan\":\"https://www.google.com/maps?q=Nabire,+Papua+Tengah&output=embed\",\"on\":1},{\"id\":\"m-semua\",\"nama\":\"Direktori\",\"ikon\":\"grid\",\"warna\":\"abu\",\"jenis\":\"halaman\",\"tujuan\":\"#/direktori\",\"on\":1}]","nav_bawah":"[\"#/\",\"#/umkm\",\"#/info\",\"#/forum\",\"#/akun\"]","forum_berita":"on","forum_berita_jam":"24","chat_aktif":"on","chat_warga":"on","chat_bot":"on","chat_ruang":"[{\"id\":\"umum\",\"nama\":\"Obrolan Umum\",\"ket\":\"Ngobrol santai sesama warga Nabire\",\"ikon\":\"chats\"},{\"id\":\"info\",\"nama\":\"Info Jalan & Cuaca\",\"ket\":\"Kondisi jalan, banjir, listrik, cuaca\",\"ikon\":\"megaphone\"},{\"id\":\"jualbeli\",\"nama\":\"Jual Beli\",\"ket\":\"Tawarkan & cari barang\",\"ikon\":\"store\"},{\"id\":\"hilang\",\"nama\":\"Kehilangan & Temuan\",\"ket\":\"Barang/dokumen hilang atau ditemukan\",\"ikon\":\"help\"}]","bot_nama":"Asisten Nabire","bot_sapa":"Halo! Saya asisten aplikasi ini. Tanyakan cara memakai aplikasi, nomor penting, atau cara membuka lapak.","bot_faq":"[{\"t\":\"daftar akun, cara daftar, buat akun, registrasi\",\"j\":\"Buka menu Akun > Daftar baru, lalu pilih akun Google (Gmail). Setelah itu lengkapi nomor HP, distrik, dan kata sandi. Berikutnya Anda bisa masuk dengan email/nomor HP + kata sandi.\"},{\"t\":\"lupa kata sandi, lupa password, reset sandi\",\"j\":\"Masuk dengan tombol Google memakai Gmail yang terdaftar, lalu buka Akun Saya > Ganti kata sandi dalam 30 menit. Tidak perlu kata sandi lama.\"},{\"t\":\"buka lapak, jualan, jual produk, toko online, umkm\",\"j\":\"Buka Akun Saya > Buka lapak (gratis). Isi nama lapak, nomor WA, distrik, dan jam buka. Setelah itu tekan Tambah produk (maks. 3 foto per produk). Pembeli akan memesan langsung lewat WhatsApp Anda.\"},{\"t\":\"pesan produk, beli, cara order, keranjang\",\"j\":\"Buka Pasar UMKM, pilih produk, lalu tekan Pesan via WA atau Keranjang. Pesanan dikirim lewat WhatsApp langsung ke penjual. Pembayaran dan pengantaran disepakati dengan penjual.\"},{\"t\":\"tambah grup wa, kirim link, daftarkan nomor, tambah kontak\",\"j\":\"Buka Direktori > Kirim link / kontak. Link grup WA, akun sosmed, website, atau nomor usaha akan tayang setelah disetujui admin.\"},{\"t\":\"nomor darurat, polisi, ambulans, pemadam, damkar\",\"j\":\"Nomor darurat ada di Beranda bagian Nomor darurat, atau menu Darurat. Tekan kartunya untuk langsung menelepon. Nomor nasional: Polisi 110, Pemadam 113, Ambulans/Gawat darurat 119.\"},{\"t\":\"kirim berita, kirim loker, kontributor\",\"j\":\"Mengirim berita dan loker khusus akun kontributor. Hubungi admin lewat Akun > Hubungi admin agar akun Anda dijadikan kontributor. Kiriman tayang setelah disetujui admin.\"},{\"t\":\"forum, buat topik, komentar, balas\",\"j\":\"Buka Forum > Topik baru untuk membuat diskusi. Di setiap topik Anda bisa berkomentar dan menekan Balas pada komentar warga lain. Berita 24 jam terakhir juga otomatis muncul di forum.\"},{\"t\":\"pasang aplikasi, install, unduh aplikasi\",\"j\":\"Buka Akun > Pasang aplikasi di HP (atau ikon unduh di atas). Di iPhone: tekan Bagikan lalu Tambah ke Layar Utama.\"},{\"t\":\"lokasi ditolak, di luar nabire, verifikasi\",\"j\":\"Aplikasi memeriksa lokasi sekali untuk memastikan Anda di Kabupaten Nabire. Bila lokasi tidak terbaca, pilih \\\"Saya warga Nabire, ajukan verifikasi\\\" lalu daftar; admin akan memeriksa akun Anda.\"},{\"t\":\"penipuan, lapor, laporkan, nomor palsu\",\"j\":\"Tekan tombol Laporkan pada link, produk, lapak, loker, atau komentar yang mencurigakan. Isi yang dilaporkan beberapa warga otomatis disembunyikan sampai diperiksa admin. Jangan transfer uang sebelum yakin.\"}]","bot_ai":"off","header_tombol":"[\"pasang\",\"akun\"]","chat_posisi":"kiri","popup_items":"[]","donasi_aktif":"on","popup_pasang":"on","popup_pasang_detik":"20","popup_pasang_frek":"minggu","popup_pasang_judul":"Pasang aplikasinya di HP","popup_pasang_teks":"Buka lebih cepat langsung dari layar utama, hemat kuota, dan tetap bisa melihat nomor darurat walau sinyal lemah.","umkm_urut":"acak","pengelola":"Nabire Kreatif","email_pengelola":"","legal_versi":"1","legal_disclaimer":"","legal_syarat":"","legal_privasi":""}/*CFG_BAWAAN_AKHIR*/;
+  LN.CFG_BAWAAN = /*CFG_BAWAAN*/{"nama_app":"Link Nabire","tagline":"Info, kontak penting & UMKM warga Nabire","logo":"","og_gambar":"","og_judul":"","og_deskripsi":"Direktori kontak penting, berita lokal, loker, UMKM, forum, dan donasi warga Kabupaten Nabire dalam satu aplikasi.","warna_primer":"#19628B","warna_aksen":"#41A1C7","sambutan":"Semua info penting Nabire dalam satu aplikasi.","bagian_beranda":"[{\"k\":\"cari\",\"on\":1},{\"k\":\"menu\",\"on\":1},{\"k\":\"darurat\",\"on\":1},{\"k\":\"pengumuman\",\"on\":1},{\"k\":\"terbaru\",\"on\":1},{\"k\":\"kategori\",\"on\":1},{\"k\":\"umkm\",\"on\":1},{\"k\":\"loker\",\"on\":1},{\"k\":\"ajakan\",\"on\":1}]","wilayah":"[[134.55,-2.80],[134.75,-2.62],[135.05,-2.50],[135.55,-2.46],[136.05,-2.46],[136.26,-2.58],[136.26,-3.45],[136.20,-3.80],[135.95,-3.94],[135.25,-3.94],[134.80,-3.80],[134.55,-3.50]]","toleransi_km":"5","lolos_hari":"30","akses_wilayah":"layanan","cerita_aktif":"on","cerita_tempat":"[\"chat\",\"forum\"]","khusus_warga":"[\"direktori\",\"darurat\",\"pengumuman\",\"donasi\",\"chat\"]","distrik":"[\"Nabire\",\"Nabire Barat\",\"Teluk Kimi\",\"Teluk Umar\",\"Uwapa\",\"Wanggar\",\"Siriwo\",\"Yaur\",\"Napan\",\"Makimi\",\"Wapoga\",\"Yaro\",\"Kepulauan Moora\",\"Dipa\",\"Menou\"]","wa_admin":"6281514144442","cache_segar_detik":"120","pesan_wa_produk":"Halo {lapak}, saya lihat di Link Nabire dan mau pesan:","menu_items":"[{\"id\":\"m-darurat\",\"nama\":\"Darurat\",\"ikon\":\"phone\",\"warna\":\"merah\",\"jenis\":\"halaman\",\"tujuan\":\"#/direktori/darurat\",\"on\":1},{\"id\":\"m-grupwa\",\"nama\":\"Grup WA\",\"ikon\":\"whatsapp\",\"warna\":\"hijau\",\"jenis\":\"kategori\",\"tujuan\":\"whatsapp\",\"on\":1},{\"id\":\"m-kurir\",\"nama\":\"Kurir\",\"ikon\":\"bike\",\"warna\":\"oranye\",\"jenis\":\"kategori\",\"tujuan\":\"kurir\",\"on\":1},{\"id\":\"m-umkm\",\"nama\":\"UMKM\",\"ikon\":\"store\",\"warna\":\"teal\",\"jenis\":\"halaman\",\"tujuan\":\"#/umkm\",\"on\":1},{\"id\":\"m-berita\",\"nama\":\"Berita\",\"ikon\":\"news\",\"warna\":\"biru\",\"jenis\":\"halaman\",\"tujuan\":\"#/info\",\"on\":1},{\"id\":\"m-loker\",\"nama\":\"Loker\",\"ikon\":\"briefcase\",\"warna\":\"ungu\",\"jenis\":\"halaman\",\"tujuan\":\"#/info/loker\",\"on\":1},{\"id\":\"m-forum\",\"nama\":\"Forum\",\"ikon\":\"chat\",\"warna\":\"biru\",\"jenis\":\"halaman\",\"tujuan\":\"#/forum\",\"on\":1},{\"id\":\"m-donasi\",\"nama\":\"Donasi\",\"ikon\":\"heart\",\"warna\":\"merah\",\"jenis\":\"halaman\",\"tujuan\":\"#/donasi\",\"on\":1},{\"id\":\"m-umum\",\"nama\":\"Info Penting\",\"ikon\":\"megaphone\",\"warna\":\"kuning\",\"jenis\":\"halaman\",\"tujuan\":\"#/info/pengumuman\",\"on\":1},{\"id\":\"m-peta\",\"nama\":\"Peta Nabire\",\"ikon\":\"map\",\"warna\":\"teal\",\"jenis\":\"web\",\"tujuan\":\"https://www.google.com/maps?q=Nabire,+Papua+Tengah&output=embed\",\"on\":1},{\"id\":\"m-semua\",\"nama\":\"Direktori\",\"ikon\":\"grid\",\"warna\":\"abu\",\"jenis\":\"halaman\",\"tujuan\":\"#/direktori\",\"on\":1}]","nav_bawah":"[\"#/\",\"#/umkm\",\"#/info\",\"#/forum\",\"#/akun\"]","forum_berita":"on","forum_berita_jam":"24","chat_aktif":"on","chat_warga":"on","chat_bot":"on","chat_ruang":"[{\"id\":\"umum\",\"nama\":\"Obrolan Umum\",\"ket\":\"Ngobrol santai sesama warga Nabire\",\"ikon\":\"chats\"},{\"id\":\"info\",\"nama\":\"Info Jalan & Cuaca\",\"ket\":\"Kondisi jalan, banjir, listrik, cuaca\",\"ikon\":\"megaphone\"},{\"id\":\"jualbeli\",\"nama\":\"Jual Beli\",\"ket\":\"Tawarkan & cari barang\",\"ikon\":\"store\"},{\"id\":\"hilang\",\"nama\":\"Kehilangan & Temuan\",\"ket\":\"Barang/dokumen hilang atau ditemukan\",\"ikon\":\"help\"}]","bot_nama":"Asisten Nabire","bot_sapa":"Halo! Saya asisten aplikasi ini. Tanyakan cara memakai aplikasi, nomor penting, atau cara membuka lapak.","bot_faq":"[{\"t\":\"daftar akun, cara daftar, buat akun, registrasi\",\"j\":\"Buka menu Akun > Daftar baru, lalu pilih akun Google (Gmail). Setelah itu lengkapi nomor HP, distrik, dan kata sandi. Berikutnya Anda bisa masuk dengan email/nomor HP + kata sandi.\"},{\"t\":\"lupa kata sandi, lupa password, reset sandi\",\"j\":\"Masuk dengan tombol Google memakai Gmail yang terdaftar, lalu buka Akun Saya > Ganti kata sandi dalam 30 menit. Tidak perlu kata sandi lama.\"},{\"t\":\"buka lapak, jualan, jual produk, toko online, umkm\",\"j\":\"Buka Akun Saya > Buka lapak (gratis). Isi nama lapak, nomor WA, distrik, dan jam buka. Setelah itu tekan Tambah produk (maks. 3 foto per produk). Pembeli akan memesan langsung lewat WhatsApp Anda.\"},{\"t\":\"pesan produk, beli, cara order, keranjang\",\"j\":\"Buka Pasar UMKM, pilih produk, lalu tekan Pesan via WA atau Keranjang. Pesanan dikirim lewat WhatsApp langsung ke penjual. Pembayaran dan pengantaran disepakati dengan penjual.\"},{\"t\":\"tambah grup wa, kirim link, daftarkan nomor, tambah kontak\",\"j\":\"Buka Direktori > Kirim link / kontak. Link grup WA, akun sosmed, website, atau nomor usaha akan tayang setelah disetujui admin.\"},{\"t\":\"nomor darurat, polisi, ambulans, pemadam, damkar\",\"j\":\"Nomor darurat ada di Beranda bagian Nomor darurat, atau menu Darurat. Tekan kartunya untuk langsung menelepon. Nomor nasional: Polisi 110, Pemadam 113, Ambulans/Gawat darurat 119.\"},{\"t\":\"kirim berita, kirim loker, kontributor\",\"j\":\"Mengirim berita dan loker khusus akun kontributor. Hubungi admin lewat Akun > Hubungi admin agar akun Anda dijadikan kontributor. Kiriman tayang setelah disetujui admin.\"},{\"t\":\"forum, buat topik, komentar, balas\",\"j\":\"Buka Forum > Topik baru untuk membuat diskusi. Di setiap topik Anda bisa berkomentar dan menekan Balas pada komentar warga lain. Berita 24 jam terakhir juga otomatis muncul di forum.\"},{\"t\":\"pasang aplikasi, install, unduh aplikasi\",\"j\":\"Buka Akun > Pasang aplikasi di HP (atau ikon unduh di atas). Di iPhone: tekan Bagikan lalu Tambah ke Layar Utama.\"},{\"t\":\"lokasi ditolak, di luar nabire, verifikasi\",\"j\":\"Aplikasi memeriksa lokasi sekali untuk memastikan Anda di Kabupaten Nabire. Bila lokasi tidak terbaca, pilih \\\"Saya warga Nabire, ajukan verifikasi\\\" lalu daftar; admin akan memeriksa akun Anda.\"},{\"t\":\"penipuan, lapor, laporkan, nomor palsu\",\"j\":\"Tekan tombol Laporkan pada link, produk, lapak, loker, atau komentar yang mencurigakan. Isi yang dilaporkan beberapa warga otomatis disembunyikan sampai diperiksa admin. Jangan transfer uang sebelum yakin.\"}]","bot_ai":"off","header_tombol":"[\"pasang\",\"akun\"]","chat_posisi":"kiri","popup_items":"[]","donasi_aktif":"on","popup_pasang":"on","popup_pasang_detik":"20","popup_pasang_frek":"minggu","popup_pasang_judul":"Pasang aplikasinya di HP","popup_pasang_teks":"Buka lebih cepat langsung dari layar utama, hemat kuota, dan tetap bisa melihat nomor darurat walau sinyal lemah.","umkm_urut":"acak","pengelola":"Nabire Kreatif","email_pengelola":"","legal_versi":"1","legal_disclaimer":"","legal_syarat":"","legal_privasi":""}/*CFG_BAWAAN_AKHIR*/;
   LN.pakaiCfg = c => Object.assign({}, LN.CFG_BAWAAN, c || {});
   /** Bandingkan versi "1.4.1" vs "1.4" → -1/0/1. */
   LN.bandingVersi = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0 ? -1 : 1; } return 0; };
@@ -84,6 +84,10 @@
     if (u.indexOf('demo-file:') === 0) { const st = LN._demoEnv && LN._demoEnv.__state; return (st && st.files[u.slice(10)]) || ''; }
     if (/^assets\//.test(u)) return LN.base + u;
     if (/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u)) return u + '=w' + (w || 600);
+    // tautan Google Drive biasa (file/d/ID, open?id=, uc?id=) → alamat gambar langsung yang ringan
+    const dv = /^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|(?:open|uc|thumbnail)\?(?:[^#]*&)?id=)([\w-]{20,})/.exec(u);
+    if (dv) return 'https://lh3.googleusercontent.com/d/' + dv[1] + '=w' + (w || 600);
+    if (/^http:\/\//.test(u)) return 'https://' + u.slice(7);
     return /^https:\/\//.test(u) ? u : '';
   };
   /** asli = alamat cadangan (mis. gambar kecil dari RSS) bila versi besar gagal dimuat. */
@@ -358,8 +362,10 @@
     ? location.origin + '/s/' + jenis + (id ? '/' + encodeURIComponent(id) : '')
     : LN.linkApp() + (hash || '');
   LN.bagikan = async (o) => {
-    if (navigator.share) { try { await navigator.share(o); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const rekam = o.rekam; delete o.rekam;
+    if (navigator.share) { try { await navigator.share(o); if (rekam && LN.rekamBagi) LN.rekamBagi(rekam); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     LN.salin((o.text ? o.text + '\n' : '') + (o.url || ''));
+    if (rekam && LN.rekamBagi) LN.rekamBagi(rekam);
   };
   LN.muatSkrip = src => new Promise((ok, gagal) => {
     if (LN.$('script[data-src="' + src + '"]')) return ok();
@@ -388,7 +394,7 @@
           try { const raw = localStorage.getItem('ln:demo:db'); if (raw) st = M.bacaJSON(raw); } catch (e) { st = null; }
           const env = M.buatLingkungan({ state: st, pemilik: 'pemilik@demo.local' });
           const B = window.LN_DEMO_BACKEND(env);
-          if (!st) B.setupAppEnvironment();
+          if (!st) { B.setupAppEnvironment(); if (window.__aksesUji) B._uji.setSetelan_('akses_wilayah', window.__aksesUji); }   // __aksesUji: hanya untuk uji otomatis
           // tiruan pemicu 30 menit: perbarui berita RSS contoh
           const t = Date.parse(env.__state.props.RSS_TERAKHIR || '') || 0;
           if (Date.now() - t > 30 * 60000) { try { B.ambilBeritaOtomatis(); } catch (e) { console.warn(e); } }
@@ -510,7 +516,7 @@
     history.go(-n);
   };
   window.addEventListener('popstate', () => {
-    if (document.querySelector('.penampil-foto.buka')) return;   // penampil foto menangani tombol kembali sendiri
+    if (document.querySelector('.penampil-foto.buka, .cerita-layar')) return;   // penampil foto menangani tombol kembali sendiri
     if (abaikanPop > 0) {
       abaikanPop--;
       if (!abaikanPop && hashTunda) { const h = hashTunda; hashTunda = null; setTimeout(() => { location.hash = h; }, 0); }
@@ -518,7 +524,7 @@
     }
     if (tumpukan.length) lepas(tumpukan.pop());
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tumpukan.length && !document.querySelector('.penampil-foto.buka')) UI.tutup(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tumpukan.length && !document.querySelector('.penampil-foto.buka, .cerita-layar')) UI.tutup(); });
 
   UI.konfirmasi = (o) => new Promise(selesai => {
     let jawab = false;
@@ -556,17 +562,24 @@
   });
 
   // ---------- tema ----------
+  /** Mode gelap otomatis: aktif malam (18.00–06.00 jam HP), mati siang. Tombol manual berlaku sampai pergantian
+   *  siang/malam berikutnya, lalu kembali otomatis. */
   LN.tema = {
-    nilai: () => S.get('tema', 'auto'),
+    malam: (d) => { const j = (d || new Date()).getHours(); return j >= 18 || j < 6; },
+    batas() { const d = new Date(), j = d.getHours(), b = new Date(d); b.setMinutes(0, 0, 0); if (j < 6) b.setHours(6); else if (j < 18) b.setHours(18); else { b.setDate(b.getDate() + 1); b.setHours(6); } return b.getTime(); },
+    nilai() { const t = S.get('tema', 'auto'); if (t && typeof t === 'object') return t.s > Date.now() ? t.v : 'auto'; return t === 'gelap' || t === 'terang' ? 'auto' : t; },
     terap() {
       const v = this.nilai();
-      const gelap = v === 'gelap' || (v === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      const gelap = v === 'gelap' || (v === 'auto' && this.malam());
       document.documentElement.dataset.theme = gelap ? 'dark' : 'light';
       const m = LN.$('meta[name="theme-color"]'); if (m) m.content = gelap ? '#0F2230' : '#ffffff';
     },
-    ganti() { const g = document.documentElement.dataset.theme === 'dark'; S.set('tema', g ? 'terang' : 'gelap'); this.terap(); }
+    ganti() { const g = document.documentElement.dataset.theme === 'dark'; S.set('tema', { v: g ? 'terang' : 'gelap', s: this.batas() }); this.terap(); },
+    ket() { return this.nilai() === 'auto' ? 'Otomatis · gelap 18.00–06.00' : 'Manual sampai ' + (this.malam() ? 'pagi' : 'malam'); }
   };
   LN.tema.terap();
+  setInterval(() => { const a = document.documentElement.dataset.theme; LN.tema.terap(); if (a !== document.documentElement.dataset.theme) LN.emit('tema'); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) LN.tema.terap(); });
   LN.terapWarna = (cfg) => {
     if (!cfg) return;
     const r = document.documentElement.style;
@@ -673,7 +686,7 @@
       }
       return min <= (Number(cfg.toleransi_km) || 0);
     },
-    cek(cfg) {
+    cek(cfg, segar) {
       return new Promise(selesai => {
         if (!navigator.geolocation) return selesai({ status: 'galat', pesan: 'HP ini tidak mendukung GPS di browser.' });
         if (!window.isSecureContext) return selesai({ status: 'galat', pesan: 'Lokasi hanya bisa dicek di alamat https.' });
@@ -682,7 +695,7 @@
           selesai({ status: this.dalam(lat, lng, cfg) ? 'lolos' : 'luar', lat, lng, acc });
         }, err => {
           selesai({ status: 'galat', pesan: err.code === 1 ? 'Izin lokasi ditolak.' : err.code === 3 ? 'GPS terlalu lama merespons.' : 'Lokasi tidak bisa dibaca.' });
-        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 });
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: segar ? 0 : 120000 });
       });
     },
     simpan(h) { S.set('gerbang', { status: h.status, lat: h.lat, lng: h.lng, t: Date.now() }); },

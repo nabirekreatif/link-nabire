@@ -205,6 +205,86 @@ Mengganti `Kode.gs` saja **belum cukup**: Web App tetap menjalankan versi lama s
 
 Sejak versi 1.4.1 dasbor otomatis memeriksa versi server dan menampilkan langkah di atas bila server tertinggal.
 
+## Memperbarui ke versi 1.8.1 (dari 1.8.0) — hanya frontend
+
+Yang baru:
+- Nama lapak di kartu produk tampil polos (tanpa kotak).
+- Foto produk selalu punya ruang, termasuk di HP/browser lama. Tautan Google Drive biasa (`drive.google.com/file/d/…`,
+  `uc?id=…`) dan alamat `http://` otomatis diubah ke alamat gambar yang bisa tampil.
+- Lebih ringan & tanpa kedip: gambar yang terlihat di layar pertama langsung dimuat dan ditunggu sebelum splash
+  selesai, gambar lain diunduh diam-diam di latar, dan halaman tidak digambar ulang bila datanya tidak berubah.
+- **Mode gelap otomatis**: aktif malam (18.00–06.00 jam HP), mati siang. Tombol Mode gelap tetap berfungsi; pilihan
+  manual berlaku sampai pergantian siang/malam berikutnya, lalu kembali otomatis.
+- Layar "Izinkan & cek lokasi" pada menu terkunci tidak lagi punya tombol X; batal lewat **Kembali ke halaman umum**.
+
+Langkah: ganti semua berkas frontend dengan isi ZIP → `git push`. Blogger: isi `VERSI = 1.8.1`. Backend (Kode.gs)
+**tidak perlu** diubah.
+
+## Memperbarui ke versi 1.8 (dari 1.7)
+
+Yang baru:
+- **Menu terkunci dipilih admin** (`Dasbor → Tampilan → Menu terkunci (wilayah)`, khusus superadmin). Setiap menu bisa
+  diset **Dikunci** atau **Umum**: direktori, kontak darurat lokal, pengumuman, donasi, chat, cerita, forum, berita,
+  lowongan, Pasar UMKM, peta, dan semua menu web/link buatan Anda. Ada tombol *Kunci semua* / *Buka semua*.
+- **Alur menu terkunci:** saat pengunjung membuka menu yang dikunci, aplikasi meminta **izin cek lokasi** dulu. Bila
+  lolos (di Kabupaten Nabire), ia memilih **Masuk/Daftar akun** atau **Lanjut sebagai tamu**. Izin tamu berlaku sesuai
+  pengaturan "lolos hari" lalu ditanya lagi. Menu yang **Umum** tetap bisa dibuka tanpa cek lokasi dan tanpa login.
+- **Profil lapak lebih rapi:** sampul tipis, logo kecil, angka Pengikut/Produk/Dilihat, tombol Chat · Ikuti · Bagikan ·
+  Laporkan dalam satu baris yang ringkas.
+- **Cerita (story) warga** di atas halaman **Chat** dan **Forum**, seperti story WA/Instagram: cerita teks berwarna atau
+  foto, tampil 24 jam, lingkaran berwarna untuk yang belum dilihat, ketuk kanan/kiri untuk pindah, tahan untuk jeda,
+  geser ke bawah untuk menutup, tombol suka, jumlah dilihat, laporkan/hapus. Pengikut mendapat notifikasi cerita baru.
+  Atur di `Dasbor → Tampilan → Cerita (story)`: nyalakan/matikan dan pilih tampil di Chat, Forum, atau keduanya.
+  Moderasi semua cerita di `Dasbor → Isi → Cerita`.
+
+Langkah:
+1. Apps Script: ganti `Kode.gs` & `DataContoh.gs` → Simpan → jalankan `setupAppEnvironment` (membuat sheet **Cerita**)
+   → **Terapkan → Kelola deployment → ✏️ Edit → Versi baru**.
+2. GitHub/Vercel: ganti semua berkas frontend dengan isi ZIP → `git push`.
+3. Blogger: isi `VERSI = 1.8.0` di gadget PENGATURAN TEMA.
+4. Buka **Dasbor → Tampilan → Menu terkunci (wilayah)**, pilih menu yang dikunci → Simpan.
+
+Catatan jujur: untuk direktori, kontak darurat lokal, pengumuman, donasi, chat, dan cerita, **datanya juga ditahan
+server** (tidak dikirim ke pengunjung yang belum lolos). Untuk forum, berita, loker, UMKM, peta, dan menu web buatan
+Anda, kuncinya berlaku **di tampilan aplikasi**; datanya tetap publik (misalnya tetap muncul di pratinjau tautan
+WhatsApp). GPS tetap bisa dipalsukan oleh orang yang sangat niat.
+
+## Memperbarui ke versi 1.7 (dari 1.6)
+
+Yang baru:
+- **Platform berbasis wilayah.** Halaman umum (beranda, Pasar UMKM, lapak, produk, berita, loker, forum, info umum)
+  terbuka untuk siapa saja tanpa cek lokasi. Layanan khusus warga Nabire (direktori nomor penting & grup WA, kontak
+  darurat lokal, pengumuman masyarakat, donasi, chat warga) hanya untuk **akun yang lokasinya terverifikasi di
+  Kabupaten Nabire** atau diverifikasi admin. Datanya **tidak dikirim** ke pengunjung lain, jadi tidak bisa diintip.
+  Nomor darurat nasional (110, 112, 113, 115, 119) tetap tampil untuk semua orang.
+- **Apresiasi kontributor:** tombol **Bermanfaat**, **Terima kasih**, dan **Bagikan** di setiap informasi (kontak
+  direktori, berita, loker, pengumuman, donasi), nama kontributor + lencananya, dan status "Diperiksa admin".
+- **Kontribusi Saya** (`Akun → Kontribusi saya`): lencana dan kemajuan ke lencana berikutnya, jumlah dilihat,
+  dihubungi, bermanfaat, terima kasih, dibagikan, pengikut, serta status verifikasi tiap kiriman.
+- **Lencana:** Kontributor Pemula (1 info terverifikasi), Kontributor Aktif (5), Kontributor Peduli (15 + 30
+  apresiasi), Pahlawan Informasi Nabire (40 + 150 apresiasi + 2.000 kali dilihat).
+- **Notifikasi apresiasi** (ikon lonceng): saat info dinilai bermanfaat/diberi terima kasih (digabung per hari agar
+  tidak berisik), saat terverifikasi/ditolak admin, saat dilihat 10/50/100/250/500/1.000… kali, lencana baru,
+  pengikut baru, dan produk/info baru dari yang Anda ikuti.
+- **Statistik dilihat nyata:** dihitung saat kartu/isi benar-benar tampil di layar ≥1 detik atau detailnya dibuka,
+  maksimal 1× per perangkat per 12 jam. Bukan perkiraan. Angka diperbarui tiap jam (atau saat dasbor dibuka).
+- **Ikuti:** ikuti lapak (dapat kabar produk baru, bagian "Dari lapak yang Anda ikuti" di Pasar UMKM) dan ikuti
+  warga kontributor dari **profil publik** `#/warga/<id>`.
+
+Langkah:
+1. Apps Script: ganti `Kode.gs` & `DataContoh.gs` → Simpan → jalankan `setupAppEnvironment` (membuat sheet
+   **Apresiasi, StatIsi, Notif, Ikuti** dan kolom `lencana` di Users) → **Terapkan → Kelola deployment → ✏️ Edit → Versi baru**.
+2. GitHub/Vercel: ganti semua berkas frontend dengan isi ZIP → `git push`.
+3. Blogger: isi `VERSI = 1.7.0` di gadget PENGATURAN TEMA.
+4. Atur di **Dasbor → Tampilan → Akses warga & wilayah** (khusus superadmin):
+   - *Halaman umum terbuka, layanan khusus untuk warga terverifikasi* (bawaan, disarankan)
+   - *Seluruh aplikasi dicek lokasi saat dibuka* (cara lama)
+   - *Tanpa batasan wilayah*
+   dan pilih layanan mana yang khusus warga.
+
+Catatan jujur: verifikasi memakai GPS HP. GPS bisa dipalsukan oleh orang yang sangat niat, jadi untuk data yang
+sangat sensitif tetap andalkan pemeriksaan admin (Antrean → Warga). Lokasi tepat tidak disimpan; hanya dibulatkan ±1 km.
+
 ## Memperbarui ke versi 1.6 (dari 1.5)
 
 Yang baru: **pratinjau tautan dinamis (Open Graph)** — setiap produk, lapak, donasi, berita, pengumuman, loker,
