@@ -71,7 +71,10 @@
     return LN.tanggal(iso);
   };
   LN.sisaHari = tgl => { if (!tgl) return null; const a = Date.parse(String(tgl).slice(0, 10) + 'T23:59:59+09:00'); return Math.ceil((a - Date.now()) / 864e5); };
+  /** Rapikan jam ("09:00", "9.00", "Sat Dec 30 1899 09:00:00 GMT…") → "09:00"; selain itu kosong. */
+  LN.jam = v => { const m = /(?:^|\D)([01]?\d|2[0-3])[:.]([0-5]\d)/.exec(String(v == null ? '' : v)); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; };
   LN.statusBuka = (buka, tutup) => {
+    buka = LN.jam(buka); tutup = LN.jam(tutup);
     if (!buka || !tutup) return null;
     const j = LN.wit().jam;
     return buka <= tutup ? (j >= buka && j < tutup) : (j >= buka || j < tutup);

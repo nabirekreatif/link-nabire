@@ -1344,6 +1344,12 @@ function sheet_(nama) {
 function kolom_(nama) { return SHEET_TANPA_UMUM.indexOf(nama) >= 0 ? SKEMA[nama] : SKEMA[nama].concat(['dibuat', 'diubah', 'is_demo']); }
 
 function nilaiBaca_(v, k) {
+  // jam yang terlanjur diubah Sheets menjadi waktu (30 Des 1899) → "HH:mm"
+  if (k === 'jam_buka' || k === 'jam_tutup') {
+    // String(Date) memakai zona waktu skrip, sama dengan yang terlihat di Sheet (mis. "… 09:00:00 GMT+0922 …")
+    const m = /(?:^|\D)([01]?\d|2[0-3])[:.]([0-5]\d)/.exec(String(v == null ? '' : v));
+    return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+  }
   if (v instanceof Date) return KOLOM_TEKS.indexOf(k) >= 0 && k !== 'tanggal' ? String(v) : (k === 'tanggal' ? tgl_(v) : iso_(v));
   if (KOLOM_BOOL.indexOf(k) >= 0) return v === true || String(v).toUpperCase() === 'TRUE';
   if (KOLOM_TEKS.indexOf(k) >= 0) return v === '' || v == null ? '' : String(v);
@@ -3027,6 +3033,6 @@ function isiDataContoh_() {
   bump_();
 }
 
-  return { doGet: doGet, doPost: doPost, setupAppEnvironment: setupAppEnvironment, resetDataContoh: resetDataContoh, kosongkanDataContoh: kosongkanDataContoh, resetSuperadmin: resetSuperadmin, simpanStatistik: simpanStatistik, ambilBeritaOtomatis: ambilBeritaOtomatis, _uji: { gambarBesar_: gambarBesar_, dalamWilayah_: dalamWilayah_, bersihHeader_: bersihHeader_, setSetelan_: setSetelan_, simpanStatIsi_: simpanStatIsi_ } };
+  return { doGet: doGet, doPost: doPost, setupAppEnvironment: setupAppEnvironment, resetDataContoh: resetDataContoh, kosongkanDataContoh: kosongkanDataContoh, resetSuperadmin: resetSuperadmin, simpanStatistik: simpanStatistik, ambilBeritaOtomatis: ambilBeritaOtomatis, _uji: { gambarBesar_: gambarBesar_, dalamWilayah_: dalamWilayah_, bersihHeader_: bersihHeader_, setSetelan_: setSetelan_, simpanStatIsi_: simpanStatIsi_, nilaiBaca_: nilaiBaca_ } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

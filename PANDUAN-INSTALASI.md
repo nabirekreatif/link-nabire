@@ -205,6 +205,20 @@ Mengganti `Kode.gs` saja **belum cukup**: Web App tetap menjalankan versi lama s
 
 Sejak versi 1.4.1 dasbor otomatis memeriksa versi server dan menampilkan langkah di atas bila server tertinggal.
 
+## Memperbarui ke versi 1.9.1 (dari 1.9.0)
+
+Yang baru:
+- **Perbaikan jam buka/tutup** yang tampil acak ("Sat Dec 30 1899 09:00:00 GMT+0922…"). Penyebabnya Google Sheets
+  mengubah isian jam menjadi format waktu. Sekarang dibaca ulang otomatis menjadi "09:00" — data lama tidak perlu diubah.
+- **Lapak PRO punya 2 tab**: **Lapak** (semua bagian sesuai tata letak, produk hanya cuplikan 6 + tombol
+  *Lihat semua produk*) dan **Produk** (hanya produk, lengkap dengan cari, filter kategori, dan gaya tampilan).
+  Link tab produk: `…/#/lapak/namalapak/produk`.
+- **Kode QR lapak** di Dasbor PRO: poster siap cetak (nama lapak + QR + link), tombol **Unduh PNG** dan **Cetak**.
+  Saat dipindai kamera HP langsung membuka lapak.
+
+Langkah: Apps Script ganti `Kode.gs` → **Versi baru** (untuk perbaikan jam) · GitHub/Vercel: ganti frontend dari ZIP
+→ `git push` · Blogger: `VERSI = 1.9.1`.
+
 ## Memperbarui ke versi 1.9 (dari 1.8) — Akun PRO
 
 Yang baru:

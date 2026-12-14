@@ -45,7 +45,7 @@
   function pakai(d) {
     Wilayah.pub = d; D = Object.assign({}, d); LN.cfg = LN.pakaiCfg(d.cfg);
     LN.terapWarna(LN.cfg);
-    I.lapak = {}; (d.lapak || []).forEach(l => { I.lapak[l.id] = l; if (l.slug) I.lapak[String(l.slug).toLowerCase()] = l; });
+    I.lapak = {}; (d.lapak || []).forEach(l => { l.jam_buka = LN.jam(l.jam_buka); l.jam_tutup = LN.jam(l.jam_tutup); I.lapak[l.id] = l; if (l.slug) I.lapak[String(l.slug).toLowerCase()] = l; });
     I.produk = {}; (d.produk || []).forEach(p => { I.produk[p.id] = p; });
     I.kat = {}; (d.kategori || []).filter(k => k.jenis === 'link').forEach(k => { I.kat[k.kode] = k; });
     I.katProduk = (d.kategori || []).filter(k => k.jenis === 'produk');
@@ -175,7 +175,7 @@
       case '': html = halBeranda(); break;
       case 'direktori': st.katDir = p[1] === 'l' ? '' : (p[1] || ''); html = halDirektori(); break;
       case 'umkm': html = halUmkm(p[1]); break;
-      case 'lapak': html = halLapak(p[1] || ''); break;
+      case 'lapak': html = halLapak(p[1] || '', p[2]); break;
       case 'pro': html = halPro(p[1]); break;
       case 'produk': html = I.produk[p[1]] ? halLapak(I.produk[p[1]].lapak_id) : kosong('bag', 'Produk tidak ditemukan', 'Mungkin sudah habis atau disembunyikan penjual.', '<a class="btn btn-soft" href="#/umkm">Lihat produk lain</a>'); break;
       case 'info': st.infoTab = p[1] || 'berita'; html = halInfo(); break;
@@ -222,7 +222,7 @@
     direktori: (p) => { if (p[1] === 'l' && p[2]) setTimeout(() => bukaLink(p[2]), 120); },
     warga: (p) => muatWarga(p[1]),
     notif: () => muatNotif(),
-    lapak: () => { Ikut.muat(); const c = document.querySelector('#view [data-lp-cari]'); if (c) c.addEventListener('input', LN.debounce(() => { LP.q = c.value; segarProdukLapak(); }, 180)); },
+    lapak: (p) => { Ikut.muat(); if (hashSebelum && hashSebelum.indexOf('#/lapak/' + p[1]) === 0 && hashSebelum !== location.hash) { const t = document.querySelector('.lp-tab'); if (t) window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.scrollY - 4)); } const c = document.querySelector('#view [data-lp-cari]'); if (c) c.addEventListener('input', LN.debounce(() => { LP.q = c.value; segarProdukLapak(); }, 180)); },
     pro: (p) => { if (Api.user && (!PRO || !p[1])) muatPro(!!PRO); if (p[1] === 'atur') pasangProAtur(); },
     umkm: () => Ikut.muat(),
     donasi: (p) => { if (p[1]) { Lihat.catat('D:' + p[1], 'v'); Apr.muat(); } },
@@ -792,7 +792,7 @@
       UI.tutup(); render(true);
     };
   }
-  function halLapak(id) {
+  function halLapak(id, tab) {
     const l = I.lapak[id] || I.lapak[String(id || '').toLowerCase()];
     if (!l) return kosong('store', 'Lapak tidak ditemukan', 'Mungkin sudah ditutup pemiliknya.', '<a class="btn btn-soft" href="#/umkm">Ke Pasar UMKM</a>');
     if (LP.id !== l.id) { LP.id = l.id; LP.q = ''; LP.kat = ''; }
@@ -819,15 +819,20 @@
     const B = {
       tentang: () => l.deskripsi ? '<section class="bagian lp-bagian">' + kepala('store', 'Tentang') + '<div class="kartu pad lp-tentang"><p>' + esc(l.deskripsi) + '</p>' + (l.alamat ? '<p class="muted kecil">' + ik('location') + esc(l.alamat) + (l.distrik ? ', ' + esc(l.distrik) : '') + '</p>' : '') + '</div></section>' : '',
       sosmed: () => g.sosmed && g.sosmed.length ? '<section class="bagian lp-bagian"><div class="sosmed-daftar">' + g.sosmed.map(x => { const m = SOSMED[x.j] || SOSMED.website; return '<a class="sosmed-btn" style="--sw:' + m[2] + '" href="' + esc(x.u) + '" target="_blank" rel="noopener"><span class="sw-ikon">' + ik(m[1]) + '</span><span class="sw-teks">' + esc(x.t || m[0]) + '</span>' + ik('external', 'sw-luar') + '</a>'; }).join('') + '</div></section>' : '',
-      produk: () => '<section class="bagian lp-bagian">' + kepala('bag', p.length + ' produk') +
+      produk: () => g && tab !== 'produk' ? '<section class="bagian lp-bagian">' + kepala('bag', p.length + ' produk') +
+        '<div id="lpProduk">' + (p.length ? produkLapakTampil(l, p.slice(0, 6), true) : kosong('bag', 'Belum ada produk', '')) + '</div>' +
+        (p.length > 6 ? '<a class="btn-lagi lp-semua" href="' + esc(hrefLapak(l)) + '/produk"><span>Lihat semua produk (' + p.length + ')</span>' + ik('chevr') + '</a>' : '') + '</section>' :
+        '<section class="bagian lp-bagian">' + kepala('bag', p.length + ' produk') +
         (g && g.cari !== false && p.length > 3 ? '<div class="cari polos lp-cari">' + ik('search') + '<input type="search" data-lp-cari placeholder="Cari di lapak ini…" value="' + esc(LP.q) + '" aria-label="Cari produk di lapak ini"></div>' : '') +
         (g && g.filter !== false && kat.length > 1 ? '<div class="chips lp-kat">' + [''].concat(kat).map(k => '<button class="chip' + (LP.kat === k ? ' aktif' : '') + '" data-act="lpKat" data-k="' + esc(k) + '">' + esc(k || 'Semua') + '</button>').join('') + '</div>' : '') +
         '<div id="lpProduk">' + produkLapakTampil(l, p) + '</div></section>',
       peta: () => g.peta && g.peta.on ? '<section class="bagian lp-bagian">' + kepala('map', 'Lokasi') + '<div class="kartu lp-peta"><iframe src="' + esc(urlPeta(g.peta)) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Peta lokasi ' + esc(l.nama) + '" allowfullscreen></iframe>' +
         (g.peta.q ? '<div class="lp-peta-kaki"><span class="potong2">' + ik('location') + esc(g.peta.q) + '</span><a class="btn btn-soft btn-kecil" href="https://www.google.com/maps/search/?api=1&amp;query=' + esc(encodeURIComponent(g.peta.q)) + '" target="_blank" rel="noopener">' + ik('external') + ' Buka Maps</a></div>' : '') + '</div></section>' : ''
     };
-    const urut = g ? g.urut.filter(k => (g.mati || []).indexOf(k) < 0 || k === 'produk') : ['produk'];
-    return '<div class="lapak-hal"' + warna + '>' + kartu + urut.map(k => B[k] ? B[k]() : '').join('') +
+    const urut = !g ? ['produk'] : tab === 'produk' ? ['produk'] : g.urut.filter(k => (g.mati || []).indexOf(k) < 0 || k === 'produk');
+    const tabs = g ? '<nav class="lp-tab" aria-label="Bagian lapak"><a href="' + esc(hrefLapak(l)) + '"' + (tab !== 'produk' ? ' class="aktif" aria-current="page"' : '') + '>' + ik('store') + 'Lapak</a>' +
+      '<a href="' + esc(hrefLapak(l)) + '/produk"' + (tab === 'produk' ? ' class="aktif" aria-current="page"' : '') + '>' + ik('bag') + 'Produk<span>' + p.length + '</span></a></nav>' : '';
+    return '<div class="lapak-hal"' + warna + '>' + kartu + tabs + urut.map(k => B[k] ? B[k]() : '').join('') +
       '<p class="catatan-aman">' + ik('shield') + '<span>Lapak dikelola langsung oleh pemiliknya. Pesanan, pembayaran, dan pengantaran disepakati dengan penjual. <a href="#/legal/disclaimer">Disclaimer</a></span></p></div>';
   }
   function bukaProduk(id) {
@@ -1220,9 +1225,9 @@
     return proMuat;
   }
   const gayaLapak = l => (l && l.pro && l.gaya) ? l.gaya : null;
-  function produkLapakTampil(l, semua) {
+  function produkLapakTampil(l, semua, cuplikan) {
     const g = gayaLapak(l) || {};
-    const q = LP.id === l.id ? LP.q.trim().toLowerCase() : '', kat = LP.id === l.id ? LP.kat : '';
+    const q = LP.id === l.id && !cuplikan ? LP.q.trim().toLowerCase() : '', kat = LP.id === l.id && !cuplikan ? LP.kat : '';
     const isi = semua.filter(p => (!kat || p.kategori === kat) && (!q || (p.nama + ' ' + p.kategori + ' ' + (p.deskripsi || '')).toLowerCase().indexOf(q) >= 0));
     if (!isi.length) return semua.length ? kosong('search', 'Produk tidak ditemukan', 'Coba kata lain atau pilih Semua.') : kosong('bag', 'Belum ada produk', '');
     if (g.tampil === 'daftar') return '<div class="daftar dua">' + isi.map(kartuProdukBaris).join('') + '</div>';
@@ -1230,7 +1235,7 @@
   }
   function segarProdukLapak() {
     const l = I.lapak[LP.id], w = document.getElementById('lpProduk');
-    if (l && w) { w.innerHTML = produkLapakTampil(l, D.produk.filter(x => x.lapak_id === l.id)); Lihat.amati(); }
+    if (l && w && document.querySelector('[data-lp-cari], .lp-kat')) { w.innerHTML = produkLapakTampil(l, D.produk.filter(x => x.lapak_id === l.id)); Lihat.amati(); }
   }
   function urlPeta(pt) { return pt.embed || 'https://maps.google.com/maps?q=' + encodeURIComponent(pt.q) + '&z=16&output=embed'; }
 
@@ -1298,6 +1303,10 @@
         '<label class="field"><span>Link profil warga</span><div class="awalan"><small>…/#/warga/</small><input name="slug_warga" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="namaanda" value="' + esc(PRO.slug || '') + '" data-pratinjau="' + esc(dasar + '#/warga/') + '"></div><div class="link-pratinjau"><span data-pr="slug_warga"></span><button type="button" class="btn-ikon" data-salin-link="slug_warga" aria-label="Salin link profil">' + ik('copy') + '</button></div></label>' +
         (l ? '<label class="field"><span>Link lapak</span><div class="awalan"><small>' + (LN.ogAktif ? '…/s/lapak/' : '…/#/lapak/') + '</small><input name="slug_lapak" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="lapakanda" value="' + esc(l.slug || '') + '" data-pratinjau="' + esc(asal) + '"></div><div class="link-pratinjau"><span data-pr="slug_lapak"></span><button type="button" class="btn-ikon" data-salin-link="slug_lapak" aria-label="Salin link lapak">' + ik('copy') + '</button></div><small>3–30 huruf kecil/angka, boleh tanda - _ . di tengah. Link lama (kode acak) tetap berfungsi.</small></label>' : '<p class="muted kecil">Buka lapak dulu untuk mengatur link & tampilan lapak.</p>') +
       '</section>' +
+      (l ? '<section class="kartu pad pro-blok"><h2>' + ik('qr') + 'Kode QR lapak</h2><div class="qr-pro"><div class="qr-kotak"><canvas id="qrLapak" width="560" height="760" aria-label="Kode QR menuju lapak"></canvas></div>' +
+          '<div class="qr-teks"><p>Cetak dan tempel di toko, kemasan, atau brosur. Saat dipindai kamera HP, pembeli langsung masuk ke lapak Anda.</p><small class="muted" data-qr-link></small>' +
+          '<div class="qr-aksi"><button type="button" class="btn btn-primary" data-qr-unduh>' + ik('download') + ' Unduh PNG</button><button type="button" class="btn btn-soft" data-qr-cetak>' + ik('printer') + ' Cetak</button></div>' +
+          '<small class="muted kecil">QR memakai link lapak yang sudah disimpan. Setelah mengganti link, tekan Simpan dulu.</small></div></div></section>' : '') +
       (l ? '<section class="kartu pad pro-blok"><h2>' + ik('image') + 'Sampul lapak</h2><div class="foto-slot lebar" data-sampul>' + (l.sampul ? LN.imgTag(l.sampul, '', 900) + '<button type="button" class="hapus-foto" aria-label="Hapus sampul">' + ik('x') + '</button>' : ik('image') + '<input type="file" accept="image/*" aria-label="Pilih sampul">') + '</div><small class="muted kecil">Ukuran ideal mendatar 1200×400. Kosong = sampul warna tema.</small></section>' +
         '<section class="kartu pad pro-blok"><h2>' + ik('palette') + 'Warna tema lapak</h2><div class="warna-pilih">' +
           '<label class="wp"><input type="radio" name="warna" value=""' + (!warnaKini ? ' checked' : '') + '><span class="wp-bawaan" title="Bawaan aplikasi">' + ik('refresh') + '</span></label>' +
@@ -1316,11 +1325,53 @@
           '<div class="field"><span>Gaya tampilan</span><div class="pilih-gaya">' + [['kotak', 'tiles', 'Kotak'], ['daftar', 'rows', 'Daftar'], ['besar', 'image', 'Besar']].map(t => '<label><input type="radio" name="tampil" value="' + t[0] + '"' + ((g.tampil || 'kotak') === t[0] ? ' checked' : '') + '><span>' + ik(t[1]) + t[2] + '</span></label>').join('') + '</div></div></section>' : '') +
       '<div class="pro-simpan"><button type="submit" class="btn btn-primary btn-blok">' + ik('check') + ' Simpan tampilan</button></div></form>';
   }
+  /** Poster QR lapak: digambar di canvas (bisa diunduh sebagai PNG & dicetak). */
+  function linkLapakPro() {
+    const l = PRO && PRO.lapak; if (!l) return '';
+    const dasar = LN.linkApp().replace(/#.*$/, '').replace(/\/?$/, '/');
+    return LN.ogAktif ? location.origin + '/s/lapak/' + encodeURIComponent(l.slug || l.id) : dasar + '#/lapak/' + encodeURIComponent(l.slug || l.id);
+  }
+  async function gambarQrLapak(cv) {
+    const l = PRO && PRO.lapak; if (!cv || !l) return;
+    if (!window.LNQR) await LN.muatSkrip(LN.base + 'js/qr.js');
+    const url = linkLapakPro(), q = window.LNQR(url, 'M');
+    const W = 1200, H = 1630, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+    const warna = (l.gaya && l.gaya.warna) || getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#19628B';
+    const huruf = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = warna; x.fillRect(0, 0, W, 300);
+    const tengah = (t, y, uk, tebal, wrn, maks) => { x.font = (tebal ? '800 ' : '500 ') + uk + 'px ' + huruf; x.fillStyle = wrn; x.textAlign = 'center'; let s = t; while (x.measureText(s).width > (maks || W - 120) && s.length > 4) s = s.slice(0, -2); if (s !== t) s = s.slice(0, -1) + '…'; x.fillText(s, W / 2, y); };
+    tengah('SCAN UNTUK KUNJUNGI LAPAK', 120, 40, true, 'rgba(255,255,255,.85)');
+    tengah(l.nama || 'Lapak', 215, 76, true, '#fff');
+    const sisi = 860, ox = (W - sisi) / 2, oy = 370, sel = sisi / (q.n + 8);
+    x.fillStyle = '#fff'; x.fillRect(ox - 20, oy - 20, sisi + 40, sisi + 40);
+    x.fillStyle = '#0F172A';
+    for (let r = 0; r < q.n; r++) for (let c = 0; c < q.n; c++) if (q.gelap(r, c)) x.fillRect(Math.floor(ox + (c + 4) * sel), Math.floor(oy + (r + 4) * sel), Math.ceil(sel), Math.ceil(sel));
+    x.strokeStyle = '#E2E8F0'; x.lineWidth = 4; x.strokeRect(ox - 20, oy - 20, sisi + 40, sisi + 40);
+    tengah(url.replace(/^https?:\/\//, ''), oy + sisi + 110, 38, true, '#0F172A');
+    tengah('Arahkan kamera HP ke kode QR di atas', oy + sisi + 170, 32, false, '#475569');
+    x.fillStyle = '#F1F5F9'; x.fillRect(0, H - 130, W, 130);
+    tengah((LN.cfg.nama_app || 'Link Nabire') + ' · Info, kontak penting & UMKM warga Nabire', H - 55, 30, false, '#334155');
+    const el = document.querySelector('[data-qr-link]'); if (el) el.textContent = url.replace(/^https?:\/\//, '');
+  }
+  function unduhQrLapak() {
+    const cv = document.getElementById('qrLapak'), l = PRO && PRO.lapak; if (!cv || !l) return;
+    cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-lapak-' + String(l.slug || l.nama || 'lapak').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); UI.toast('Gambar QR diunduh.', 'ok'); }, 'image/png');
+  }
+  function cetakQrLapak() {
+    const cv = document.getElementById('qrLapak'); if (!cv) return;
+    const w = window.open('', '_blank'); if (!w) return UI.toast('Izinkan jendela baru untuk mencetak.', 'bad');
+    w.document.write('<!doctype html><html><head><title>QR Lapak</title><style>@page{margin:12mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{width:100%;max-width:150mm;height:auto}</style></head><body><img src="' + cv.toDataURL('image/png') + '" alt="Kode QR lapak"></body></html>');
+    w.document.close(); w.onload = () => { w.focus(); w.print(); }; setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 600);
+  }
   let sampulPro = null;
   function pasangProAtur() {
     const f = document.getElementById('proForm'); if (!f || f.dataset.siap) return; f.dataset.siap = 1;
     sampulPro = PRO && PRO.lapak ? PRO.lapak.sampul || '' : '';
     const kotor = () => f.classList.add('kotor');
+    gambarQrLapak(document.getElementById('qrLapak')).catch(() => {});
+    const qu = f.querySelector('[data-qr-unduh]'); if (qu) qu.addEventListener('click', unduhQrLapak);
+    const qc = f.querySelector('[data-qr-cetak]'); if (qc) qc.addEventListener('click', cetakQrLapak);
     const linkDari = k => { const i = f[k]; if (!i) return ''; const v = i.value.trim().toLowerCase(); return i.dataset.pratinjau + (v || (k === 'slug_warga' ? (PRO.uid || '') : (PRO.lapak ? PRO.lapak.id : ''))); };
     const pratinjau = () => ['slug_warga', 'slug_lapak'].forEach(k => { const el = f.querySelector('[data-pr="' + k + '"]'); if (el) el.textContent = linkDari(k).replace(/^https?:\/\//, ''); });
     pratinjau(); f.addEventListener('input', e => { if (/^slug_/.test(e.target.name)) pratinjau(); });
@@ -1909,7 +1960,7 @@
       '<label class="field"><span>Nomor WA pesanan</span><input name="wa" type="tel" inputmode="tel" required value="' + esc(l ? '0' + String(l.wa).slice(2) : (u.wa ? '0' + u.wa.slice(2) : '')) + '"></label>' +
       '<label class="field"><span>Distrik</span><select name="distrik">' + opsiDistrik(l ? l.distrik : u.distrik) + '</select></label>' +
       '<label class="field"><span>Alamat / patokan</span><input name="alamat" maxlength="160" value="' + esc(l ? l.alamat : '') + '" placeholder="Contoh: Jl. Merdeka dekat pasar"></label>' +
-      '<div class="baris" style="gap:12px"><label class="field" style="flex:1"><span>Jam buka (WIT)</span><input name="jam_buka" type="time" value="' + esc(l ? l.jam_buka : '08:00') + '"></label><label class="field" style="flex:1"><span>Jam tutup</span><input name="jam_tutup" type="time" value="' + esc(l ? l.jam_tutup : '20:00') + '"></label></div>' +
+      '<div class="baris" style="gap:12px"><label class="field" style="flex:1"><span>Jam buka (WIT)</span><input name="jam_buka" type="time" value="' + esc(l ? LN.jam(l.jam_buka) : '08:00') + '"></label><label class="field" style="flex:1"><span>Jam tutup</span><input name="jam_tutup" type="time" value="' + esc(l ? LN.jam(l.jam_tutup) : '20:00') + '"></label></div>' +
       (l ? '' : '<p class="muted kecil" style="margin:4px 0 8px">Nomor WA lapak akan tampil publik agar pembeli bisa memesan.</p>' + LN.Legal.pernyataan()),
       async (d) => {
         d.logo = logo; if (l) d.id = l.id;
