@@ -92,13 +92,13 @@
     document.getElementById('snav').innerHTML = NAV_SAMPING.filter(n => n[0] !== '#/pengaturan' || superadmin()).map(n => '<a href="' + n[0] + '" data-nav="' + n[0] + '">' + ik(n[1]) + '<span>' + n[2] + '</span>' + (n[0] === '#/antrean' ? lencanaAntrean() : n[0] === '#/laporan' && RING && RING.laporan_baru ? '<span class="titik">' + RING.laporan_baru + '</span>' : '') + '</a>').join('') +
       '<div class="pemisah"></div><a href="' + LN.urlSitus + '">' + ik('eye') + '<span>Lihat situs</span></a><a href="#/keluar" data-keluar>' + ik('logout') + '<span>Keluar</span></a>';
   }
-  const JUDUL = { pemasangan: 'Pemasangan aplikasi', '': 'Ringkasan', antrean: 'Antrean', laporan: 'Laporan warga', isi: 'Kelola isi', warga: 'Warga', tampilan: 'Tampilan', pengaturan: 'Pengaturan', menu: 'Menu' };
+  const JUDUL = { pro: 'Akun PRO', pemasangan: 'Pemasangan aplikasi', '': 'Ringkasan', antrean: 'Antrean', laporan: 'Laporan warga', isi: 'Kelola isi', warga: 'Warga', tampilan: 'Tampilan', pengaturan: 'Pengaturan', menu: 'Menu' };
   function render() {
     const h = location.hash || '#/';
     const p = h.slice(2).split('/').map(decodeURIComponent);
     if (p[0] === 'keluar') { keluar(); return; }
     const akar = '#/' + p[0];
-    const petaBawah = { '#/pemasangan': '#/menu', '#/laporan': '#/menu', '#/warga': '#/menu', '#/pengaturan': '#/menu' };
+    const petaBawah = { '#/pro': '#/menu', '#/pemasangan': '#/menu', '#/laporan': '#/menu', '#/warga': '#/menu', '#/pengaturan': '#/menu' };
     LN.$$('#bnav [data-nav]').forEach(a => a.classList.toggle('aktif', a.dataset.nav === (petaBawah[akar] || akar)));
     LN.$$('#snav [data-nav]').forEach(a => a.classList.toggle('aktif', a.dataset.nav === akar));
     // bilah atas: tombol kembali di sub-halaman
@@ -109,7 +109,7 @@
     document.getElementById('btnKembali').dataset.ke = sub ? '#/' + p[0] : '#/menu';
     const v = view();
     v.onclick = null; v.onchange = null;
-    const HAL = { pemasangan: halPemasangan, '': halRingkas, antrean: halAntrean, laporan: halLaporan, isi: halIsi, warga: halWarga, tampilan: halTampilan, pengaturan: halPengaturan, menu: halMenu };
+    const HAL = { pro: halProAdm, pemasangan: halPemasangan, '': halRingkas, antrean: halAntrean, laporan: halLaporan, isi: halIsi, warga: halWarga, tampilan: halTampilan, pengaturan: halPengaturan, menu: halMenu };
     Promise.resolve((HAL[p[0]] || halRingkas)(v, p)).then(() => { if (!v.querySelector('.footer')) v.insertAdjacentHTML('beforeend', '<div class="footer">' + LN.hakCipta() + '</div>'); });
     window.scrollTo(0, 0);
   }
@@ -315,6 +315,61 @@
           : '<p class="muted kecil" style="margin-top:12px">Anda tidak bisa mengubah akun ini.</p>')
     });
     return L;
+  }
+
+
+  // ───────────────────── v1.9: AKUN PRO (superadmin) ─────────────────────
+  async function halProAdm(v) {
+    if (!superadmin()) { v.innerHTML = kosong('lock', 'Khusus superadmin', 'Aktivasi akun PRO hanya bisa dilakukan superadmin.'); return; }
+    muat(v);
+    const [r, s] = await Promise.all([Api.post('admPro', {}), ambilSetelan()]);
+    if (!r.ok) { v.innerHTML = kosong('alert', 'Gagal memuat', r.pesan); return; }
+    const d = r.data, n = k => (s[k] ? s[k].nilai : '');
+    const opsiHari = (pilih) => '<select data-pro-hari aria-label="Lama aktif">' + [['30', '30 hari'], ['90', '3 bulan'], ['180', '6 bulan'], ['365', '1 tahun'], ['selamanya', 'Selamanya']].map(o => '<option value="' + o[0] + '"' + (o[0] === pilih ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+    const hariBawaan = d.hari ? String(d.hari) : 'selamanya';
+    const menunggu = d.permintaan.filter(x => x.status === 'menunggu'), riwayat = d.permintaan.filter(x => x.status !== 'menunggu').slice(0, 20);
+    const avt = x => '<span class="avatar">' + esc(LN.inisial(x.nama || '?')) + '</span>';
+    const kartuMinta = x => '<div class="kartu pad pro-adm" data-id="' + esc(x.id) + '" data-email="' + esc(x.email) + '"><div class="baris" style="gap:10px">' + avt(x) + '<div style="min-width:0;flex:1"><b class="potong" style="display:block;color:var(--ink)">' + esc(x.nama) + '</b><span class="muted kecil potong" style="display:block">' + esc(x.email) + ' · ' + esc(LN.relatif(x.dibuat)) + '</span></div>' + lencana(x.status === 'disetujui' ? 'aktif' : x.status) + '</div>' +
+      (x.catatan ? '<p class="muted kecil" style="margin-top:8px">“' + esc(x.catatan) + '”</p>' : '') +
+      (x.status === 'menunggu' ? '<div class="pro-adm-aksi">' + opsiHari(hariBawaan) + '<button class="btn btn-primary btn-kecil" data-pro-aktif>' + ik('check') + ' Aktifkan</button><button class="btn btn-soft btn-kecil" data-pro-tolak>Tolak</button>' + (x.wa ? '<a class="btn btn-wa btn-kecil" href="' + esc(LN.waUrl(x.wa, 'Halo ' + x.nama + ', terkait akun PRO ' + (LN.cfg.nama_app || 'Link Nabire') + ':')) + '" target="_blank" rel="noopener" aria-label="Chat WhatsApp">' + ik('whatsapp') + '</a>' : '') + '</div>' : '') + '</div>';
+    const kartuPro = x => '<div class="kartu pad pro-adm" data-email="' + esc(x.email) + '"><div class="baris" style="gap:10px">' + avt(x) + '<div style="min-width:0;flex:1"><b class="potong" style="display:block;color:var(--ink)">' + esc(x.nama) + '</b><span class="muted kecil potong" style="display:block">' + esc(x.email) + (x.slug ? ' · /' + esc(x.slug) : '') + '</span></div>' +
+      '<span class="lencana ' + (x.aktif ? 'ok' : 'abu') + '">' + (x.aktif ? (x.pro_sampai === 'selamanya' ? 'Selamanya' : 's.d. ' + esc(LN.tanggal(x.pro_sampai))) : 'Berakhir') + '</span></div>' +
+      '<div class="pro-adm-aksi">' + opsiHari(hariBawaan) + '<button class="btn btn-soft btn-kecil" data-pro-aktif>' + ik('refresh') + ' Perpanjang</button><button class="btn btn-soft btn-kecil" style="color:var(--bad)" data-pro-cabut>Cabut</button></div></div>';
+    v.innerHTML = '<div class="kpis" style="margin-bottom:14px"><div class="kpi' + (menunggu.length ? ' penting' : '') + '"><span class="lbl">' + ik('inbox') + 'Menunggu</span><div class="angka">' + menunggu.length + '</div></div><div class="kpi"><span class="lbl">' + ik('centang') + 'PRO aktif</span><div class="angka">' + d.pro.filter(x => x.aktif).length + (Number(n('pro_kuota')) ? '<small class="muted" style="font-size:14px"> / ' + Number(n('pro_kuota')) + '</small>' : '') + '</div></div></div>' +
+      '<h2 class="sub-judul">' + ik('inbox') + ' Permintaan menunggu</h2>' + (menunggu.length ? menunggu.map(kartuMinta).join('') : '<p class="muted kartu pad">Belum ada permintaan baru. Warga yang menekan “Saya sudah bayar” muncul di sini.</p>') +
+      '<h2 class="sub-judul">' + ik('centang') + ' Akun PRO</h2>' + (d.pro.length ? d.pro.map(kartuPro).join('') : '<p class="muted kartu pad">Belum ada akun PRO.</p>') +
+      '<form class="kartu pad" data-pro-manual style="margin-top:12px"><b style="color:var(--ink)">Aktifkan manual lewat email</b><div class="pro-adm-aksi"><input name="email" type="email" placeholder="email@warga.com" required style="flex:1;min-width:180px">' + opsiHari(hariBawaan) + '<button class="btn btn-primary btn-kecil" type="submit">' + ik('check') + ' Aktifkan</button></div></form>' +
+      (riwayat.length ? '<details class="kartu pad" style="margin-top:12px"><summary><b>Riwayat permintaan (' + riwayat.length + ')</b></summary>' + riwayat.map(kartuMinta).join('') + '</details>' : '') +
+      '<h2 class="sub-judul">' + ik('settings') + ' Pengaturan PRO</h2><form class="kartu pad" data-pro-setel novalidate>' +
+      inputField('pro_aktif', 'Buka fitur Akun PRO untuk warga', 'bool', n('pro_aktif') !== 'off') +
+      inputField('pro_harga', 'Harga sekarang (teks)', 'text', n('pro_harga')) + inputField('pro_harga_normal', 'Harga normal nanti (teks)', 'text', n('pro_harga_normal')) +
+      inputField('pro_catatan', 'Keterangan untuk warga', 'area', n('pro_catatan')) + inputField('pro_kuota', 'Kuota akun PRO promo (0 = tanpa batas)', 'number', n('pro_kuota')) +
+      inputField('pro_link_bayar', 'Link pembayaran (mis. https://lynk.id/namaanda)', 'text', n('pro_link_bayar')) + inputField('pro_rekening', 'Rekening / e-wallet (boleh beberapa baris)', 'area', n('pro_rekening')) +
+      inputField('pro_wa', 'WA superadmin untuk konfirmasi (kosong = Nomor WA admin)', 'tel', n('pro_wa')) + inputField('pro_hari', 'Lama aktif bawaan (hari, 0 = selamanya)', 'number', n('pro_hari')) +
+      inputField('batas_produk_biasa', 'Maks. produk akun biasa', 'number', n('batas_produk_biasa')) + inputField('batas_produk_pro', 'Maks. produk akun PRO', 'number', n('batas_produk_pro')) +
+      '<button type="submit" class="btn btn-primary btn-blok" style="margin-top:8px">' + ik('check') + ' Simpan pengaturan PRO</button></form>';
+    const jalan = async (btn, data, tanya) => {
+      if (tanya && !(await UI.konfirmasi(tanya))) return;
+      UI.sibuk(btn, true);
+      const x = await Api.post('admPro', data);
+      UI.sibuk(btn, false);
+      UI.toast(x.pesan || (x.ok ? 'Selesai.' : 'Gagal.'), x.ok ? 'ok' : 'bad');
+      if (x.ok) halProAdm(v);
+    };
+    v.onclick = e => {
+      const k = e.target.closest('.pro-adm'); if (!k) return;
+      const hari = (k.querySelector('[data-pro-hari]') || {}).value;
+      const b1 = e.target.closest('[data-pro-aktif]'); if (b1) return jalan(b1, k.dataset.id ? { aksi: 'aktifkan', id: k.dataset.id, hari: hari } : { aksi: 'aktifkan', email: k.dataset.email, hari: hari });
+      const b2 = e.target.closest('[data-pro-tolak]'); if (b2) return jalan(b2, { aksi: 'tolak', id: k.dataset.id }, { judul: 'Tolak permintaan PRO?', isi: 'Warga mendapat notifikasi bahwa pembayaran belum diterima.', ya: 'Tolak' });
+      const b3 = e.target.closest('[data-pro-cabut]'); if (b3) return jalan(b3, { aksi: 'cabut', email: k.dataset.email }, { judul: 'Cabut akun PRO?', isi: 'Centang biru, tampilan lapak PRO, dan link khusus langsung nonaktif.', ya: 'Cabut' });
+    };
+    v.querySelector('[data-pro-manual]').addEventListener('submit', e => { e.preventDefault(); const f = e.target; jalan(f.querySelector('[type=submit]'), { aksi: 'aktifkan', email: f.email.value.trim(), hari: f.querySelector('[data-pro-hari]').value }); });
+    const fs = v.querySelector('[data-pro-setel]');
+    fs.addEventListener('submit', async e => {
+      e.preventDefault();
+      const ambil = k => fs[k].value.trim();
+      await simpanSetelan({ pro_aktif: fs.pro_aktif.checked ? 'on' : 'off', pro_harga: ambil('pro_harga'), pro_harga_normal: ambil('pro_harga_normal'), pro_catatan: ambil('pro_catatan'), pro_kuota: ambil('pro_kuota'), pro_link_bayar: ambil('pro_link_bayar'), pro_rekening: ambil('pro_rekening'), pro_wa: ambil('pro_wa'), pro_hari: ambil('pro_hari'), batas_produk_biasa: ambil('batas_produk_biasa'), batas_produk_pro: ambil('batas_produk_pro') }, fs.querySelector('[type=submit]'));
+    });
   }
 
   // ───────────────────── TAMPILAN & PENGATURAN ─────────────────────
@@ -718,7 +773,7 @@
   function halMenu(v) {
     const u = Api.user;
     const item = [['#/laporan', 'flag', 'Laporan warga', (RING && RING.laporan_baru ? RING.laporan_baru + ' baru' : 'Tindak lanjut laporan')], ['#/warga', 'users', 'Warga', 'Verifikasi, peran, blokir'], ['#/antrean', 'inbox', 'Antrean', 'Setujui kiriman'], ['#/isi', 'database', 'Kelola isi', 'Darurat, link, berita, dll.'], ['#/tampilan', 'palette', 'Tampilan', 'Nama, logo, warna, beranda'], ['#/tampilan/chat', 'chats', 'Ruang chat', 'Tambah ruang obrolan, asisten'], ['#/tampilan/donasi', 'heart', 'Donasi', 'Saklar on/off, kelola penggalangan'], ['#/tampilan/akses', 'lock', 'Menu terkunci', 'Pilih menu khusus warga Nabire'], ['#/tampilan/cerita', 'sparkle', 'Cerita (story)', 'On/off & moderasi cerita 24 jam'], ['#/pemasangan', 'download', 'Pemasangan aplikasi', (RING && RING.pasang_total != null ? RING.pasang_total + ' perangkat' : 'Statistik PWA & popup')]]
-      .concat(superadmin() ? [['#/pengaturan', 'settings', 'Pengaturan', 'Wilayah, notifikasi, data contoh']] : [])
+      .concat(superadmin() ? [['#/pro', 'centang', 'Akun PRO', (RING && RING.pro_menunggu ? RING.pro_menunggu + ' menunggu aktivasi' : 'Aktivasi, harga, batas produk')], ['#/pengaturan', 'settings', 'Pengaturan', 'Wilayah, notifikasi, data contoh']] : [])
       .concat([[LN.urlSitus, 'eye', 'Lihat situs', 'Buka aplikasi warga'], ['#/keluar', 'logout', 'Keluar', u ? u.email : '']]);
     v.innerHTML = '<div class="kartu pad profil" style="margin-bottom:14px"><span class="avatar besar">' + esc(LN.inisial(u.nama)) + '</span><div style="min-width:0"><b style="color:var(--ink);font-size:17px">' + esc(u.nama) + '</b><p class="muted kecil potong">' + esc(u.email) + '</p><span class="lencana">' + esc(u.peran) + '</span></div></div>' +
       '<div class="ubin">' + item.map(x => '<a href="' + x[0] + '"' + (x[0] === '#/keluar' ? ' data-keluar' : '') + '><span class="bulat">' + ik(x[1]) + '</span><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></a>').join('') + '</div>' +

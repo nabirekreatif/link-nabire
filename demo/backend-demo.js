@@ -37,11 +37,11 @@ const FOTO_PREFIX_BAWAAN = 'https://lh3.googleusercontent.com/d/';
 
 // Kolom tiap sheet. Sheet isi otomatis mendapat kolom dibuat, diubah, is_demo di akhir.
 const SKEMA = {
-  Users: ['id', 'email', 'nama', 'foto', 'wa', 'distrik', 'kelurahan', 'peran', 'status', 'lolos', 'cara_lolos', 'lat', 'lng', 'login_terakhir', 'punya_sandi', 'setuju_pada', 'lencana'],
+  Users: ['id', 'email', 'nama', 'foto', 'wa', 'distrik', 'kelurahan', 'peran', 'status', 'lolos', 'cara_lolos', 'lat', 'lng', 'login_terakhir', 'punya_sandi', 'setuju_pada', 'lencana', 'pro_sampai', 'slug'],
   Kategori: ['id', 'kode', 'nama', 'ikon', 'jenis', 'urutan', 'aktif'],
   Links: ['id', 'judul', 'deskripsi', 'url', 'kategori', 'pemilik', 'status', 'alasan', 'terverifikasi', 'perlu_cek', 'klik'],
   Darurat: ['id', 'nama', 'nomor', 'ikon', 'keterangan', 'urutan', 'aktif'],
-  Lapak: ['id', 'pemilik', 'nama', 'deskripsi', 'logo', 'wa', 'distrik', 'alamat', 'jam_buka', 'jam_tutup', 'status'],
+  Lapak: ['id', 'pemilik', 'nama', 'deskripsi', 'logo', 'wa', 'distrik', 'alamat', 'jam_buka', 'jam_tutup', 'status', 'slug', 'sampul', 'gaya'],
   Produk: ['id', 'lapak_id', 'pemilik', 'nama', 'harga', 'kategori', 'deskripsi', 'foto1', 'foto2', 'foto3', 'label', 'status', 'klik'],
   Berita: ['id', 'judul', 'ringkas', 'isi', 'gambar', 'sumber_url', 'penulis', 'status', 'alasan', 'tayang_pada'],
   Loker: ['id', 'posisi', 'perusahaan', 'tempat', 'syarat', 'gaji', 'batas_waktu', 'wa', 'penulis', 'status', 'alasan', 'gambar'],
@@ -63,6 +63,7 @@ const SKEMA = {
   Sandi: ['id', 'garam', 'hash', 'iterasi', 'diubah'],
   SumberBerita: ['id', 'nama', 'situs', 'rss', 'kategori', 'aktif', 'terakhir', 'status', 'jumlah', 'ikon'],
   Pemasangan: ['id', 'perangkat', 'platform', 'cara', 'email', 'nama'],
+  ProMinta: ['id', 'email', 'nama', 'catatan', 'status', 'diproses_oleh', 'hari'],
   BeritaRSS: ['id', 'sumber_id', 'judul', 'link', 'terbit', 'gambar', 'ringkas', 'kategori', 'kunci_link', 'kunci_judul', 'dibuat']
 };
 const SHEET_TANPA_UMUM = ['Pengaturan', 'Statistik', 'Log', 'Sandi', 'BeritaRSS'];
@@ -158,6 +159,18 @@ const SETELAN = {
   popup_pasang_judul: { v: 'Pasang aplikasinya di HP', publik: true, ket: 'Judul popup pasang aplikasi' },
   popup_pasang_teks: { v: 'Buka lebih cepat langsung dari layar utama, hemat kuota, dan tetap bisa melihat nomor darurat walau sinyal lemah.', publik: true, ket: 'Teks popup pasang aplikasi' },
   umkm_urut: { v: 'acak', publik: true, ket: 'Urutan bawaan produk & lapak: acak (adil) / baru' },
+  // v1.9 Akun PRO
+  pro_aktif: { v: 'on', publik: true, ket: 'Fitur Akun PRO (on/off)' },
+  pro_harga: { v: 'Bayar seikhlasnya', publik: true, ket: 'Harga PRO yang tampil sekarang (teks bebas)' },
+  pro_harga_normal: { v: 'Rp 25.000 / bulan', publik: true, ket: 'Harga normal PRO nanti (teks bebas)' },
+  pro_catatan: { v: 'Karena aplikasi ini masih baru, untuk sementara Anda cukup bayar seikhlasnya. Kuota terbatas — suatu saat akan berlaku harga normal.', publik: true, ket: 'Keterangan di halaman Tingkatkan ke PRO' },
+  pro_kuota: { v: '50', publik: true, ket: 'Kuota akun PRO harga promo (0 = tanpa batas)' },
+  pro_link_bayar: { v: '', publik: true, ket: 'Link pembayaran (mis. lynk.id/namaanda)' },
+  pro_rekening: { v: '', publik: true, ket: 'Nomor rekening / e-wallet untuk pembayaran PRO (boleh beberapa baris)' },
+  pro_wa: { v: '', publik: true, ket: 'Nomor WA superadmin untuk konfirmasi PRO (kosong = Nomor WA admin)' },
+  pro_hari: { v: '365', publik: false, ket: 'Lama aktif PRO bawaan saat diaktifkan (hari, 0 = selamanya)' },
+  batas_produk_biasa: { v: '10', publik: true, ket: 'Maks. produk (foto produk) untuk akun biasa' },
+  batas_produk_pro: { v: '100', publik: true, ket: 'Maks. produk (foto produk) untuk akun PRO' },
   // Legal
   pengelola: { v: 'Nabire Kreatif', publik: true, ket: 'Nama pengelola aplikasi (dipakai di halaman Disclaimer & Syarat)' },
   email_pengelola: { v: '', publik: true, ket: 'Email kontak pengelola (opsional)' },
@@ -166,7 +179,7 @@ const SETELAN = {
   legal_syarat: { v: '', publik: true, ket: 'Isi halaman Syarat & Ketentuan (HTML). Kosong = teks bawaan' },
   legal_privasi: { v: '', publik: true, ket: 'Isi halaman Kebijakan Privasi (HTML). Kosong = teks bawaan' }
 };
-const SETELAN_SUPERADMIN = ['akses_wilayah', 'khusus_warga', 'wilayah', 'toleransi_km', 'lolos_hari', 'distrik', 'laporan_batas', 'batas_produk_hari', 'batas_topik_hari', 'batas_komentar_hari', 'notif_email', 'notif_wa', 'cache_segar_detik', 'wa_admin', 'bot_ai', 'legal_versi'];
+const SETELAN_SUPERADMIN = ['pro_aktif', 'pro_harga', 'pro_harga_normal', 'pro_catatan', 'pro_kuota', 'pro_link_bayar', 'pro_rekening', 'pro_wa', 'pro_hari', 'batas_produk_biasa', 'batas_produk_pro', 'akses_wilayah', 'khusus_warga', 'wilayah', 'toleransi_km', 'lolos_hari', 'distrik', 'laporan_batas', 'batas_produk_hari', 'batas_topik_hari', 'batas_komentar_hari', 'notif_email', 'notif_wa', 'cache_segar_detik', 'wa_admin', 'bot_ai', 'legal_versi'];
 
 // ───────────────────────── PINTU MASUK ─────────────────────────
 
@@ -198,7 +211,7 @@ function doGet(e) {
 function ogData_(jenis, id) {
   jenis = String(jenis || 'beranda').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20);
   id = String(id || '').slice(0, 80);
-  const kunci = 'og_' + ver_() + '_' + jenis + '_' + id.replace(/[^\w-]/g, '');
+  const kunci = 'og_' + ver_() + '_' + jenis + '_' + id.replace(/[^\w.-]/g, '');
   const ada = cacheAmbil_(kunci); if (ada) return ada;
   const nama = setelan_('nama_app') || APP_NAME, tag = setelan_('tagline') || '';
   const situs = { nama: nama, tagline: tag, logo: setelan_('logo') || '', gambar: setelan_('og_gambar') || '', warna: setelan_('warna_primer') || '' };
@@ -223,11 +236,12 @@ function ogData_(jenis, id) {
         gambar: x.foto1 || x.foto2 || l.logo || '', harga: Number(x.harga) || 0, penjual: l.nama, kategori: x.kategori || '', hash: '#/produk/' + x.id };
     }
   } else if (jenis === 'lapak') {
-    const l = cari('Lapak', function (r) { return r.id === id && r.status === 'aktif'; });
+    const pu = petaUser_(), idk = id.toLowerCase();
+    const l = cari('Lapak', function (r) { return r.status === 'aktif' && (r.id === id || (r.slug && String(r.slug).toLowerCase() === idk && proAktif_(pu[r.pemilik]))); });
     if (l) {
       const pr = semua_('Produk').filter(function (r) { return r.lapak_id === l.id && r.status === 'tayang'; });
       o = { tipe: 'website', judul: l.nama + ' — Lapak UMKM ' + (l.distrik || 'Nabire'), deskripsi: potong((l.deskripsi || 'Lapak UMKM warga Nabire') + ' · ' + pr.length + ' produk. Pesan langsung lewat WhatsApp.', 200),
-        gambar: l.logo || (pr[0] && pr[0].foto1) || '', hash: '#/lapak/' + l.id };
+        gambar: (proAktif_(pu[l.pemilik]) && l.sampul) || l.logo || (pr[0] && pr[0].foto1) || '', hash: '#/lapak/' + (proAktif_(pu[l.pemilik]) && l.slug ? l.slug : l.id) };
     }
   } else if (jenis === 'donasi') {
     const x = cari('Donasi', function (r) { return r.id === id && (r.status === 'tayang' || r.status === 'selesai'); });
@@ -270,8 +284,8 @@ function doPost(e) {
   }
 }
 
-const VERSI_SKEMA = '1.8';
-const VERSI_APP = '1.8.0';   // dibaca frontend: bila lebih lama dari frontend, dasbor meminta deploy versi baru
+const VERSI_SKEMA = '1.9';
+const VERSI_APP = '1.9.0';   // dibaca frontend: bila lebih lama dari frontend, dasbor meminta deploy versi baru
 const WILAYAH_LAMA = '[[134.55,-3.05],[134.85,-2.93],[135.15,-3.05],[135.40,-3.20],[135.62,-3.15],[135.85,-2.98],[136.10,-2.90],[136.35,-3.10],[136.40,-3.45],[136.15,-3.80],[135.70,-3.98],[135.20,-3.92],[134.80,-3.70],[134.52,-3.40]]';
 /** Pesan galat singkat untuk layar (membantu menemukan penyebab tanpa membuka log). */
 function pesanGalat_(err) { return String(err && err.message || err || 'tidak diketahui').replace(/\s+/g, ' ').slice(0, 220); }
@@ -325,6 +339,10 @@ const AKSI = {
   ikuti: { min: 1, fn: aksiIkuti_ },
   ikutiSaya: { min: 1, fn: aksiIkutiSaya_ },
   ceritaBuat: { min: 1, tulis: 'penuh', fn: aksiCeritaBuat_ },
+  proSaya: { min: 1, fn: aksiProSaya_ },
+  proMinta: { min: 1, tulis: 'ringan', fn: aksiProMinta_ },
+  proSimpan: { min: 1, tulis: 'penuh', fn: aksiProSimpan_ },
+  admPro: { min: 4, fn: admPro_ },
   admPasang: { min: 3, fn: aksiAdmPasang_ },
   chatKirim: { min: 1, tulis: 'penuh', fn: aksiChatKirim_ },
   setujuSyarat: { min: 1, fn: aksiSetujuSyarat_ },
@@ -495,12 +513,14 @@ function dataPublik_(penuh) {
   if (hit) return hit;
   const kini = new Date(), hariIni = tgl_(kini);
   const peta = petaUser_(), lv = lencanaPeta_();
-  const orang = function (email) { const u = peta[email]; return u ? { uid: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, lv: (lv[email] || {}).lv || 0 } : { nama: 'Warga', foto: '', distrik: '' }; };
+  const orang = function (email) { const u = peta[email]; if (!u) return { nama: 'Warga', foto: '', distrik: '' }; const o = { uid: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, lv: (lv[email] || {}).lv || 0 }; if (proAktif_(u)) { o.pro = true; if (u.slug) o.slug = u.slug; } return o; };
   const urut = function (a, b) { return (Number(a.urutan) || 0) - (Number(b.urutan) || 0); };
   const terbaru = function (a, b) { return String(b.dibuat).localeCompare(String(a.dibuat)); };
 
   const lapak = semua_('Lapak').filter(function (r) { return r.status === 'aktif'; }).map(function (r) {
-    return { id: r.id, nama: r.nama, deskripsi: r.deskripsi, logo: r.logo, wa: r.wa, distrik: r.distrik, alamat: r.alamat, jam_buka: r.jam_buka, jam_tutup: r.jam_tutup, pemilik_nama: orang(r.pemilik).nama, dibuat: r.dibuat, is_demo: r.is_demo };
+    const o = { id: r.id, nama: r.nama, deskripsi: r.deskripsi, logo: r.logo, wa: r.wa, distrik: r.distrik, alamat: r.alamat, jam_buka: r.jam_buka, jam_tutup: r.jam_tutup, pemilik_nama: orang(r.pemilik).nama, dibuat: r.dibuat, is_demo: r.is_demo };
+    if (proAktif_(peta[r.pemilik])) { o.pro = true; if (r.slug) o.slug = r.slug; if (r.sampul) o.sampul = r.sampul; const g = gayaBersih_(jsonAman_(r.gaya, {})); if (g) o.gaya = g; }
+    return o;
   });
   const lapakAktif = {}; lapak.forEach(function (l) { lapakAktif[l.id] = true; });
   const semuaIsi = ['Links', 'Lapak', 'Produk', 'Berita', 'Loker', 'Pengumuman', 'Topik', 'Darurat', 'Chat'];
@@ -563,7 +583,7 @@ function dataPublik_(penuh) {
 function topikDetail_(id) {
   id = String(id || '');
   const peta = petaUser_();
-  const orang = function (email) { const u = peta[email]; return u ? { nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3 } : { nama: 'Warga', foto: '', distrik: '' }; };
+  const orang = function (email) { const u = peta[email]; return u ? { nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, pro: proAktif_(u) } : { nama: 'Warga', foto: '', distrik: '' }; };
   let t;
   if (id.indexOf('rss-') === 0) {
     // berita yang belum pernah dikomentari: topik "maya" dari BeritaRSS
@@ -626,7 +646,8 @@ function setelanPublik_() {
 
 function profil_(u) {
   const setuju = sudahSetuju_(u);
-  return { id: u.id, email: u.email, nama: u.nama, foto: u.foto, wa: u.wa, distrik: u.distrik, kelurahan: u.kelurahan, peran: u.peran, status: u.status, lolos: u.lolos, punya_sandi: !!u.punya_sandi, setuju: setuju, lengkap: !!(u.wa && u.distrik && u.punya_sandi && setuju) };
+  return { id: u.id, email: u.email, nama: u.nama, foto: u.foto, wa: u.wa, distrik: u.distrik, kelurahan: u.kelurahan, peran: u.peran, status: u.status, lolos: u.lolos, punya_sandi: !!u.punya_sandi, setuju: setuju, lengkap: !!(u.wa && u.distrik && u.punya_sandi && setuju),
+    pro: proAktif_(u), pro_sampai: u.pro_sampai ? (String(u.pro_sampai) === 'selamanya' ? 'selamanya' : tgl_(new Date(u.pro_sampai))) : '', slug: u.slug || '' };
 }
 /** Warga sudah menyetujui Syarat & Ketentuan versi yang berlaku? */
 function sudahSetuju_(u) { return String(u.setuju_pada || '').indexOf('v' + (setelan_('legal_versi') || '1') + '|') === 0; }
@@ -713,7 +734,11 @@ function aksiProdukSimpan_(d, u) {
   if (!lapak) return gagal_('Buka lapak dulu sebelum menambah produk.');
   let lama = null;
   if (d.id) { lama = cariId_('Produk', d.id); if (!lama || lama.pemilik !== u.email) return gagal_('Produk tidak ditemukan.'); }
-  else if (!batasHarian_(u.email, 'produk', Number(setelan_('batas_produk_hari')) || 20)) return gagal_('Batas tambah produk hari ini sudah tercapai.');
+  else {
+    const maks = batasProduk_(u), jml = semua_('Produk').filter(function (r) { return r.pemilik === u.email; }).length;
+    if (jml >= maks) return gagal_(proAktif_(u) ? 'Batas ' + maks + ' produk untuk akun PRO sudah tercapai. Hapus produk lama dulu.' : 'Akun biasa maksimal ' + maks + ' produk. Tingkatkan ke PRO untuk menambah lebih banyak.', 'BATAS_PRO');
+    if (!batasHarian_(u.email, 'produk', Number(setelan_('batas_produk_hari')) || 20)) return gagal_('Batas tambah produk hari ini sudah tercapai.');
+  }
   const nama = teks_(d.nama, 100);
   if (nama.length < 3) return gagal_('Nama produk minimal 3 huruf.');
   const harga = Math.max(0, Math.round(Number(String(d.harga || 0).replace(/[^\d]/g, '')) || 0));
@@ -1021,6 +1046,7 @@ function admRingkas_(d, u) {
   return ok_({
     warga: users.length, warga_baru_7: users.filter(function (r) { return String(r.dibuat) >= seminggu; }).length,
     antrean: antrean, antrean_total: antrean.link + antrean.berita + antrean.loker + antrean.donasi + antrean.warga,
+    pro_menunggu: semua_('ProMinta').filter(function (r) { return r.status === 'menunggu'; }).length,
     laporan_baru: laporanBaru, topik_7: topik7, komentar_7: kom7, pasang_total: semua_('Pemasangan').length, pasang_7: semua_('Pemasangan').filter(function (r) { return String(r.dibuat) >= seminggu; }).length, chat_7: semua_('Chat').filter(function (r) { return String(r.dibuat) >= seminggu; }).length,
     lapak: semua_('Lapak').filter(function (r) { return r.status === 'aktif'; }).length,
     produk: semua_('Produk').filter(function (r) { return r.status === 'tayang'; }).length,
@@ -1222,7 +1248,11 @@ function admSetel_(d, u) {
     if (/^legal_(disclaimer|syarat|privasi)$/.test(k)) v = htmlAman_(v, 18000);
     if (k === 'legal_versi') v = String(Math.max(1, Math.round(Number(v) || 1)));
     if (k === 'forum_berita_jam') v = String(Math.max(1, Math.min(168, Math.round(Number(v) || 24))));
-    if (k === 'wa_admin') v = wa_(v);
+    if (k === 'wa_admin' || (k === 'pro_wa' && v)) v = wa_(v);
+    if (k === 'pro_link_bayar' && v) { v = url_(v); if (!v) { salah.push('link pembayaran PRO (harus https://)'); return; } }
+    if (['pro_kuota', 'pro_hari', 'batas_produk_biasa', 'batas_produk_pro'].indexOf(k) >= 0) v = String(Math.max(0, Math.min(5000, Math.round(Number(v) || 0))));
+    if (k === 'batas_produk_biasa' || k === 'batas_produk_pro') v = String(Math.max(1, Number(v)));
+    if (/^pro_(harga|harga_normal|catatan|rekening)$/.test(k)) v = teks_(v, k === 'pro_rekening' || k === 'pro_catatan' ? 600 : 80);
     ubah[k] = v;
   });
   if (salah.length) return gagal_('Tidak bisa disimpan: ' + salah.join(', ') + '.');
@@ -1596,7 +1626,7 @@ function resetSuperadmin() {
 
 function hapusDataContoh_() {
   denganKunci_(function () {
-    ['Links', 'Darurat', 'Lapak', 'Produk', 'Berita', 'Loker', 'Donasi', 'Pengumuman', 'Topik', 'Komentar', 'Chat', 'Laporan', 'Apresiasi', 'StatIsi', 'Notif', 'Ikuti', 'Cerita', 'Users', 'Kategori'].forEach(function (n) {
+    ['Links', 'Darurat', 'Lapak', 'Produk', 'Berita', 'Loker', 'Donasi', 'Pengumuman', 'Topik', 'Komentar', 'Chat', 'Laporan', 'Apresiasi', 'StatIsi', 'Notif', 'Ikuti', 'Cerita', 'ProMinta', 'Users', 'Kategori'].forEach(function (n) {
       const sh = sheet_(n);
       const v = sh.getDataRange().getValues();
       const iD = v[0].indexOf('is_demo');
@@ -2043,7 +2073,7 @@ function chatDaftar_(ruang, sudahCek) {
   if (hit) return ok_(hit);
   const daftarRuang = ruangChat_();
   const peta = petaUser_();
-  const orang = function (email) { const u = peta[email]; return u ? { id: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3 } : { id: '', nama: 'Warga', foto: '', distrik: '' }; };
+  const orang = function (email) { const u = peta[email]; return u ? { id: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, pro: proAktif_(u) } : { id: '', nama: 'Warga', foto: '', distrik: '' }; };
   const batas = iso_(new Date(Date.now() - 30 * 864e5));
   const semua = semua_('Chat').filter(function (r) { return r.status === 'tayang' && String(r.dibuat) >= batas; })
     .sort(function (a, b) { return String(a.dibuat).localeCompare(String(b.dibuat)); });
@@ -2497,13 +2527,14 @@ function aksiKontribusiSaya_(d, u) {
 /** Profil publik kontributor (tanpa email/WA). Isi khusus warga hanya dikirim sebagai id. */
 function profilWarga_(id) {
   id = String(id || '').slice(0, 60);
-  const u = semua_('Users').filter(function (x) { return x.id === id && x.status !== 'dibisukan'; })[0];
+  const sl = id.toLowerCase();
+  const u = semua_('Users').filter(function (x) { return (x.id === id || (x.slug && String(x.slug).toLowerCase() === sl && proAktif_(x))) && x.status !== 'dibisukan'; })[0];
   if (!u) return gagal_('Profil tidak ditemukan.');
   const lv = lencanaPeta_()[u.email] || { tayang: 0, apresiasi: 0, dilihat: 0, lv: 0 };
   const ikut = pengikutPeta_();
   const isi = {};
   KONTRIBUSI.forEach(function (k) { isi[ENT_KODE[k[0]]] = semua_(k[0]).filter(function (r) { return r[k[1]] === u.email && (r.status === 'tayang' || r.status === 'selesai'); }).map(function (r) { return r.id; }); });
-  return ok_({ uid: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, sejak: u.dibuat, lv: lv.lv,
+  return ok_({ uid: u.id, nama: u.nama, foto: u.foto, distrik: u.distrik, admin: PERINGKAT[u.peran] >= 3, sejak: u.dibuat, lv: lv.lv, pro: proAktif_(u), slug: proAktif_(u) ? (u.slug || '') : '',
     ringkas: { tayang: lv.tayang, apresiasi: lv.apresiasi, dilihat: lv.dilihat, pengikut: ikut['warga:' + u.id] || 0 }, isi: isi,
     lapak: semua_('Lapak').filter(function (l) { return l.pemilik === u.email && l.status === 'aktif'; }).map(function (l) { return l.id; }) });
 }
@@ -2610,6 +2641,145 @@ function aksiCeritaBuat_(d, u) {
   bump_();
   kabariPengikut_('warga', u.id, u.nama.split(' ')[0] + ' membagikan cerita baru', teks ? teks.slice(0, 120) : 'Foto baru · lihat sebelum hilang dalam 24 jam', '#/cerita/' + r.id, u.email);
   return ok_({ id: r.id }, 'Cerita dibagikan. Tampil selama 24 jam.');
+}
+
+// ───────────────────────── v1.9 AKUN PRO ─────────────────────────
+/** Akun PRO aktif? pro_sampai = 'selamanya' atau tanggal (≥ hari ini). */
+function proAktif_(u) {
+  if (!u || !u.pro_sampai) return false;
+  if (String(u.pro_sampai) === 'selamanya') return true;
+  const t = new Date(u.pro_sampai); return !isNaN(t) && tgl_(t) >= tgl_(new Date());
+}
+function batasProduk_(u) { const pro = proAktif_(u); return Math.max(1, Number(setelan_(pro ? 'batas_produk_pro' : 'batas_produk_biasa')) || (pro ? 100 : 10)); }
+const SLUG_TERLARANG = ['admin', 'superadmin', 'api', 'lapak', 'warga', 'umkm', 'pro', 'akun', 'masuk', 'daftar', 'link', 'nabire', 'linknabire', 'help', 'bantuan', 'resmi', 'official', 'polisi', 'pemda'];
+/** '' = kosong (hapus), null = tidak valid. */
+function slugValid_(v) {
+  v = String(v == null ? '' : v).trim().toLowerCase();
+  if (!v) return '';
+  if (!/^[a-z0-9][a-z0-9_.-]{2,29}$/.test(v) || /[_.-]$/.test(v) || SLUG_TERLARANG.indexOf(v) >= 0) return null;
+  return v;
+}
+const SOSMED_JENIS = ['instagram', 'facebook', 'tiktok', 'youtube', 'x', 'whatsapp', 'telegram', 'shopee', 'tokopedia', 'website'];
+const BAGIAN_LAPAK = ['tentang', 'sosmed', 'produk', 'peta'];
+/** Bersihkan pengaturan tampilan lapak PRO. */
+function gayaBersih_(g) {
+  if (!g || typeof g !== 'object') return null;
+  const o = {};
+  if (/^#[0-9a-fA-F]{6}$/.test(g.warna || '')) o.warna = g.warna;
+  o.sosmed = (Array.isArray(g.sosmed) ? g.sosmed : []).slice(0, 12).map(function (x) {
+    if (!x) return null;
+    const j = SOSMED_JENIS.indexOf(x.j) >= 0 ? x.j : 'website';
+    const u = j === 'whatsapp' && !/^https:/.test(String(x.u || '')) ? (wa_(x.u) ? 'https://wa.me/' + wa_(x.u) : '') : url_(x.u);
+    return u ? { j: j, u: u, t: teks_(x.t, 40) } : null;
+  }).filter(Boolean);
+  const peta = g.peta && typeof g.peta === 'object' ? g.peta : {};
+  const q = teks_(peta.q, 300);
+  let em = String(peta.embed || '').trim();
+  const m = /src="([^"]+)"/.exec(em); if (m) em = m[1];
+  em = /^https:\/\/www\.google\.com\/maps\/embed\?pb=[\w!.%:+-]{10,3000}$/.test(em) ? em : '';
+  o.peta = { on: !!peta.on && !!(q || em), q: q, embed: em };
+  const urut = (Array.isArray(g.urut) ? g.urut : []).filter(function (b, i, a) { return BAGIAN_LAPAK.indexOf(b) >= 0 && a.indexOf(b) === i; });
+  BAGIAN_LAPAK.forEach(function (b) { if (urut.indexOf(b) < 0) urut.push(b); });
+  o.urut = urut;
+  o.mati = (Array.isArray(g.mati) ? g.mati : []).filter(function (b, i, a) { return BAGIAN_LAPAK.indexOf(b) >= 0 && b !== 'produk' && a.indexOf(b) === i; });
+  o.cari = g.cari !== false; o.filter = g.filter !== false;
+  o.tampil = ['kotak', 'daftar', 'besar'].indexOf(g.tampil) >= 0 ? g.tampil : 'kotak';
+  return o;
+}
+function pemintaPro_(email) { return semua_('ProMinta').filter(function (r) { return r.email === email; }).sort(function (a, b) { return String(b.dibuat).localeCompare(String(a.dibuat)); })[0] || null; }
+function jumlahPro_() { return semua_('Users').filter(proAktif_).length; }
+function aksiProSaya_(d, u) {
+  const lapak = semua_('Lapak').filter(function (r) { return r.pemilik === u.email; })[0] || null;
+  const m = pemintaPro_(u.email), kuota = Number(setelan_('pro_kuota')) || 0;
+  return ok_({
+    pro: proAktif_(u), pro_sampai: u.pro_sampai ? (String(u.pro_sampai) === 'selamanya' ? 'selamanya' : tgl_(new Date(u.pro_sampai))) : '', slug: u.slug || '', uid: u.id,
+    lapak: lapak ? { id: lapak.id, nama: lapak.nama, logo: lapak.logo, slug: lapak.slug || '', sampul: lapak.sampul || '', gaya: gayaBersih_(jsonAman_(lapak.gaya, {})) || gayaBersih_({}) } : null,
+    permintaan: m ? { id: m.id, status: m.status, dibuat: m.dibuat, catatan: m.catatan } : null,
+    produk: semua_('Produk').filter(function (r) { return r.pemilik === u.email; }).length, batas: batasProduk_(u),
+    sisa_kuota: kuota ? Math.max(0, kuota - jumlahPro_()) : null
+  });
+}
+function aksiProMinta_(d, u) {
+  if (setelan_('pro_aktif') === 'off') return gagal_('Fitur akun PRO sedang tidak dibuka.');
+  if (proAktif_(u)) return gagal_('Akun Anda sudah PRO.');
+  const m = pemintaPro_(u.email);
+  if (m && m.status === 'menunggu') return ok_({ id: m.id, ada: true }, 'Permintaan Anda sudah tercatat. Tunggu admin memeriksa pembayaran.');
+  if (!batasHarian_(u.email, 'promint', 3)) return gagal_('Coba lagi besok ya.');
+  const r = { id: Utilities.getUuid(), email: u.email, nama: u.nama, catatan: teks_(d.catatan, 300), status: 'menunggu', diproses_oleh: '', hari: '', dibuat: new Date(), diubah: new Date() };
+  denganKunci_(function () { simpanBaris_('ProMinta', r); });
+  semua_('Users').filter(function (x) { return x.peran === 'superadmin'; }).forEach(function (a) { notif_(a.email, 'pro', 'Permintaan akun PRO', u.nama + ' meminta akun PRO. Periksa pembayaran lalu aktifkan di Dasbor → Akun PRO.', '#/akun', 'pro:' + tgl_(new Date())); });
+  return ok_({ id: r.id }, 'Permintaan terkirim. Kirim bukti bayar lewat WhatsApp agar cepat diaktifkan.');
+}
+function aksiProSimpan_(d, u) {
+  if (!proAktif_(u)) return gagal_('Fitur ini khusus akun PRO.', 'BATAS_PRO');
+  const lapak = semua_('Lapak').filter(function (r) { return r.pemilik === u.email; })[0] || null;
+  const ubahU = {}, ubahL = {};
+  if (d.slug_warga !== undefined) {
+    const sw = slugValid_(d.slug_warga);
+    if (sw === null) return gagal_('Link profil: 3–30 huruf kecil/angka, boleh - _ . di tengah, dan bukan kata khusus.');
+    if (sw && semua_('Users').some(function (x) { return x.email !== u.email && String(x.slug || '').toLowerCase() === sw; })) return gagal_('Link profil "' + sw + '" sudah dipakai warga lain.');
+    ubahU.slug = sw;
+  }
+  if (lapak) {
+    if (d.slug_lapak !== undefined) {
+      const sl = slugValid_(d.slug_lapak);
+      if (sl === null) return gagal_('Link lapak: 3–30 huruf kecil/angka, boleh - _ . di tengah, dan bukan kata khusus.');
+      if (sl && semua_('Lapak').some(function (x) { return x.id !== lapak.id && String(x.slug || '').toLowerCase() === sl; })) return gagal_('Link lapak "' + sl + '" sudah dipakai lapak lain.');
+      ubahL.slug = sl;
+    }
+    if (d.sampul !== undefined) ubahL.sampul = url_(d.sampul);
+    if (d.gaya !== undefined) ubahL.gaya = JSON.stringify(gayaBersih_(d.gaya) || {});
+  } else if (d.slug_lapak || d.sampul || d.gaya) return gagal_('Buka lapak dulu untuk mengatur tampilan lapak.');
+  denganKunci_(function () {
+    if (Object.keys(ubahU).length) { ubahU.id = u.id; simpanBaris_('Users', ubahU); }
+    if (lapak && Object.keys(ubahL).length) { ubahL.id = lapak.id; ubahL.diubah = new Date(); simpanBaris_('Lapak', ubahL); }
+  });
+  delete MEMO.__peta; bump_();
+  return ok_({ slug_warga: ubahU.slug, slug_lapak: ubahL.slug }, 'Tampilan PRO disimpan.');
+}
+/** Superadmin: daftar permintaan & akun PRO, aktifkan / tolak / cabut. */
+function admPro_(d, admin) {
+  const aksi = d.aksi || 'daftar';
+  if (aksi === 'daftar') {
+    const peta = petaUser_();
+    return ok_({
+      permintaan: semua_('ProMinta').sort(function (a, b) { return String(b.dibuat).localeCompare(String(a.dibuat)); }).slice(0, 200).map(function (r) {
+        const x = peta[r.email] || {}; return { id: r.id, email: r.email, nama: x.nama || r.nama, wa: x.wa || '', foto: x.foto || '', catatan: r.catatan, status: r.status, dibuat: r.dibuat, hari: r.hari };
+      }),
+      pro: semua_('Users').filter(function (x) { return !!x.pro_sampai; }).map(function (x) { return { id: x.id, email: x.email, nama: x.nama, foto: x.foto, wa: x.wa, pro_sampai: String(x.pro_sampai) === 'selamanya' ? 'selamanya' : tgl_(new Date(x.pro_sampai)), aktif: proAktif_(x), slug: x.slug || '' }; }),
+      hari: Number(setelan_('pro_hari')) || 0
+    });
+  }
+  const minta = d.id ? cariId_('ProMinta', d.id) : null;
+  const target = d.email ? cariUser_(String(d.email).toLowerCase(), true) : (minta ? cariUser_(minta.email, true) : null);
+  if (!target) return gagal_('Akun tidak ditemukan.');
+  if (aksi === 'aktifkan') {
+    const hari = d.hari === 'selamanya' ? 0 : Math.max(0, Math.min(3650, Math.round(Number(d.hari == null || d.hari === '' ? setelan_('pro_hari') : d.hari) || 0)));
+    let sampai = 'selamanya';
+    if (hari) { const dasar = proAktif_(target) && String(target.pro_sampai) !== 'selamanya' ? new Date(target.pro_sampai) : new Date(); dasar.setDate(dasar.getDate() + hari); sampai = tgl_(dasar); }
+    denganKunci_(function () {
+      simpanBaris_('Users', { id: target.id, pro_sampai: sampai });
+      semua_('ProMinta').filter(function (r) { return r.email === target.email && r.status === 'menunggu'; }).forEach(function (r) { simpanBaris_('ProMinta', { id: r.id, status: 'disetujui', diproses_oleh: admin.email, hari: hari || 'selamanya', diubah: new Date() }); });
+    });
+    notif_(target.email, 'pro', 'Akun PRO aktif ✔', 'Selamat! Akun Anda sekarang PRO' + (sampai === 'selamanya' ? '.' : ' sampai ' + sampai + '.') + ' Atur tampilan lapak di Dasbor PRO.', '#/pro/atur');
+    catat_(admin.email, 'pro_aktifkan', target.email + ' → ' + sampai);
+    delete MEMO.__peta; bump_();
+    return ok_({ pro_sampai: sampai }, 'Akun PRO ' + target.nama + ' aktif' + (sampai === 'selamanya' ? ' selamanya.' : ' sampai ' + sampai + '.'));
+  }
+  if (aksi === 'tolak') {
+    if (!minta) return gagal_('Permintaan tidak ditemukan.');
+    denganKunci_(function () { simpanBaris_('ProMinta', { id: minta.id, status: 'ditolak', diproses_oleh: admin.email, diubah: new Date() }); });
+    notif_(target.email, 'pro', 'Permintaan PRO belum disetujui', teks_(d.alasan, 200) || 'Pembayaran belum kami terima. Hubungi admin bila sudah membayar.', '#/pro');
+    catat_(admin.email, 'pro_tolak', target.email);
+    return ok_(null, 'Permintaan ditolak.');
+  }
+  if (aksi === 'cabut') {
+    denganKunci_(function () { simpanBaris_('Users', { id: target.id, pro_sampai: '' }); });
+    catat_(admin.email, 'pro_cabut', target.email);
+    delete MEMO.__peta; bump_();
+    return ok_(null, 'Akun PRO ' + target.nama + ' dicabut.');
+  }
+  return gagal_('Aksi tidak dikenal.');
 }
 
 /**
@@ -2749,7 +2919,7 @@ function isiDataContoh_() {
     };
     const UA = uuid();
     tambahBanyak_('Users', [
-      dasar({ email: W.siti, nama: 'Mama Siti', foto: '', wa: '6281234560001', distrik: 'Nabire', kelurahan: 'Siriwini', peran: 'warga', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 300),
+      dasar({ email: W.siti, nama: 'Mama Siti', foto: '', wa: '6281234560001', distrik: 'Nabire', kelurahan: 'Siriwini', peran: 'warga', status: 'aktif', lolos: true, cara_lolos: 'gps', pro_sampai: 'selamanya', slug: 'mamasiti' }, true, 300),
       dasar({ email: W.yosefa, nama: 'Yosefa Wonda', foto: '', wa: '6281234560002', distrik: 'Wanggar', kelurahan: 'Wanggar Sari', peran: 'warga', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 250),
       dasar({ id: UA, email: W.andi, nama: 'Andi (Media Nabire)', foto: '', wa: '6281234560003', distrik: 'Nabire', kelurahan: 'Oyehe', peran: 'kontributor', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 200),
       dasar({ email: W.kurir, nama: 'Bang Rudi Kurir 88', foto: '', wa: '6285222221394', distrik: 'Nabire', kelurahan: 'Karang Tumaritis', peran: 'warga', status: 'aktif', lolos: true, cara_lolos: 'gps' }, true, 150),
@@ -2760,7 +2930,7 @@ function isiDataContoh_() {
 
     const L = { siti: uuid(), yosefa: uuid(), kurir: uuid(), andi: uuid() };
     tambahBanyak_('Lapak', [
-      dasar({ id: L.siti, pemilik: W.siti, nama: 'Dapur Mama Siti', deskripsi: 'Masakan rumahan & kue basah. Antar area Siriwini, Kalibobo, Oyehe.', logo: '', wa: '6281234560001', distrik: 'Nabire', alamat: 'Jl. Merdeka, Siriwini', jam_buka: '08:00', jam_tutup: '21:00', status: 'aktif' }, true, 290),
+      dasar({ id: L.siti, pemilik: W.siti, nama: 'Dapur Mama Siti', deskripsi: 'Masakan rumahan & kue basah. Antar area Siriwini, Kalibobo, Oyehe.', logo: '', wa: '6281234560001', distrik: 'Nabire', alamat: 'Jl. Merdeka, Siriwini', jam_buka: '08:00', jam_tutup: '21:00', status: 'aktif' , slug: 'dapurmamasiti', sampul: 'assets/contoh/sampul-dapur.svg', gaya: JSON.stringify({ warna: '#B4532A', sosmed: [{ j: 'instagram', u: 'https://instagram.com/dapurmamasiti.contoh', t: 'Instagram' }, { j: 'facebook', u: 'https://facebook.com/dapurmamasiti.contoh', t: 'Facebook' }, { j: 'tiktok', u: 'https://tiktok.com/@dapurmamasiti.contoh', t: 'TikTok' }], peta: { on: true, q: 'Jl. Merdeka, Siriwini, Nabire, Papua Tengah', embed: '' }, urut: ['tentang', 'sosmed', 'produk', 'peta'], mati: [], cari: true, filter: true, tampil: 'kotak' })}, true, 290),
       dasar({ id: L.yosefa, pemilik: W.yosefa, nama: 'Noken & Hasil Kebun Yosefa', deskripsi: 'Noken anggrek & kulit kayu buatan tangan, pinang dan sayur kebun.', logo: '', wa: '6281234560002', distrik: 'Wanggar', alamat: 'Wanggar Sari', jam_buka: '07:00', jam_tutup: '17:00', status: 'aktif' }, true, 240),
       dasar({ id: L.kurir, pemilik: W.kurir, nama: 'Kurir Nabire 88', deskripsi: 'Antar makanan, belanjaan & paket se-kota Nabire.', logo: '', wa: '6285222221394', distrik: 'Nabire', alamat: 'Karang Tumaritis', jam_buka: '07:00', jam_tutup: '22:00', status: 'aktif' }, true, 140),
       dasar({ id: L.andi, pemilik: W.andi, nama: 'Andi Cell', deskripsi: 'Pulsa, paket data, token listrik & aksesoris HP.', logo: '', wa: '6281234560003', distrik: 'Nabire', alamat: 'Oyehe', jam_buka: '08:00', jam_tutup: '22:00', status: 'aktif' }, true, 190)
@@ -2847,6 +3017,7 @@ function isiDataContoh_() {
     ]);
     const apr = function (ref, jenis, oleh, jam) { return dasar({ ent: 'L', ref_id: ref, jenis: jenis, penulis: oleh }, true, jam); };
     tambahBanyak_('Apresiasi', [apr(KA[0], 'bermanfaat', W.siti, 30), apr(KA[0], 'terimakasih', W.siti, 30), apr(KA[0], 'bermanfaat', W.yosefa, 20), apr(KA[1], 'bermanfaat', W.siti, 10), apr(KA[1], 'bermanfaat', W.kurir, 8), apr(KA[1], 'terimakasih', W.yosefa, 6)]);
+    tambahBanyak_('ProMinta', [dasar({ email: W.yosefa, nama: 'Yosefa Wonda', catatan: 'Sudah transfer seikhlasnya lewat Lynk.', status: 'menunggu', diproses_oleh: '', hari: '' }, true, 3)]);
     tambahBanyak_('Ikuti', [dasar({ pengikut: W.siti, jenis: 'lapak', ref_id: L.andi }, true, 40), dasar({ pengikut: W.yosefa, jenis: 'warga', ref_id: UA }, true, 40)]);
     tambahBanyak_('Notif', [
       dasar({ untuk: W.andi, jenis: 'dilihat', judul: 'Informasi Anda sudah dilihat 100 kali', isi: '"[Contoh] Bengkel Motor Jaya Oyehe" terus dibuka warga. Terima kasih sudah berbagi!', tautan: '#/kontribusi', kunci: '', jumlah: 1, dibaca: false }, true, 5),

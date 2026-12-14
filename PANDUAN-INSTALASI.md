@@ -205,6 +205,35 @@ Mengganti `Kode.gs` saja **belum cukup**: Web App tetap menjalankan versi lama s
 
 Sejak versi 1.4.1 dasbor otomatis memeriksa versi server dan menampilkan langkah di atas bila server tertinggal.
 
+## Memperbarui ke versi 1.9 (dari 1.8) — Akun PRO
+
+Yang baru:
+- **Halaman lapak tampil penuh tanpa header**: tombol kembali & bagikan melayang di atas sampul, lebih rapi seperti aplikasi toko.
+- **Akun PRO** (`Akun → Tingkatkan ke PRO`):
+  - Centang biru terverifikasi di lapak, kartu produk, profil, dan kiriman.
+  - Batas produk: akun biasa **10**, PRO **100** (diatur superadmin).
+  - **Dasbor PRO** (`#/pro/atur`): sampul lapak, warna tema, tombol media sosial lebar berikon (Instagram, Facebook,
+    TikTok, YouTube, X, WhatsApp, Telegram, Shopee, Tokopedia, website), peta Google Maps, tata letak bagian (urutan +
+    nyala/mati), kolom cari & filter kategori, gaya tampilan produk (kotak / daftar / besar).
+  - **Link khusus**: `…/#/warga/namaanda` dan `…/s/lapak/namalapak` (di Vercel) atau `…/#/lapak/namalapak`.
+    Link lama (kode acak) tetap berfungsi. Bila PRO dicabut/berakhir, link khusus & tampilan PRO otomatis nonaktif.
+- **Cara warga mengaktifkan**: bayar lewat link (mis. Lynk) atau rekening → tekan **Saya sudah bayar — konfirmasi**
+  (tercatat di dasbor + membuka WhatsApp superadmin) → superadmin mengaktifkan.
+- **Dasbor admin → Menu → Akun PRO** (khusus superadmin): daftar permintaan menunggu, **Aktifkan** (30 hari s.d.
+  selamanya), **Tolak**, **Perpanjang**, **Cabut**, aktifkan manual lewat email, dan pengaturan harga, keterangan
+  "bayar seikhlasnya", kuota, link pembayaran, rekening, WA konfirmasi, serta batas produk biasa/PRO.
+- Halaman **Akun**: daftar produk, link, kiriman, dan donasi hanya menampilkan 3 teratas + tombol **Lihat lainnya**.
+  Produk terbaru tampil paling atas.
+
+Langkah:
+1. Apps Script: ganti `Kode.gs` & `DataContoh.gs` → Simpan → jalankan `setupAppEnvironment` (menambah kolom PRO di
+   Users & Lapak serta sheet **ProMinta**) → **Terapkan → Kelola deployment → ✏️ Edit → Versi baru**.
+2. GitHub/Vercel: ganti semua berkas frontend dengan isi ZIP → `git push`.
+3. Blogger: isi `VERSI = 1.9.0` di gadget PENGATURAN TEMA.
+4. Dasbor admin → Menu → **Akun PRO** → isi link pembayaran Lynk dan/atau rekening, nomor WA konfirmasi → Simpan.
+
+Catatan: pembayaran tidak diproses otomatis oleh aplikasi; superadmin memeriksa bukti bayar lalu mengaktifkan akun.
+
 ## Memperbarui ke versi 1.8.1 (dari 1.8.0) — hanya frontend
 
 Yang baru:
