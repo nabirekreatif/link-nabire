@@ -181,6 +181,7 @@
       case 'info': st.infoTab = p[1] || 'berita'; html = halInfo(); break;
       case 'forum': html = p[1] ? halTopik(p[1]) : halForum(); break;
       case 'donasi': html = halDonasi(p[1]); break;
+      case 'kehilangan': html = halKehilangan(p[1], p[2]); break;
       case 'kontribusi': html = halKontribusi(); break;
       case 'cerita': html = Chat.hub(); break;
       case 'warga': html = halWarga(p[1] || ''); break;
@@ -195,7 +196,7 @@
     document.body.classList.toggle('hal-penuh', p[0] === 'lapak' && !terkunci && !!(I.lapak[p[1] || ''] || I.lapak[String(p[1] || '').toLowerCase()]));
     const isiBaru = html + footer();
     // anti-kedip: bila isi halaman sama persis (mis. data disegarkan tanpa perubahan), DOM tidak diganti
-    const bolehLewati = ['', 'umkm', 'lapak', 'direktori', 'donasi', 'info'].indexOf(p[0]) >= 0 && !p[2];
+    const bolehLewati = ['', 'umkm', 'lapak', 'direktori', 'donasi', 'info', 'kehilangan'].indexOf(p[0]) >= 0 && !p[2];
     const sama = bolehLewati && h === hashLama && isiBaru === v._isi && !!v.firstChild;
     if (!sama) { v.innerHTML = isiBaru; v._isi = isiBaru; gambarLayarPertama(); if (LN._mulai) panaskanGambar(); }
     if (h !== hashLama && !tetapPosisi) window.scrollTo(0, 0);
@@ -226,6 +227,14 @@
     pro: (p) => { if (Api.user && (!PRO || !p[1])) muatPro(!!PRO); if (p[1] === 'atur') pasangProAtur(); },
     umkm: () => Ikut.muat(),
     donasi: (p) => { if (p[1]) { Lihat.catat('D:' + p[1], 'v'); Apr.muat(); } },
+    kehilangan: (p) => {
+      if (p[1] === 'd' && p[2]) { Lihat.catat('H:' + p[2], 'v'); Apr.muat(); }
+      LN.$$('#view [data-kh-cari]').forEach(f => {
+        const i = f.querySelector('input');
+        f.addEventListener('submit', e => { e.preventDefault(); KH.q = i.value.trim(); render(true); });
+        i.addEventListener('input', LN.debounce(() => { KH.q = i.value.trim(); const pos = i.selectionStart; render(true); const j = LN.$('#view [data-kh-cari] input'); if (j) { j.focus(); try { j.setSelectionRange(pos, pos); } catch (e) { } } }, 300));
+      });
+    },
     chat: (p) => {
       if (p[1] === 'r') {
         Chat._sudahGulir = false; if (Chat.pesan.length && Chat.ruang === p[2]) Chat.gambarPesan(); Chat.tarik(true);
@@ -444,6 +453,7 @@
     if (!bagian.some(b => b.k === 'menu')) bagian.splice(bagian.findIndex(b => b.k === 'cari') + 1, 0, { k: 'menu', on: 1 });
     if (!bagian.some(b => b.k === 'khusus')) { const i = bagian.findIndex(b => b.k === 'menu'); bagian.splice(i < 0 ? 0 : i + 1, 0, { k: 'khusus', on: 1 }); }
     if (!bagian.some(b => b.k === 'donasi')) { const i = bagian.findIndex(b => b.k === 'darurat'); bagian.splice(i < 0 ? bagian.length : i + 1, 0, { k: 'donasi', on: 1 }); }
+    if (!bagian.some(b => b.k === 'kehilangan')) { const i = bagian.findIndex(b => b.k === 'donasi'); bagian.splice(i < 0 ? bagian.length : i + 1, 0, { k: 'kehilangan', on: 1 }); }
     const u = Api.user;
     const jam = Number(LN.wit().jam.slice(0, 2));
     const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
@@ -465,6 +475,7 @@
           ((k0 === 'semua' ? D.links.length : ada[k0]) > 6 ? '<a class="btn btn-soft btn-blok" style="margin-top:10px" href="#/direktori/' + (k0 === 'semua' ? '' : esc(k0)) + '">Lihat semua (' + (k0 === 'semua' ? D.links.length : ada[k0]) + ')</a>' : '') + '</section>';
       },
       khusus: () => panelKhusus(),
+      kehilangan: () => { const x = khSemua().filter(k => k.status === 'tayang'); return khAktif() && x.length ? '<section class="bagian bagian-kh"><div class="bagian-kepala"><h2 class="bagian-judul">' + ik('kehilangan') + 'Kehilangan & Temuan</h2><a class="lihat" href="#/kehilangan">Semua' + ik('chevr') + '</a></div><p class="bagian-sub">Bantu warga menemukan yang hilang — sebarkan bila Anda tahu</p><div class="geser">' + x.slice(0, 8).map(k => kartuKh(k, true)).join('') + '</div></section>' : ''; },
       donasi: () => { const x = (D.donasi || []).filter(d => d.status !== 'selesai'); return donasiAktif() && x.length ? '<section class="bagian bagian-donasi"><div class="bagian-kepala"><h2 class="bagian-judul">' + ik('heart') + 'Donasi warga</h2><a class="lihat" href="#/donasi">Semua' + ik('chevr') + '</a></div><p class="bagian-sub">Ulurkan tangan untuk sesama warga Nabire</p><div class="geser">' + x.slice(0, 8).map(kartuDonasiBeranda).join('') + '<button class="donasi-ajak geser-item" data-act="galangDonasi">' + ik('plus') + '<b>Galang donasi</b><small>Ada warga yang butuh bantuan? Ajukan di sini.</small></button></div></section>' : ''; },
       menu: () => {
         const m = LN.Menu.daftar(LN.cfg).filter(x => x.on);
@@ -951,7 +962,8 @@
     berita: { nama: 'Berita & info', ikon: 'news', ket: 'Berita lokal dan informasi terkini Nabire.', satuan: 'berita' },
     loker: { nama: 'Lowongan kerja', ikon: 'briefcase', ket: 'Lowongan kerja di sekitar Nabire.', satuan: 'lowongan' },
     umkm: { nama: 'Pasar UMKM', ikon: 'store', ket: 'Produk dan lapak usaha warga Nabire.', satuan: 'produk' },
-    peta: { nama: 'Peta Nabire', ikon: 'location', ket: 'Peta tempat penting di Nabire.', satuan: 'tempat' }
+    peta: { nama: 'Peta Nabire', ikon: 'location', ket: 'Peta tempat penting di Nabire.', satuan: 'tempat' },
+    kehilangan: { nama: 'Kehilangan & Temuan', ikon: 'kehilangan', ket: 'Informasi barang, kendaraan, hewan, dan orang hilang atau ditemukan di Nabire.', satuan: 'laporan aktif' }
   };
   /** Layanan yang datanya ikut dirahasiakan server (bukan sekadar tampilan). */
   const KHUSUS_DATA = ['direktori', 'darurat', 'pengumuman', 'donasi', 'chat', 'cerita'];
@@ -982,6 +994,7 @@
       if (p[0] === 'info') return p[1] === 'loker' ? 'loker' : p[1] === 'pengumuman' ? 'pengumuman' : 'berita';
       if (p[0] === 'umkm' || p[0] === 'lapak' || p[0] === 'produk') return 'umkm';
       if (p[0] === 'peta') return 'peta';
+      if (p[0] === 'kehilangan') return 'kehilangan';
       if (p[0] === 'web' && p[1]) return 'menu:' + decodeURIComponent(p[1]);
       return '';
     },
@@ -1428,6 +1441,168 @@
       item[item.length - 1].after(b);
     });
   }
+
+  // ───────────────────── v1.10: PUSAT INFORMASI KEHILANGAN & TEMUAN ─────────────────────
+  const KH_JENIS = {
+    barang_hilang: { nama: 'Barang Hilang', ikon: 'kehilangan', ket: 'HP, dompet, dokumen, kendaraan, hewan, dan lainnya.', warna: 'oranye' },
+    barang_temuan: { nama: 'Barang Ditemukan', ikon: 'khtemu', ket: 'Barang yang ditemukan warga dan menunggu pemiliknya.', warna: 'hijau' },
+    orang_hilang: { nama: 'Orang Hilang', ikon: 'khorang', ket: 'Informasi pencarian anggota keluarga.', warna: 'merah' },
+    orang_temuan: { nama: 'Orang Ditemukan', ikon: 'khorangtemu', ket: 'Informasi orang yang ditemukan dan dicari keluarganya.', warna: 'biru' }
+  };
+  const KH_KAT = { barang: ['HP & Elektronik', 'Dompet & Tas', 'Dokumen & Kartu', 'Kunci', 'Kendaraan', 'Perhiasan', 'Hewan Peliharaan', 'Lainnya'], orang: ['Anak', 'Remaja', 'Dewasa', 'Lansia'] };
+  const KH_IKON_KAT = { 'HP & Elektronik': 'phone', 'Dompet & Tas': 'bag', 'Dokumen & Kartu': 'id', 'Kunci': 'lock', 'Kendaraan': 'bike', 'Perhiasan': 'sparkle', 'Hewan Peliharaan': 'heart', 'Lainnya': 'tag', 'Anak': 'user', 'Remaja': 'user', 'Dewasa': 'user', 'Lansia': 'user' };
+  const KH = { q: '', status: '', kat: '' };
+  const khAktif = () => LN.cfg.kehilangan_aktif !== 'off';
+  const khOrang = x => /^orang_/.test(x.jenis);
+  const khTemuan = x => /_temuan$/.test(x.jenis);
+  function khStatus(x) {
+    if (x.status === 'selesai') return ['selesai', 'Selesai'];
+    if (x.status === 'ditemukan') return ['ditemukan', khTemuan(x) ? 'Sudah dikembalikan' : 'Ditemukan'];
+    if (x.status === 'menunggu') return ['menunggu', 'Menunggu pemeriksaan'];
+    return khTemuan(x) ? ['temuan', 'Dicari pemiliknya'] : ['dicari', 'Dicari'];
+  }
+  const khPill = (x, kelas) => { const s = khStatus(x); return '<span class="kh-pill ' + s[0] + (kelas ? ' ' + kelas : '') + '"><i></i>' + esc(s[1]) + '</span>'; };
+  const khFoto = (x, w) => x.foto1 ? LN.imgTag(x.foto1, x.judul, w || 600) : '<span class="kh-ph" data-j="' + esc(x.jenis) + '">' + ik((KH_JENIS[x.jenis] || {}).ikon || 'kehilangan') + '</span>';
+  const khLink = x => '#/kehilangan/d/' + encodeURIComponent(x.id);
+  const khSemua = () => (D.kehilangan || []);
+  function khCocok(x, q) { q = String(q || '').trim().toLowerCase(); return !q || (x.judul + ' ' + x.kategori + ' ' + x.lokasi + ' ' + x.deskripsi + ' ' + (KH_JENIS[x.jenis] || {}).nama).toLowerCase().indexOf(q) >= 0; }
+  function kartuKh(x, geser) {
+    return '<a class="kh-kartu' + (geser ? ' geser-item' : '') + '" href="' + khLink(x) + '" data-dilihat="H:' + esc(x.id) + '">' +
+      '<span class="kh-foto">' + khFoto(x, 520) + khPill(x, 'atas') + '</span>' +
+      '<span class="kh-badan"><span class="kh-jenis" data-j="' + esc(x.jenis) + '">' + ik((KH_JENIS[x.jenis] || {}).ikon || 'kehilangan') + esc((KH_JENIS[x.jenis] || {}).nama || '') + '</span>' +
+      '<b class="potong2">' + esc(x.judul.replace(/^\[Contoh\]\s*/, '')) + '</b>' +
+      '<span class="kh-meta">' + ik('calendar') + esc(LN.tanggal(x.tanggal)) + '</span><span class="kh-meta potong">' + ik('location') + esc(x.lokasi) + '</span></span></a>';
+  }
+  function khBaris(x) {
+    return '<a class="kh-baris" href="' + khLink(x) + '" data-dilihat="H:' + esc(x.id) + '"><span class="kh-bfoto">' + khFoto(x, 240) + '</span>' +
+      '<span class="kh-bisi">' + khPill(x) + '<b class="potong2">' + esc(x.judul.replace(/^\[Contoh\]\s*/, '')) + '</b><span class="kh-meta">' + ik('calendar') + esc(LN.tanggal(x.tanggal)) + ' · ' + ik('location') + '<span class="potong">' + esc(x.lokasi) + '</span></span></span>' + ik('chevr', 'kh-chev') + '</a>';
+  }
+  function halKehilangan(a, b) {
+    if (!khAktif()) return kosong('kehilangan', 'Halaman sedang tidak aktif', 'Admin sedang menonaktifkan Pusat Informasi Kehilangan.', '<a class="btn btn-soft" href="#/">Ke beranda</a>');
+    if (a === 'd') return halKhDetail(b);
+    if (KH_JENIS[a]) return halKhDaftar(a);
+    const semua = khSemua(), aktif = semua.filter(x => x.status === 'tayang');
+    const jml = j => semua.filter(x => x.jenis === j && x.status === 'tayang').length;
+    const selesai30 = semua.filter(x => x.status !== 'tayang').length;
+    return '<section class="kh-hero"><span class="kh-hero-ikon">' + ik('kehilangan') + '</span><p class="kh-hero-label">' + esc(LN.cfg.nama_app || 'Link Nabire') + '</p>' +
+      '<h1>Pusat Informasi Kehilangan &amp; Temuan</h1><p>Bantu menemukan, mengembalikan, dan menghubungkan kembali warga Nabire.</p>' +
+      '<form class="kh-cari" data-kh-cari role="search">' + ik('search') + '<input type="search" name="q" placeholder="Cari barang, kendaraan, hewan, atau orang…" aria-label="Cari laporan" value="' + esc(KH.q) + '"></form>' +
+      '<div class="kh-angka"><span><b>' + aktif.length + '</b>sedang dicari</span><span><b>' + selesai30 + '</b>sudah ditemukan / selesai</span></div></section>' +
+      (KH.q ? halKhHasil() : '') +
+      '<section class="bagian">' + kepala('grid', 'Pilih kategori informasi') + '<div class="kh-kat">' +
+      Object.keys(KH_JENIS).map(j => '<a class="kh-kat-kartu" data-j="' + j + '" href="#/kehilangan/' + j + '"><span class="kkk-ikon">' + ik(KH_JENIS[j].ikon) + '</span><b>' + KH_JENIS[j].nama + '</b><small>' + KH_JENIS[j].ket + '</small>' + (jml(j) ? '<span class="kkk-jml">' + jml(j) + ' aktif</span>' : '') + '</a>').join('') + '</div></section>' +
+      '<section class="kh-lapor"><span class="khl-ikon">' + ik('plus') + '</span><div><b>Laporkan informasi</b><p>Kehilangan atau menemukan sesuatu? Kirim laporan beserta foto. Admin memeriksa kebenarannya sebelum dipublikasikan.</p></div>' +
+      '<button class="btn btn-primary btn-blok" data-act="laporKh">' + ik('plus') + ' Buat laporan</button></section>' +
+      (aktif.length ? '<section class="bagian">' + kepala('clock', 'Laporan terbaru', aktif.length > 6 ? '#/kehilangan/barang_hilang' : '', 'Semua') + '<div class="kh-grid">' + aktif.slice(0, 6).map(x => kartuKh(x)).join('') + '</div></section>' : '') +
+      (semua.some(x => x.status !== 'tayang') ? '<section class="bagian">' + kepala('checkc', 'Kabar baik: sudah ditemukan') + '<div class="daftar">' + semua.filter(x => x.status !== 'tayang').slice(0, 4).map(khBaris).join('') + '</div></section>' : '') +
+      '<section class="kh-forum"><span>' + ik('chat') + '</span><div><b>Diskusikan di forum warga</b><p>Setiap laporan otomatis punya ruang diskusi. Bagikan info atau petunjuk di sana.</p></div><button class="btn btn-soft" data-act="katForum" data-k="kehilangan">Buka forum</button></section>' +
+      '<details class="kartu pad kh-aman"><summary>' + ik('shield') + '<b>Panduan aman melapor</b></summary><ul>' +
+      '<li>Tulis <b>perkiraan lokasi umum</b> (mis. "sekitar Pasar Oyehe"), jangan alamat rumah.</li>' +
+      '<li>Jangan cantumkan <b>NIK, nomor KK, nomor rekening</b>, atau data pribadi lain. Nomor identitas otomatis disamarkan.</li>' +
+      '<li><b>Orang hilang</b> wajib dikonfirmasi keluarga, wali, atau pihak berwenang. Segera lapor juga ke polisi (110).</li>' +
+      '<li><b>Foto anak</b> hanya boleh dipasang dengan persetujuan orang tua/wali.</li>' +
+      '<li>Waspada penipuan: jangan transfer uang "tebusan" sebelum barang benar-benar diserahkan. Bertemu di tempat ramai.</li></ul></details>';
+  }
+  function halKhHasil() {
+    const h = khSemua().filter(x => khCocok(x, KH.q));
+    return '<section class="bagian" id="khHasil">' + kepala('search', h.length + ' hasil untuk "' + KH.q + '"') + (h.length ? '<div class="daftar">' + h.slice(0, 30).map(khBaris).join('') + '</div>' : kosong('search', 'Belum ada yang cocok', 'Coba kata lain, atau buat laporan baru.', '<button class="btn btn-primary" data-act="laporKh">' + ik('plus') + ' Buat laporan</button>')) + '</section>';
+  }
+  function halKhDaftar(j) {
+    const J = KH_JENIS[j], semua = khSemua().filter(x => x.jenis === j);
+    const kats = Array.from(new Set(semua.map(x => x.kategori).filter(Boolean)));
+    const isi = semua.filter(x => (!KH.status || (KH.status === 'aktif' ? x.status === 'tayang' : x.status !== 'tayang')) && (!KH.kat || x.kategori === KH.kat) && khCocok(x, KH.q));
+    return '<div class="kepala-detail"><a class="btn-ikon" href="#/kehilangan" aria-label="Kembali">' + ik('chevl') + '</a><b style="flex:1">' + J.nama + '</b><button class="btn-kepala" data-act="laporKh" data-j="' + j + '">' + ik('plus') + '<span>Lapor</span></button></div>' +
+      '<p class="muted" style="margin:-2px 0 12px">' + J.ket + '</p>' +
+      '<form class="cari polos" data-kh-cari role="search">' + ik('search') + '<input type="search" name="q" placeholder="Cari di ' + J.nama.toLowerCase() + '…" value="' + esc(KH.q) + '" aria-label="Cari"></form>' +
+      '<div class="chips" style="margin:10px 0">' + [['', 'Semua'], ['aktif', khTemuan({ jenis: j }) ? 'Dicari pemiliknya' : 'Masih dicari'], ['beres', 'Ditemukan / selesai']].map(s => '<button class="chip' + (KH.status === s[0] ? ' aktif' : '') + '" data-act="khFilter" data-f="status" data-v="' + s[0] + '">' + s[1] + '</button>').join('') +
+      (kats.length > 1 ? kats.map(k => '<button class="chip' + (KH.kat === k ? ' aktif' : '') + '" data-act="khFilter" data-f="kat" data-v="' + esc(k) + '">' + ik(KH_IKON_KAT[k] || 'tag') + esc(k) + '</button>').join('') : '') + '</div>' +
+      (isi.length ? '<div class="kh-grid">' + isi.map(x => kartuKh(x)).join('') + '</div>' : kosong(J.ikon, semua.length ? 'Tidak ada yang cocok' : 'Belum ada laporan', semua.length ? 'Ubah kata kunci atau filter.' : 'Jadilah yang pertama membantu warga.', '<button class="btn btn-primary" data-act="laporKh" data-j="' + j + '">' + ik('plus') + ' Buat laporan</button>'));
+  }
+  function halKhDetail(id) {
+    const x = khSemua().find(k => k.id === id) || (SAYA && (SAYA.kehilangan || []).find(k => k.id === id));
+    if (!x) return kosong('kehilangan', 'Laporan tidak ditemukan', 'Mungkin belum diperiksa admin atau sudah disembunyikan.', '<a class="btn btn-soft" href="#/kehilangan">Lihat laporan lain</a>');
+    const J = KH_JENIS[x.jenis] || {}, saya = Api.user && ((x.oleh && x.oleh.uid === Api.user.id) || (SAYA && (SAYA.kehilangan || []).some(k => k.id === x.id)));
+    const admin = Api.user && ['admin', 'superadmin'].indexOf(Api.user.peran) >= 0;
+    const fotos = [x.foto1, x.foto2, x.foto3].filter(Boolean);
+    const topik = x.topik_id && D.topik.find(t => t.id === x.topik_id);
+    const info = [['calendar', 'Tanggal kejadian', LN.tanggal(x.tanggal)], ['location', khTemuan(x) ? 'Lokasi ditemukan' : 'Terakhir terlihat / hilang di', x.lokasi], [KH_IKON_KAT[x.kategori] || 'tag', 'Kategori', x.kategori]]
+      .concat(khOrang(x) && x.usia !== '' && x.usia != null ? [['user', 'Perkiraan usia', x.usia + ' tahun']] : [])
+      .concat([['clock', 'Dilaporkan', LN.relatif(x.dibuat)]]);
+    const pesanWa = 'Halo ' + (x.nama_kontak || '') + ', saya melihat laporan "' + x.judul.replace(/^\[Contoh\]\s*/, '') + '" di ' + (LN.cfg.nama_app || 'Link Nabire') + '. Saya punya informasi: ';
+    return '<article class="kh-detail"><div class="kepala-detail"><a class="btn-ikon" href="#/kehilangan/' + esc(x.jenis) + '" aria-label="Kembali">' + ik('chevl') + '</a><b style="flex:1">' + esc(J.nama || 'Laporan') + '</b><button class="btn-ikon" data-act="bagiKh" data-id="' + esc(x.id) + '" aria-label="Bagikan">' + ik('share') + '</button></div>' +
+      '<div class="kh-galeri' + (fotos.length ? '' : ' kosong') + '">' + (fotos.length ? LN.fotoBingkai(fotos[0], x.judul, 1200, 'kartu') + (fotos.length > 1 ? '<div class="kh-thumb">' + fotos.map((f, i) => '<button data-lihat-foto="' + esc(f) + '" aria-label="Foto ' + (i + 1) + '">' + LN.imgTag(f, '', 240) + '</button>').join('') + '</div>' : '') : khFoto(x)) + '</div>' +
+      '<div class="kh-status-baris">' + khPill(x) + '<span class="kh-jenis" data-j="' + esc(x.jenis) + '">' + ik(J.ikon || 'kehilangan') + esc(J.nama || '') + '</span></div>' +
+      '<h1 class="kh-judul">' + esc(x.judul) + '</h1>' +
+      (x.status === 'menunggu' ? '<div class="banner warn">' + ik('clock') + '<span>Laporan sedang diperiksa admin. Belum terlihat warga lain.</span></div>' : '') +
+      (x.status === 'ditemukan' || x.status === 'selesai' ? '<div class="banner ok">' + ik('checkc') + '<span>' + (x.status === 'selesai' ? 'Kasus ini sudah selesai. Terima kasih kepada warga yang membantu!' : khTemuan(x) ? 'Barang/orang ini sudah kembali ke pemilik atau keluarganya.' : 'Kabar baik: sudah ditemukan!') + '</span></div>' : '') +
+      '<div class="kh-info">' + info.map(i => '<div><span class="ki-ikon">' + ik(i[0]) + '</span><span><small>' + esc(i[1]) + '</small><b>' + esc(i[2]) + '</b></span></div>').join('') + '</div>' +
+      '<section class="kh-desk"><h2>' + ik('news') + 'Ciri-ciri &amp; kronologi</h2><p>' + esc(x.deskripsi) + '</p></section>' +
+      (khOrang(x) ? '<div class="banner" style="margin-top:12px">' + ik('shield') + '<span>Bila melihat orang ini, temani di tempat aman dan hubungi keluarga atau polisi (<a href="tel:110">110</a>). Jangan sebarkan alamat rumah atau data pribadi.</span></div>' : '') +
+      '<section class="kh-kontak"><div class="kk-atas">' + avatar(x.oleh || { nama: x.nama_kontak }) + '<span><small>' + (khOrang(x) && x.hubungan ? esc(x.hubungan) : 'Pelapor') + '</small><b>' + esc(x.nama_kontak || (x.oleh && x.oleh.nama) || 'Warga') + '</b></span></div>' +
+      (x.status === 'tayang' && x.wa ? '<a class="btn btn-wa btn-blok" target="_blank" rel="noopener" href="' + esc(LN.waUrl(x.wa, pesanWa)) + '">' + ik('whatsapp') + (khTemuan(x) ? ' Ini milik saya / keluarga saya' : ' Saya punya informasi') + '</a>' : '') +
+      (khTemuan(x) && x.status === 'tayang' ? '<p class="muted kecil" style="margin-top:6px">Siapkan bukti kepemilikan (ciri lain, foto lama, nota) saat menghubungi penemu.</p>' : '') + '</section>' +
+      (x.topik_id ? '<a class="kh-diskusi" href="#/forum/' + esc(x.topik_id) + '">' + ik('chat') + '<span><b>Diskusi di forum warga</b><small>' + (topik ? (topik.jml_komentar || 0) + ' komentar' : 'Bagikan petunjuk & info') + '</small></span>' + ik('chevr') + '</a>' : '') +
+      (saya || admin ? '<section class="kartu pad kh-kelola"><b>' + (saya ? 'Laporan Anda' : 'Kelola (admin)') + '</b><p class="muted kecil">Ubah status bila sudah ditemukan atau kasus sudah selesai.</p><div class="aksi-baris">' +
+        (x.status === 'tayang' ? '<button class="btn btn-primary btn-kecil" data-act="statusKh" data-id="' + esc(x.id) + '" data-s="ditemukan">' + ik('checkc') + (khTemuan(x) ? ' Sudah dikembalikan' : ' Sudah ditemukan') + '</button>' : '') +
+        (x.status !== 'selesai' && x.status !== 'menunggu' ? '<button class="btn btn-soft btn-kecil" data-act="statusKh" data-id="' + esc(x.id) + '" data-s="selesai">' + ik('check') + ' Tandai selesai</button>' : '') +
+        (x.status === 'ditemukan' || x.status === 'selesai' ? '<button class="btn btn-soft btn-kecil" data-act="statusKh" data-id="' + esc(x.id) + '" data-s="tayang">' + ik('refresh') + ' Aktifkan lagi</button>' : '') + '</div></section>' : '') +
+      (x.status !== 'menunggu' ? Apr.bar('H', x.id, x.st, 'bagiKh') : '') +
+      '<button class="btn-teks" style="margin-top:8px;color:var(--muted)" data-act="laporIsi" data-jenis="kehilangan" data-id="' + esc(x.id) + '">' + ik('flag') + ' Laporkan laporan ini (palsu/menyesatkan)</button></article>';
+  }
+  function bagiKh(id) {
+    const x = khSemua().find(k => k.id === id); if (!x) return;
+    const s = khStatus(x)[1].toUpperCase();
+    LN.bagikan({ title: s + ': ' + x.judul, text: s + ' — ' + x.judul.replace(/^\[Contoh\]\s*/, '') + '\n📅 ' + LN.tanggal(x.tanggal) + ' · 📍 ' + x.lokasi + '\nMohon bantu sebarkan:', url: LN.linkBagi('kehilangan', x.id, khLink(x)), rekam: 'H:' + x.id });
+  }
+  function formKh(jAwal) {
+    if (!butuhLengkap()) return;
+    const foto = ['', '', ''];
+    const jenisPilih = '<div class="kh-pilih-jenis" role="radiogroup" aria-label="Jenis laporan">' + Object.keys(KH_JENIS).map(j => '<label data-j="' + j + '"><input type="radio" name="jenis" value="' + j + '"' + (j === (jAwal || 'barang_hilang') ? ' checked' : '') + '><span>' + ik(KH_JENIS[j].ikon) + '<b>' + KH_JENIS[j].nama + '</b></span></label>').join('') + '</div>';
+    const L = formLembar('Laporkan informasi',
+      '<div class="banner" style="margin-bottom:12px">' + ik('shield') + '<span>Laporan <b>diperiksa admin</b> sebelum dipublikasikan. Jangan tulis alamat rumah, NIK, atau data pribadi sensitif.</span></div>' +
+      '<div class="field"><span>Jenis laporan</span>' + jenisPilih + '</div>' +
+      '<label class="field"><span>Kategori</span><select name="kategori" data-kh-kat></select></label>' +
+      '<label class="field"><span>Judul singkat</span><input name="judul" maxlength="120" required placeholder="Contoh: HP Samsung A15 hitam casing bening"></label>' +
+      '<div class="baris" style="gap:10px"><label class="field" style="flex:1"><span>Tanggal kejadian</span><input name="tanggal" type="date" required max="' + LN.wit().tgl + '" value="' + LN.wit().tgl + '"></label>' +
+      '<label class="field orang-saja" style="flex:1" hidden><span>Perkiraan usia</span><input name="usia" type="number" min="0" max="120" inputmode="numeric" placeholder="tahun"></label></div>' +
+      '<label class="field"><span data-kh-lokasi-label>Lokasi terakhir / perkiraan lokasi</span><input name="lokasi" maxlength="120" required placeholder="Area umum, mis. sekitar Pasar Oyehe — bukan alamat rumah"></label>' +
+      '<label class="field"><span>Ciri-ciri &amp; kronologi</span><textarea name="deskripsi" rows="5" maxlength="2000" required placeholder="Warna, merek, tanda khusus, pakaian terakhir, kapan & bagaimana kejadiannya."></textarea></label>' +
+      '<div class="field"><span>Foto (maks. 3)</span><div class="kh-foto-slot">' + [0, 1, 2].map(i => '<div class="foto-slot" data-kh-foto="' + i + '">' + ik('image') + '<small>' + (i ? 'Foto ' + (i + 1) : 'Foto utama') + '</small><input type="file" accept="image/*" aria-label="Pilih foto ' + (i + 1) + '"></div>').join('') + '</div><small class="muted">Foto yang jelas sangat membantu. Untuk barang ditemukan, Anda boleh menyamarkan sebagian ciri agar pemilik asli bisa membuktikannya.</small></div>' +
+      '<div class="orang-saja" hidden><label class="field"><span>Hubungan Anda</span><select name="hubungan"><option value="">Pilih…</option>' + ['Keluarga', 'Wali', 'Pihak berwenang', 'Penemu / saksi'].map(h => '<option>' + h + '</option>').join('') + '</select></label>' +
+      '<label class="cek-baris"><input type="checkbox" name="konfirmasi"><span>Laporan ini sudah <b>dikonfirmasi keluarga atau pihak berwenang</b> (polisi/RT/RW).</span></label>' +
+      '<label class="cek-baris" data-izin-anak hidden><input type="checkbox" name="izin_foto"><span>Saya <b>orang tua/wali</b> dan mengizinkan foto anak ini dipublikasikan.</span></label></div>' +
+      '<label class="field"><span>Nama kontak</span><input name="nama_kontak" maxlength="80" value="' + esc((Api.user && Api.user.nama) || '') + '"></label>' +
+      '<label class="field"><span>Nomor WhatsApp yang bisa dihubungi</span><input name="wa" type="tel" inputmode="tel" required value="' + esc((Api.user && Api.user.wa) || '') + '" placeholder="08…"></label>' +
+      LN.Legal.pernyataan(),
+      async (d) => {
+        d.setuju = !!d.setuju; d.konfirmasi = !!d.konfirmasi; d.izin_foto = !!d.izin_foto;
+        if (!d.setuju) return { ok: false, pesan: 'Centang pernyataan tanggung jawab dulu.' };
+        d.foto1 = foto[0]; d.foto2 = foto[1]; d.foto3 = foto[2];
+        const r = await Api.post('kehilanganKirim', d);
+        if (r.ok) { await segarkanSemua(); if (SAYA) muatSaya(); if (r.data && r.data.status === 'tayang') setTimeout(() => LN.ke('#/kehilangan/d/' + r.data.id), 200); }
+        return r;
+      }, { tombol: 'Kirim laporan' });
+    const f = L.querySelector('[data-form]');
+    const segarJenis = () => {
+      const j = (f.querySelector('[name=jenis]:checked') || {}).value || 'barang_hilang', o = /^orang_/.test(j);
+      const sel = f.querySelector('[data-kh-kat]'), lama = sel.value;
+      sel.innerHTML = KH_KAT[o ? 'orang' : 'barang'].map(k => '<option' + (k === lama ? ' selected' : '') + '>' + k + '</option>').join('');
+      LN.$$('.orang-saja', f).forEach(e => { e.hidden = !o; });
+      f.querySelector('[data-kh-lokasi-label]').textContent = /_temuan$/.test(j) ? 'Lokasi ditemukan (area umum)' : 'Lokasi terakhir terlihat / hilang (area umum)';
+      segarAnak();
+    };
+    const segarAnak = () => { const o = /^orang_/.test((f.querySelector('[name=jenis]:checked') || {}).value || ''), u = Number(f.usia.value); f.querySelector('[data-izin-anak]').hidden = !(o && f.usia.value !== '' && u < 18); };
+    f.addEventListener('change', e => { if (e.target.name === 'jenis') segarJenis(); });
+    f.usia.addEventListener('input', segarAnak);
+    LN.$$('[data-kh-foto]', L).forEach(slot => pasangUnggah(slot, u => { foto[Number(slot.dataset.khFoto)] = u; }, () => { foto[Number(slot.dataset.khFoto)] = ''; }));
+    segarJenis();
+  }
+  async function statusKh(id, s) {
+    const lbl = { ditemukan: 'Tandai sudah ditemukan?', selesai: 'Tandai kasus SELESAI?', tayang: 'Aktifkan lagi laporan ini?' }[s];
+    if (!(await UI.konfirmasi({ judul: lbl, isi: s === 'selesai' ? 'Laporan tetap bisa dilihat 30 hari sebagai kabar baik, lalu disembunyikan dari daftar.' : 'Status di halaman laporan & forum ikut berubah.', ya: 'Ya, ubah' }))) return;
+    const r = await Api.post('kehilanganStatus', { id: id, status: s });
+    UI.hasil(r); if (r.ok) { await segarkanSemua(); if (SAYA) muatSaya(); }
+  }
   const Notif = {
     belum: 0, t: null,
     async cek() { if (!Api.user || document.hidden) return; const r = await Api.post('notifSaya', { ringkas: true }); if (r.ok) { this.belum = r.data.belum; this.lencana(); } },
@@ -1654,7 +1829,15 @@
       '<button class="btn-ikon" data-act="menuPos" data-id="' + esc(t.id) + '" aria-label="Pilihan postingan">' + ik('more') + '</button></header>' +
       '<a class="pos-badan" href="#/forum/' + esc(t.id) + '">' + teksPos(t) + '</a>' +
       (t.gambar ? '<div class="pos-foto">' + LN.fotoBingkai(t.gambar, '', 900, 'kartu', '', true) + '</div>' : '') +
-      barisAksiPos(t) + '</article>';
+      khPos(t) + barisAksiPos(t) + '</article>';
+  }
+  /** Postingan forum yang tertaut laporan kehilangan: kartu status + tombol ke laporan. */
+  function khPos(t, penuh) {
+    if (!t.kh_id) return '';
+    const x = khSemua().find(k => k.id === t.kh_id);
+    if (!x) return '<a class="kh-pos" href="#/kehilangan/d/' + esc(t.kh_id) + '">' + ik('kehilangan') + '<span><b>Laporan Kehilangan & Temuan</b><small>Lihat detail laporan</small></span>' + ik('chevr') + '</a>';
+    return '<a class="kh-pos" href="' + khLink(x) + '"><span class="khp-ikon" data-j="' + esc(x.jenis) + '">' + ik((KH_JENIS[x.jenis] || {}).ikon || 'kehilangan') + '</span><span><span class="khp-atas">' + khPill(x) + '<small>' + esc((KH_JENIS[x.jenis] || {}).nama || '') + '</small></span><small>' + ik('calendar') + esc(LN.tanggal(x.tanggal)) + ' · ' + esc(x.lokasi) + '</small>' +
+      (penuh && x.status === 'tayang' ? '<b class="khp-cta">' + (khTemuan(x) ? 'Kenali barang/orang ini? Hubungi penemu' : 'Punya info? Hubungi pelapor') + '</b>' : '') + '</span>' + ik('chevr') + '</a>';
   }
   /** Berita di forum: judul kiri, gambar kecil kanan, ikon sumber · tanggal, aksi. */
   function kartuBeritaForum(t) {
@@ -1772,7 +1955,7 @@
         (t.link ? '<a class="btn btn-soft btn-blok" style="margin-top:12px" href="' + esc(amanUrl(t.link)) + '" target="_blank" rel="noopener noreferrer">' + ik('external') + ' Baca artikel lengkap di ' + esc(t.sumber || 'sumber') + '</a>' : '')
         : '<header class="pos-kepala">' + avatar(t.penulis) + '<span class="pos-siapa"><span class="pos-nama">' + namaPenulis(t.penulis) + '</span><span class="pos-meta">' + (t.penulis.distrik ? esc(t.penulis.distrik) + ' · ' : '') + esc(LN.relatif(t.dibuat)) + ' · ' + esc(kt) + '</span></span>' +
           '<button class="btn-ikon" data-act="menuPos" data-id="' + esc(t.id) + '" aria-label="Pilihan postingan">' + ik('more') + '</button></header>' + teksPos(t, true) +
-          (t.gambar ? '<div class="pos-foto">' + LN.fotoBingkai(t.gambar, '', 1200, 'kartu') + '</div>' : '')) +
+          (t.gambar ? '<div class="pos-foto">' + LN.fotoBingkai(t.gambar, '', 1200, 'kartu') + '</div>' : '') + khPos(t, true)) +
       '<p class="pos-waktu">' + esc(LN.tanggal(t.dibuat)) + ' · ' + esc(LN.wit(t.dibuat).jam) + ' WIT</p>' +
       barisAksiPos(Object.assign({}, t, { jml_komentar: kom.length }), true) + '</article>' +
       '<h2 class="komentar-judul">Komentar <span class="muted">' + kom.length + '</span></h2>' +
@@ -1875,7 +2058,11 @@
     const donasi = donasiAktif() || dn.length ? '<section class="bagian">' + kepala('heart', 'Penggalangan donasi saya') + '<div class="kartu pad" data-ringkas="donasi">' +
       (dn.length ? dn.map(x => '<div class="baris antara" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="min-width:0"><b class="potong" style="display:block;color:var(--ink)">' + esc(x.judul) + '</b>' + (x.alasan ? '<span class="muted kecil">Alasan: ' + esc(x.alasan) + '</span>' : '<span class="muted kecil">' + esc(LN.relatif(x.dibuat)) + '</span>') + '</span>' + lencanaStatus(x.status, x.alasan) + '</div>').join('') : '<p class="muted">Belum ada penggalangan.</p>') +
       (donasiAktif() ? '<button class="btn btn-soft btn-blok" style="margin-top:12px" data-act="galangDonasi">' + ik('plus') + ' Galang donasi</button>' : '') + '</div></section>' : '';
-    return lapak + links + kiriman + donasi;
+    const kh = (s.kehilangan || []).slice().sort((a, b) => String(b.dibuat).localeCompare(String(a.dibuat)));
+    const hilang = khAktif() || kh.length ? '<section class="bagian">' + kepala('kehilangan', 'Laporan kehilangan & temuan') + '<div class="kartu pad" data-ringkas="kh">' +
+      (kh.length ? kh.map(x => '<a class="baris antara" style="padding:8px 0;border-bottom:1px solid var(--line);gap:10px" href="#/kehilangan/d/' + esc(x.id) + '"><span style="min-width:0"><b class="potong" style="display:block;color:var(--ink)">' + esc(x.judul) + '</b><span class="muted kecil">' + esc((KH_JENIS[x.jenis] || {}).nama || '') + ' · ' + esc(LN.relatif(x.dibuat)) + '</span>' + (x.status === 'ditolak' && x.alasan ? '<span class="kecil" style="display:block;color:var(--bad)">' + esc(x.alasan) + '</span>' : '') + '</span>' + (x.status === 'ditolak' ? '<span class="lencana bad">Ditolak</span>' : x.status === 'disembunyikan' ? '<span class="lencana abu">Disembunyikan</span>' : khPill(x)) + '</a>').join('') : '<p class="muted">Belum ada laporan.</p>') +
+      (khAktif() ? '<button class="btn btn-soft btn-blok" style="margin-top:12px" data-act="laporKh">' + ik('plus') + ' Buat laporan</button>' : '') + '</div></section>' : '';
+    return lapak + links + kiriman + donasi + hilang;
   }
 
   // ───────────────────── FORMULIR ─────────────────────
@@ -2178,6 +2365,11 @@
     suka: el => Suka.tekan(el),
     bagiDarurat: el => KartuDarurat.bagikan(el),
     galangDonasi: () => formDonasi(),
+    laporKh: el => formKh(el.dataset.j),
+    bagiKh: el => bagiKh(el.dataset.id),
+    statusKh: el => statusKh(el.dataset.id, el.dataset.s),
+    laporIsi: el => lapor(el.dataset.jenis, el.dataset.id),
+    khFilter: el => { KH[el.dataset.f] = KH[el.dataset.f] === el.dataset.v ? '' : el.dataset.v; render(true); },
     bayarDonasi: el => bayarDonasi(el.dataset.id),
     bagiDonasi: el => bagiDonasi(el.dataset.id),
     laporDonasi: el => lapor('donasi', el.dataset.id),

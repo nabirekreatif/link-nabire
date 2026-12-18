@@ -205,6 +205,34 @@ Mengganti `Kode.gs` saja **belum cukup**: Web App tetap menjalankan versi lama s
 
 Sejak versi 1.4.1 dasbor otomatis memeriksa versi server dan menampilkan langkah di atas bila server tertinggal.
 
+## Memperbarui ke versi 1.10 (dari 1.9) — Pusat Informasi Kehilangan & Temuan
+
+Yang baru:
+- **Menu & halaman "Pusat Informasi Kehilangan & Temuan"** (`#/kehilangan`): pencarian, 4 kategori (Barang Hilang,
+  Barang Ditemukan, Orang Hilang, Orang Ditemukan) dengan jumlah laporan aktif, laporan terbaru, kabar baik
+  (sudah ditemukan), dan panduan aman melapor. Juga tampil sebagai bagian di beranda.
+- **Laporan berisi**: tanggal kejadian, perkiraan lokasi (area umum), ciri-ciri & kronologi, hingga 3 foto, kontak
+  WhatsApp, dan status **Dicari → Ditemukan → Selesai** (pelapor bisa mengubah sendiri; selesai tetap tampil 30 hari).
+- **Alur**: warga memilih kategori → mengisi & mengunggah foto → **admin memeriksa** di Dasbor → Antrean → Kehilangan
+  (ada tombol konfirmasi WA ke pelapor) → dipublikasikan → bila ditemukan, status diubah menjadi SELESAI.
+- **Keamanan**: nomor identitas 16 digit (NIK/KK) otomatis disamarkan; orang hilang/ditemukan wajib dikonfirmasi
+  keluarga/wali/pihak berwenang; foto anak (< 18 th) hanya dengan centang persetujuan orang tua/wali; formulir
+  mengingatkan agar tidak menulis alamat rumah.
+- **Terhubung dengan forum**: setiap laporan yang tayang otomatis dibuatkan postingan di Forum (kategori
+  "Kehilangan & Temuan") dengan label [DICARI]/[DITEMUKAN]/[SELESAI] yang ikut berubah, plus kartu menuju laporan.
+- **Pratinjau WhatsApp**: link `…/s/kehilangan/<id>` menampilkan foto, judul berstatus, dan deskripsi singkat.
+- **Link yang dibagikan langsung membuka halaman aslinya.** Halaman perantara ("Buka di …") dihapus; browser bawaan
+  WhatsApp/Facebook/Instagram kini dikenali sebagai pengunjung, dan bila sempat terlihat hanya muncul layar memuat.
+- Pengaturan: Dasbor → Tampilan → **Kehilangan & Temuan** (on/off halaman, on/off topik forum otomatis). Bisa juga
+  dikunci khusus warga Nabire di **Menu terkunci (wilayah)**.
+
+Langkah:
+1. Apps Script: ganti `Kode.gs` & `DataContoh.gs` → Simpan → **jalankan `setupAppEnvironment`** (membuat sheet
+   **Kehilangan**, kolom `kh_id` di Topik, kategori forum, dan menu ubin Kehilangan) → **Kelola deployment → ✏️ Edit →
+   Versi baru**.
+2. GitHub/Vercel: ganti frontend dari ZIP → `git push` (termasuk `api/og.js` dan `vercel.json`).
+3. Blogger: `VERSI = 1.10.0`.
+
 ## Memperbarui ke versi 1.9.1 (dari 1.9.0)
 
 Yang baru:

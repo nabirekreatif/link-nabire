@@ -3,14 +3,20 @@
  * Robot media sosial (WhatsApp, Facebook, X, Telegram, Google, dll.) menerima HTML berisi judul, deskripsi,
  * dan gambar milik produk/lapak/donasi/berita yang dibagikan. Pengunjung biasa langsung diarahkan ke aplikasi.
  *   /s/produk/<id>   /s/lapak/<id>   /s/donasi/<id>   /s/forum/<id>   /s/berita/<id>
- *   /s/pengumuman/<id>   /s/loker/<id>   /s/umkm   /s/forum   /s/donasi   /s/info   /s/darurat   (dan beranda "/")
+ *   /s/pengumuman/<id>   /s/loker/<id>   /s/kehilangan/<id>   /s/umkm   /s/forum   /s/donasi   /s/info   /s/darurat   (dan beranda "/")
+ * Pengunjung (termasuk browser bawaan WhatsApp/Facebook/Instagram) langsung diarahkan tanpa halaman perantara.
  * Tidak butuh paket npm. GAS_URL dibaca dari variabel lingkungan LN_GAS_URL atau dari js/config.js.
  */
 const fs = require('fs');
 const path = require('path');
 
 const ROBOT = /bot|crawl|spider|facebookexternalhit|facebookcatalog|whatsapp|telegram|twitter|slack|discord|linkedin|pinterest|skype|line\/|kakaotalk|vkshare|embedly|quora|redditbot|applebot|google|bing|yandex|duckduck|baidu|preview|vercel-screenshot|headless|lighthouse|meta-external|mastodon|signal|viber|snapchat|tumblr|outbrain|nuzzel|w3c_validator|iframely/i;
-const JENIS = ['beranda', 'produk', 'lapak', 'donasi', 'forum', 'berita', 'pengumuman', 'loker', 'umkm', 'info', 'darurat', 'direktori', 'chat'];
+const JENIS = ['beranda', 'produk', 'lapak', 'donasi', 'forum', 'berita', 'pengumuman', 'loker', 'umkm', 'info', 'darurat', 'direktori', 'chat', 'kehilangan'];
+// Browser di dalam aplikasi (WhatsApp, Facebook, Instagram, Line, Telegram, Google app) memuat kata "WhatsApp"/"FBAN"
+// di user-agent tetapi dipakai MANUSIA → harus langsung dibuka, bukan diberi halaman pratinjau.
+const DALAM_APLIKASI = /Mozilla\/5\.0.*(WhatsApp|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Telegram|TelegramBot-like|GSA\/|KAKAOTALK|Snapchat|; wv\))/i;
+const ROBOT_PASTI = /bot\b|bot\/|crawl|spider|facebookexternalhit|facebookcatalog|meta-externalagent|preview|embedly|iframely|lighthouse|headless/i;
+function robotUA(ua) { ua = String(ua || ''); if (!ROBOT.test(ua)) return false; if (DALAM_APLIKASI.test(ua) && !ROBOT_PASTI.test(ua)) return false; return true; }
 
 function gasUrl() {
   if (process.env.LN_GAS_URL) return process.env.LN_GAS_URL;
@@ -70,11 +76,14 @@ function halaman(o) {
     (o.logo ? '<link rel="icon" href="' + esc(o.logo) + '">' : '<link rel="icon" href="/assets/favicon.png">') +
     '<meta http-equiv="refresh" content="0;url=' + esc(o.tujuan) + '">' +
     '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>' +
-    '</head><body style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#0b2a3c">' +
-    (o.gambar ? '<img src="' + esc(o.gambar) + '" alt="" style="width:100%;border-radius:16px">' : '') +
-    '<h1 style="font-size:22px">' + esc(o.judul) + '</h1><p>' + esc(o.deskripsi) + '</p>' +
-    '<p><a href="' + esc(o.tujuan) + '" style="color:#19628B;font-weight:700">Buka di ' + esc(o.situs) + ' →</a></p>' +
-    '<script>location.replace(' + JSON.stringify(o.tujuan) + ')</script></body></html>';
+    // pengunjung manusia: langsung pindah sebelum apa pun digambar
+    '<script>location.replace(' + JSON.stringify(o.tujuan).replace(/</g, '\\u003c') + ')</script>' +
+    '<style>html,body{margin:0;height:100%;background:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}@media(prefers-color-scheme:dark){html,body{background:#0B1220}}' +
+    '.sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}.sp img{width:72px;height:72px;border-radius:20px;box-shadow:0 10px 30px -12px rgba(25,98,139,.6)}' +
+    '.sp b{font-size:15px;color:#19628B}.bar{width:140px;height:4px;border-radius:9px;background:rgba(25,98,139,.15);overflow:hidden}.bar i{display:block;width:40%;height:100%;border-radius:9px;background:#19628B;animation:j 1s ease-in-out infinite}' +
+    '@keyframes j{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}.sp a{position:absolute;bottom:28px;font-size:13px;color:#64748B}</style>' +
+    '</head><body><div class="sp" role="status" aria-live="polite"><img src="' + esc(o.logo) + '" alt=""><b>Membuka ' + esc(o.situs) + '…</b><span class="bar"><i></i></span>' +
+    '<noscript><a href="' + esc(o.tujuan) + '">Buka ' + esc(o.situs) + '</a></noscript></div></body></html>';
 }
 
 module.exports = async (req, res) => {
@@ -85,10 +94,11 @@ module.exports = async (req, res) => {
   const id = String(q.id || '').slice(0, 80);
   const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0];
   const asal = proto + '://' + (req.headers['x-forwarded-host'] || req.headers.host);
-  const robot = ROBOT.test(String(req.headers['user-agent'] || ''));
-  const hashTebak = jenis === 'beranda' ? '#/' : '#/' + ({ darurat: 'direktori/darurat', berita: 'info/berita', pengumuman: 'info/pengumuman', loker: 'info/loker' }[jenis] || jenis) + (id ? '/' + encodeURIComponent(id) : '');
+  const robot = robotUA(req.headers['user-agent']);
+  const hashTebak = jenis === 'beranda' ? '#/' : '#/' + ({ darurat: 'direktori/darurat', berita: 'info/berita', pengumuman: 'info/pengumuman', loker: 'info/loker' }[jenis] || jenis) + (id ? (jenis === 'kehilangan' ? '/d/' : '/') + encodeURIComponent(id) : '');
   // Pengunjung biasa: langsung ke aplikasi (tanpa menunggu server data).
-  if (!robot && !q.lihat) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Location', asal + '/' + (hashTebak === '#/' ? '' : hashTebak)); return res.status(302).end(); }
+  // (beranda memakai /index.html agar tidak berputar kembali ke aturan rewrite "/")
+  if (!robot && !q.lihat) { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Vary', 'User-Agent'); res.setHeader('Location', asal + '/' + (hashTebak === '#/' ? 'index.html' : hashTebak)); return res.status(302).end(); }
   const d = await ambilData(jenis, id) || {};
   const s = d.situs || {};
   const situs = s.nama || 'Link Nabire';
@@ -98,11 +108,12 @@ module.exports = async (req, res) => {
   const judulPolos = d.judul || (situs + (s.tagline ? ' — ' + s.tagline : ''));
   const judul = d.beranda || !d.judul ? judulPolos : judulPolos + ' | ' + situs;
   const url = jenis === 'beranda' ? asal + '/' : asal + '/s/' + jenis + (id ? '/' + encodeURIComponent(id) : '');
-  const tujuan = asal + '/' + ((d.hash || hashTebak) === '#/' ? '' : (d.hash || hashTebak));
+  const tujuan = asal + '/' + ((d.hash || hashTebak) === '#/' ? 'index.html' : (d.hash || hashTebak));
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', d.judul ? 'public, s-maxage=600, stale-while-revalidate=86400' : 'public, s-maxage=60');
+  res.setHeader('Vary', 'User-Agent');
   res.setHeader('X-Robots-Tag', d.ditemukan === false ? 'noindex' : 'all');
   res.status(200).send(halaman({ tipe: d.tipe || 'website', judul, judulPolos, deskripsi: d.deskripsi || s.tagline || 'Info, kontak penting & UMKM warga Nabire', gambar, ukuranTetap, logo, situs, url, tujuan, asal,
     harga: d.harga, penjual: d.penjual, kategori: d.kategori, terbit: d.terbit }));
 };
-module.exports._uji = { gambarAbs, ROBOT, halaman };
+module.exports._uji = { gambarAbs, ROBOT, halaman, robotUA };
